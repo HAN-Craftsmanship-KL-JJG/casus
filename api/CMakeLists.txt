@@ -45,6 +45,7 @@ add_executable(icde_tests
     tests/applicatie/opleiding_handler_test.cpp
     tests/rest/status_test.cpp)
 target_link_libraries(icde_tests PRIVATE rest datalaag GTest::gtest_main)
+target_compile_definitions(icde_tests PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
 
