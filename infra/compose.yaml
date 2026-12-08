@@ -320,8 +320,11 @@ services:
 
 networks:
   # The ICDE stacks join this network.
+  # IPv6, so a visitor over IPv6 reaches the proxy through the kernel and keeps their own address.
+  # Without it, docker-proxy passes the connection on from the gateway, 172.21.0.1.
   proxy:
     name: proxy
+    enable_ipv6: true
   # pgAdmin reaches the databases of icde-prd and icde-dev on this network.
   database:
     name: database
