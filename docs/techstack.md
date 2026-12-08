@@ -18,7 +18,6 @@ The prototype must work the same on macOS and Windows.
 | --- | --- | --- |
 | Drogon | Web framework: routing, sessions, database client | One library, so the least own code |
 | jsoncpp | JSON | Part of Drogon |
-| libsodium | Password hashing with Argon2id | Simplest safe API |
 
 ## Documents
 
@@ -44,7 +43,8 @@ The design document is built with the same three tools.
 | --- | --- | --- |
 | OpenAPI 3.1 | Contract of the REST API | Industry standard |
 | Swagger UI | API documentation with calls from the browser | Helps testing while building |
-| openapi-generator | TypeScript client from the contract | Keeps frontend and backend in step |
+| openapi-typescript | TypeScript types from the contract | Keeps frontend and backend in step |
+| openapi-fetch | Calls the API with those types | Small, and needs no Java |
 
 ## Frontend and web server
 
@@ -69,7 +69,8 @@ The design document is built with the same three tools.
 | clang-tidy | Linter for C++ | Part of Clang, checks the C++ Core Guidelines |
 | clang-format | Formatter for C++ | Part of Clang |
 | ESLint | Linter for TypeScript | Industry standard |
-| Prettier | Formatter for TypeScript | Industry standard |
+| Prettier | Formatter for TypeScript and the OpenAPI contract | Industry standard |
+| Redocly CLI | Linter for the OpenAPI contract | Strict ruleset for OpenAPI 3.1 |
 | lizard | Limits on function complexity, length and parameters | One tool for C++ and TypeScript |
 | GitHub CodeQL | Static analysis | Built into GitHub, free for a public repository |
 
@@ -82,13 +83,5 @@ The design document is built with the same three tools.
 | doco-cd | Deploys the Compose files to the server | One container |
 | Dependabot | Weekly pull request for new versions | Built into GitHub, one file |
 | Beszel | Monitoring of the server and its containers | Small, with its own login |
-| Pocket ID | Accounts and passkeys for Beszel | Has a screen to manage users |
-
-## Optional
-
-Login for ICDE itself through Pocket ID, in place of own login with libsodium.
-
-| Tool | Purpose | Reason |
-| --- | --- | --- |
-| jwt-cpp | Checks the Pocket ID token in Drogon | Only needed with Pocket ID |
-| `react-oidc-context` | Login through Pocket ID in the frontend | Only needed with Pocket ID |
+| Pocket ID | Accounts and passkeys for ICDE, Beszel and pgAdmin | Has a screen to manage users |
+| OAuth2 Proxy | Login of the ICDE sites, see [Login](login.md) | Advised by Pocket ID |

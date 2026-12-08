@@ -46,11 +46,12 @@ services:
       - no-new-privileges:true
     tmpfs:
       - /tmp
+    # libpq, the PostgreSQL client that Drogon uses, reads these variables.
     environment:
-      DB_HOST: db
-      DB_NAME: icde
-      DB_USER: icde
-      DB_PASSWORD: icde
+      PGHOST: db
+      PGDATABASE: icde
+      PGUSER: icde
+      PGPASSWORD: icde
       DOCUMENTSERVER_URL: http://documentserver:8080
     depends_on:
       - db

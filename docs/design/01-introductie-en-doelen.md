@@ -1,8 +1,130 @@
-# Use case beschrijvingen
+# Introductie en doelen
 
-Dit hoofdstuk werkt de use cases met logica uit, en legt de bedrijfsregels BR1 tot en met BR14 vast.
+Dit ontwerpdocument beschrijft de requirements en het ontwerp van ICDE (Integrated Course Design
+Environment).
+ICDE bewaart de gegevens van een onderwijseenheid, controleert ze op consistentie en genereert er
+documenten uit.
+Het is de basis voor de realisatie van het prototype in blok 2, en is bedoeld voor reviewers en
+docenten.
 
-## Aanpak
+## Opbouw
+
+Het document volgt de twaalf secties van arc42: hoofdstuk 1 is sectie 1, en zo verder.
+De laatste kolom noemt het criterium van de rubric waar het hoofdstuk bij hoort.
+
+| Hoofdstuk | Inhoud | Criterium |
+| --- | --- | --- |
+| [Introductie en doelen](01-introductie-en-doelen.md#introductie-en-doelen) | Kwaliteitsdoelen, 11 use cases, BR1-BR14 | B_Casus1-1 |
+| [Randvoorwaarden](02-randvoorwaarden.md#randvoorwaarden) | Wat vastligt voordat het ontwerp begint | |
+| [Context en scope](03-context-en-scope.md#context-en-scope) | Wat ICDE doet, contextdiagram, actoren | B_Casus1-1 |
+| [Oplossingsstrategie](04-oplossingsstrategie.md#oplossingsstrategie) | De belangrijkste keuzes in het kort | B_Casus1-3.2 |
+| [Bouwstenen](05-bouwstenen.md#bouwstenen) | Modulestructuur, klassendiagram, traceerbaarheid | B_Casus1-3.1, B_Casus2-1 |
+| [Runtime](06-runtime.md#runtime) | System sequence diagrams en sequence diagrams | B_Casus1-3.1 |
+| [Deployment](07-deployment.md#deployment) | Servers en containers | B_Casus2-1 |
+| [Overkoepelende concepten](08-concepten.md#overkoepelende-concepten) | Domeinmodel, API, fouten, gelijktijdig werken | B_Casus1-2 |
+| [Ontwerpkeuzes](09-ontwerpkeuzes.md#ontwerpkeuzes) | Keuzes met alternatieven | B_Casus1-3.2 |
+| [Kwaliteitseisen](10-kwaliteitseisen.md#kwaliteitseisen) | Eisen uit de casus, kwaliteitsscenario's | B_Casus1-3.1 |
+| [Risico's en technische schuld](11-risicos.md#risicos-en-technische-schuld) | Consistentie met de requirements, risico's | B_Casus1-4 |
+| [Woordenlijst](12-woordenlijst.md#woordenlijst) | Begrippen en afkortingen | |
+
+De bron van elk diagram staat in PlantUML in `docs/design/diagrams/`, met dezelfde naam als de
+afbeelding.
+
+## Kwaliteitsdoelen
+
+| Prioriteit | Doel | Reden |
+| --- | --- | --- |
+| 1 | Correcte consistentiecontrole | De opdrachtgever geeft deze functie de hoogste prioriteit |
+| 2 | Uitbreidbaar met regels en documentformaten | ICDE moet HAN-breed inzetbaar zijn |
+| 3 | Samenwerken zonder versieconflicten | Meerdere ontwikkelaars werken aan dezelfde OWE |
+
+Het hoofdstuk [Kwaliteitseisen](10-kwaliteitseisen.md#kwaliteitseisen) werkt deze doelen uit.
+
+## Stakeholders
+
+De stakeholders en hun doelen staan in [Actoren](03-context-en-scope.md#actoren).
+
+## Use cases
+
+Deze paragraaf leidt de use cases af uit de actoren en de scope in
+[Context en scope](03-context-en-scope.md#context-en-scope), en licht de keuzes toe.
+
+### Use case diagram
+
+![Use case diagram van ICDE](diagrams/use-case-diagram.svg)
+
+### Overzicht use cases
+
+We vonden de use cases vanuit de doelen van elke primary actor.
+Elke use case is een elementair bedrijfsproces: één persoon voert het uit op één plaats en één
+moment, en de gegevens zijn daarna consistent.
+
+| ID | Use case | Primary actor | CRUD | Prioriteit |
+| --- | --- | --- | --- | --- |
+| UC01 | Beheren OWE | Onderwijsontwikkelaar | ja | hoog |
+| UC02 | Beheren leeruitkomsten | Onderwijsontwikkelaar | ja | hoog |
+| UC03 | Beheren beoordelingscriteria | Onderwijsontwikkelaar | ja | hoog |
+| UC04 | Beheren lesplanning | Onderwijsontwikkelaar | ja | hoog |
+| UC05 | Controleren consistentie OWE | Onderwijsontwikkelaar | nee | hoogst |
+| UC06 | Genereren document | Onderwijsontwikkelaar | nee | hoog |
+| UC07 | Hergebruiken gedeeld onderdeel | Onderwijsontwikkelaar | nee | middel |
+| UC08 | Opvragen dekkingsoverzicht | Opleidingscoördinator | nee | hoog |
+| UC09 | Delen OWE-onderdeel | Opleidingscoördinator | nee | middel |
+| UC10 | Beheren documentsjabloon | Functioneel beheerder | ja | middel |
+| UC11 | Beheren toetsplanning | Onderwijsontwikkelaar | ja | hoog |
+
+Het doel van elke use case:
+
+- UC01: een OWE aanmaken, bekijken, wijzigen en verwijderen.
+- UC02: de leeruitkomsten van een OWE vastleggen, per EVL.
+- UC03: de rubric van een OWE vastleggen: dimensies, criteria en niveaus.
+- UC04: lessen vastleggen, met de beoordelingscriteria waaraan elke les bijdraagt.
+- UC05: het systeem meldt inconsistenties, zoals een criterium zonder les.
+- UC06: het systeem maakt met een sjabloon een document uit de gegevens van een OWE.
+- UC07: een ontwikkelaar neemt een gedeeld onderdeel op in de eigen OWE.
+- UC08: het systeem toont per leeruitkomst van een opleiding hoeveel criteria, toetsmomenten en
+  lessen eraan bijdragen.
+- UC09: een onderdeel van een OWE beschikbaar maken voor andere OWE's binnen HBO-ICT.
+- UC10: sjablonen vastleggen, los van de inhoud.
+  Een sjabloon bepaalt welke onderdelen een document toont, in welke volgorde en met welke opmaak.
+- UC11: toetsmomenten vastleggen, met startweek, deadlineweek en de criteria die ze beoordelen.
+  Het systeem waarschuwt bij meer dan 3 toetsen in een week.
+
+### Keuzes
+
+#### Stereotype «CRUD»
+
+Het beheren van een item is één use case met «CRUD»: toevoegen, bekijken, wijzigen en
+verwijderen.
+Zie [CRUD use cases](01-introductie-en-doelen.md#crud-use-cases).
+
+#### Geen «include» of «extend»
+
+Die geven in dit diagram geen meerwaarde.
+
+#### Geen use case Inloggen
+
+Inloggen levert de gebruiker zelf geen waarde, en is dus geen elementair bedrijfsproces.
+Een ingelogde gebruiker is een preconditie van elke use case.
+
+#### Geen use case voor samenwerken
+
+Samenwerken zonder versieconflicten is een eigenschap van elke wijzig-use case, geen doel van een
+actor.
+Het is een niet-functionele requirement, zie [Wat ICDE doet](03-context-en-scope.md#wat-icde-doet).
+
+#### Prioriteit
+
+Hoogst is UC05, omdat de opdrachtgever gegevensvalidatie voorop zet.
+Hoog is de rest van de kern van de casus: gegevens vastleggen en documenten genereren.
+Middel zijn delen, hergebruiken en sjabloonbeheer.
+
+## Use case beschrijvingen
+
+Deze paragraaf werkt de use cases met logica uit, en legt de bedrijfsregels BR1 tot en met BR14
+vast.
+
+### Aanpak
 
 De use cases volgen het fully dressed template, met de sectienamen in het Engels.
 Het main success scenario heeft twee kolommen, met doorlopende stapnummers.
@@ -13,7 +135,7 @@ UC05, UC06, UC07 en UC08 zijn fully dressed uitgewerkt.
 Van de CRUD use cases staat alleen het toevoegen bij UC04 en UC11 uitgewerkt, omdat het systeem daar
 een consistentieregel controleert.
 
-## Bedrijfsregels
+### Bedrijfsregels
 
 De consistentieregels controleren de verbanden tussen de onderdelen van een OWE.
 
@@ -51,7 +173,7 @@ Validatieregels:
   De startweek ligt niet na de deadlineweek.
   Het beoordeelt alleen beoordelingscriteria van dezelfde OWE, eigen of hergebruikt.
 
-## UC05 Controleren consistentie OWE
+### UC05 Controleren consistentie OWE
 
 - Primary actor: Onderwijsontwikkelaar.
 - Stakeholders and interests:
@@ -84,7 +206,7 @@ Exceptional flows:
   - 2A1. Het systeem meldt dat de OWE geen leeruitkomsten heeft.
   - 2A2. Einde use case.
 
-## UC06 Genereren document
+### UC06 Genereren document
 
 - Primary actor: Onderwijsontwikkelaar.
 - Stakeholders and interests:
@@ -122,7 +244,7 @@ Exceptional flows:
   - 4A1. Het systeem toont welke gegevens ontbreken.
   - 4A2. Einde use case.
 
-## UC07 Hergebruiken gedeeld onderdeel
+### UC07 Hergebruiken gedeeld onderdeel
 
 - Primary actor: Onderwijsontwikkelaar.
 - Stakeholders and interests:
@@ -165,7 +287,7 @@ Exceptional flows:
   - 4A1. Het systeem meldt dat het onderdeel niet meer bestaat.
   - 4A2. Ga naar stap 2.
 
-## UC08 Opvragen dekkingsoverzicht
+### UC08 Opvragen dekkingsoverzicht
 
 - Primary actor: Opleidingscoördinator.
 - Stakeholders and interests:
@@ -200,7 +322,7 @@ Exceptional flows:
   - 2A1. Het systeem meldt dat er geen leeruitkomsten zijn om te tonen.
   - 2A2. Einde use case.
 
-## CRUD use cases
+### CRUD use cases
 
 Elke «CRUD» use case bestaat uit toevoegen, bekijken, wijzigen en verwijderen.
 De stap "Systeem controleert of gegevens valide zijn" gebruikt deze regels:
@@ -217,11 +339,7 @@ De stap "Systeem controleert of gegevens valide zijn" gebruikt deze regels:
 Bij UC04 en UC11 controleert het systeem na het opslaan een consistentieregel.
 Wijzigen doet dezelfde controle als toevoegen.
 
-Niet-functionele eis voor alle wijzig-acties: een invoerveld is geblokkeerd voor anderen zolang
-een ontwikkelaar het wijzigt.
-De rest van de OWE blijft bewerkbaar.
-
-### UC04 Toevoegen les
+#### UC04 Toevoegen les
 
 - Primary actor: Onderwijsontwikkelaar.
 - Cross references: BR2, BR11, UC03 levert de beoordelingscriteria.
@@ -251,7 +369,7 @@ Exceptional flows:
   - 4A1. Het systeem meldt welke gegevens onjuist zijn.
   - 4A2. Ga naar stap 2.
 
-### UC11 Toevoegen toetsmoment
+#### UC11 Toevoegen toetsmoment
 
 - Primary actor: Onderwijsontwikkelaar.
 - Cross references: BR5, BR14, UC03 levert de beoordelingscriteria.
@@ -282,7 +400,7 @@ Exceptional flows:
   - 4A1. Het systeem meldt welke gegevens onjuist zijn.
   - 4A2. Ga naar stap 2.
 
-## UC09 Delen OWE-onderdeel (brief format)
+### UC09 Delen OWE-onderdeel (brief format)
 
 De opleidingscoördinator kiest een onderdeel van een OWE, zoals een leeruitkomst of een rubric.
 Het systeem maakt het onderdeel zichtbaar voor de andere OWE's binnen HBO-ICT.

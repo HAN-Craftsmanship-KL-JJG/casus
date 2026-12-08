@@ -1,6 +1,6 @@
 #!/bin/sh
-# Connects Beszel and pgAdmin to Pocket ID.
-# Safe to run again: it skips what is already in place.
+# Connects Beszel, pgAdmin and ICDE to Pocket ID.
+# Safe to run again: it makes what is missing, and sets the access rules again.
 set -eu
 
 POCKET_ID=http://pocket-id:1411
@@ -8,6 +8,9 @@ BESZEL=http://beszel:8090
 PUBLIC_POCKET_ID=https://auth.icde.nl
 BESZEL_REDIRECT=https://monitor.icde.nl/api/oauth2-redirect
 PGADMIN_REDIRECT=https://db.icde.nl/oauth2/authorize
+# OAuth2 Proxy logs in to all ICDE sites with one client, see docs/login.md.
+ICDE_REDIRECTS="https://icde.nl/oauth2/callback https://prd.icde.nl/oauth2/callback"
+ICDE_REDIRECTS="$ICDE_REDIRECTS https://dev.icde.nl/oauth2/callback"
 SOCKET=/beszel_socket/beszel.sock
 
 # Reads one text field from a JSON answer.
@@ -27,11 +30,14 @@ do
 done
 
 # Pocket ID: register a client, with its secret from .env.
-# Arguments: id, name, callback address, secret.
+# At every run, set its name and callback addresses, and let only the groups below log in with it.
+# Arguments: id, name, callback addresses separated by spaces, secret.
 client() {
+	callbacks=$(printf '"%s",' $3)
+	settings="\"name\":\"$2\",\"callbackURLs\":[${callbacks%,}],\"isGroupRestricted\":true"
 	status=$(json --output /dev/null --write-out '%{http_code}' \
 		--header "X-API-KEY: $POCKET_ID_API_KEY" --request POST "$POCKET_ID/api/oidc/clients" \
-		--data "{\"id\":\"$1\",\"name\":\"$2\",\"callbackURLs\":[\"$3\"]}")
+		--data "{\"id\":\"$1\",$settings}")
 	case "$status" in
 	201)
 		json --fail --output /dev/null \
@@ -41,7 +47,10 @@ client() {
 		echo "Pocket ID: client $1 made."
 		;;
 	409)
-		echo "Pocket ID: client $1 is already there."
+		json --fail --output /dev/null \
+			--header "X-API-KEY: $POCKET_ID_API_KEY" \
+			--request PUT "$POCKET_ID/api/oidc/clients/$1" --data "{$settings}"
+		echo "Pocket ID: client $1 is already there, its settings are updated."
 		;;
 	*)
 		echo "Pocket ID: making the client $1 failed with status $status." >&2
@@ -52,6 +61,35 @@ client() {
 
 client beszel Beszel "$BESZEL_REDIRECT" "$BESZEL_OIDC_SECRET"
 client pgadmin pgAdmin "$PGADMIN_REDIRECT" "$PGADMIN_OIDC_SECRET"
+client icde ICDE "$ICDE_REDIRECTS" "$ICDE_OIDC_SECRET"
+
+# Pocket ID: make a group, and set the clients that its members may log in to.
+# Arguments: name, display name, client ids separated by spaces.
+group() {
+	status=$(json --output /dev/null --write-out '%{http_code}' \
+		--header "X-API-KEY: $POCKET_ID_API_KEY" --request POST "$POCKET_ID/api/user-groups" \
+		--data "{\"name\":\"$1\",\"friendlyName\":\"$2\"}")
+	case "$status" in
+	201) echo "Pocket ID: group $1 made." ;;
+	409) echo "Pocket ID: group $1 is already there." ;;
+	*)
+		echo "Pocket ID: making the group $1 failed with status $status." >&2
+		exit 1
+		;;
+	esac
+	group_id=$(json --fail --header "X-API-KEY: $POCKET_ID_API_KEY" \
+		"$POCKET_ID/api/user-groups?search=$1" |
+		grep -o "\"id\":\"[^\"]*\",\"friendlyName\":\"[^\"]*\",\"name\":\"$1\"" | cut -d '"' -f 4)
+	clients=$(printf '"%s",' $3)
+	json --fail --output /dev/null --header "X-API-KEY: $POCKET_ID_API_KEY" \
+		--request PUT "$POCKET_ID/api/user-groups/$group_id/allowed-oidc-clients" \
+		--data "{\"oidcClientIds\":[${clients%,}]}"
+	echo "Pocket ID: members of $1 may log in to: $3."
+}
+
+# Who may log in to what. docs/server.md explains the groups.
+group icde ICDE "icde"
+group developers Developers "icde beszel pgadmin"
 
 # Pocket ID: mark every email address as verified.
 # Beszel refuses an unverified address, and there is no mail server to verify one.

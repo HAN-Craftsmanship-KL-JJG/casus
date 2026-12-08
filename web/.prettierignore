@@ -1,3 +1,6 @@
 # Build output of `npm run build`.
 dist/
 package-lock.json
+
+# Generated from api/openapi.yaml by `npm run generate`.
+src/api/schema.ts

@@ -1,6 +1,6 @@
 @startuml klassendiagram-handlers
 ' Design class diagram van ICDE: use case controllers, repositories en Documentomzetter.
-' Toelichting: docs/design/07-klassendiagram.md
+' Toelichting: docs/design/05-bouwstenen.md
 ' De domeinklassen staan volledig in de klassendiagrammen owe, rubric, planning en onderdeel.
 ' Verwijzingen naar repositories en regels staan als attribuut, niet als lijn (Larman 7.4).
 ' De kleur van een klasse is de kleur van het diagram waarin ze volledig staat.
@@ -101,6 +101,7 @@ onderdeelId : UUID) : void
   }
   class OpvragenDekkingHandler {
     - opleidingen : OpleidingRepository
+    + geefOpleidingen() : List<Opleiding>
     + geefDekking(opleidingNaam : String) : List<Dekking>
   }
   class DeelOnderdeelHandler {
@@ -124,10 +125,15 @@ package domein {
     + zoekGedeeldOnderdeel(onderdeelId : UUID) : OWEOnderdeel
     + wordtHergebruikt(onderdeelId : UUID) : boolean
     + bewaar(owe : OWE) : void
+    + wijzigVeld(objectId : UUID,\n    \
+veld : String,\n    \
+oudeWaarde : String,\n    \
+nieuweWaarde : String) : boolean
     + verwijder(owe : OWE) : void
   }
   interface OpleidingRepository <<interface>> {
     + zoek(naam : String) : Opleiding
+    + zoekAlle() : List<Opleiding>
   }
   interface DocumentsjabloonRepository <<interface>> {
     + zoek(naam : String) : Documentsjabloon

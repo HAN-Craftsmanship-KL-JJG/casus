@@ -1,7 +1,7 @@
 # Layers of the API
 
 The API in `api/` has four layers.
-The chapter Architectuur in the design document gives these layers.
+The chapter Bouwstenen in the design document gives these layers.
 A layer can use only the layers below it.
 
 Example: the domein does not know about the database.
@@ -58,7 +58,9 @@ The skeletons declare all 38 types in the six class diagrams.
 Concrete operations have empty bodies or return an empty value until a use case implements them.
 An empty pointer, list or string, and a `false` result, are placeholders for unfinished behavior.
 The build checks the declarations and bodies without testing those placeholder results.
-The existing `OpleidingHandler` and PostgreSQL mock still demonstrate the layers at startup.
+`OpvragenDekkingHandler.geefOpleidingen` goes through all layers, from REST endpoint to PostgreSQL.
+Copy it when you build a use case.
+Describe the endpoints of the use case in `api/openapi.yaml` first, so the frontend gets its types.
 Unfinished instance methods may have a local
 `readability-convert-member-functions-to-static` exception.
 Their instance form comes from the class diagram.
@@ -112,7 +114,7 @@ Example: `applicatie` links `domein`.
 If you include a header from `datalaag` in `applicatie`, the compiler does not find it:
 
 ```text
-src/applicatie/OpleidingHandler.cpp:2:10: fatal error: 'PostgresOpleidingRepository.hpp' file not found
+src/applicatie/OpvragenDekkingHandler.cpp:2:10: fatal error: 'PostgresOpleidingRepository.hpp' file not found
 ```
 
 ### No include with ../
@@ -124,7 +126,7 @@ If a file has an include with `../`, CMake stops:
 
 ```text
 CMake Error at CMakeLists.txt:70 (message):
-  /src/src/applicatie/OpleidingHandler.cpp: include a header by its name,
+  /src/src/applicatie/OpvragenDekkingHandler.cpp: include a header by its name,
   without ../
 ```
 

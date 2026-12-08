@@ -3,6 +3,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "Opleiding.hpp"
 
@@ -22,6 +23,9 @@ public:
 
     // Empty when no opleiding has this naam.
     [[nodiscard]] virtual std::optional<Opleiding> zoek(const std::string& naam) const = 0;
+
+    // All opleidingen, sorted by naam.
+    [[nodiscard]] virtual std::vector<Opleiding> zoekAlle() const = 0;
 };
 
 } // namespace icde::domein

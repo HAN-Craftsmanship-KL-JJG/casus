@@ -3,8 +3,30 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // Swagger UI comes as one bundle of 1.8 MB that cannot be split.
+    // Only the page /swagger/ loads it.
+    chunkSizeWarningLimit: 2000,
+    rolldownOptions: {
+      // Two pages: the app, and Swagger UI at /swagger/.
+      input: ["index.html", "swagger/index.html"],
+    },
+  },
   server: {
-    // `npm run dev` passes API calls on to the stack from `docker compose up`.
-    proxy: { "/api": "http://localhost:8080" },
+    // `npm run dev` passes API calls on to port 8080 on this laptop.
+    // There is no login on a laptop, so these headers stand in for the proxy. See docs/login.md.
+    proxy: {
+      "/api": {
+        target: "http://localhost:8080",
+        headers: {
+          "X-Auth-Request-User": "00000000-0000-0000-0000-000000000000",
+          "X-Auth-Request-Email": "ontwikkelaar@icde.nl",
+          "X-Auth-Request-Preferred-Username": "ontwikkelaar",
+          "X-Auth-Request-Groups": "icde",
+        },
+      },
+    },
+    // Swagger UI reads the contract from api/.
+    fs: { allow: [".", "../api/openapi.yaml"] },
   },
 });

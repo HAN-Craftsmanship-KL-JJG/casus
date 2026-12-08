@@ -1,6 +1,7 @@
-# Systeemgrenzen
+# Context en scope
 
 Dit hoofdstuk bepaalt wat ICDE wel en niet doet, wie het gebruikt en wat in het prototype komt.
+De begrippen staan in de [Woordenlijst](12-woordenlijst.md#woordenlijst).
 
 ## Wat ICDE doet
 
@@ -21,9 +22,11 @@ Het prototype doet het volgende:
   Een sjabloon bepaalt de vorm, en is aan te passen zonder de inhoud te wijzigen.
 - Het laat meerdere ontwikkelaars tegelijk aan dezelfde OWE werken.
   Invoer gaat real-time naar de backend.
-  Een invoerveld is geblokkeerd zolang iemand het wijzigt, de rest van de OWE blijft bewerkbaar.
+  Wijzigt iemand een veld dat een ander intussen heeft gewijzigd, dan weigert ICDE die wijziging
+  en toont het de nieuwste waarde.
+  De rest van de OWE blijft bewerkbaar.
 - Het maakt onderdelen van een OWE deelbaar met andere OWE's binnen HBO-ICT.
-- Het regelt het inloggen zelf.
+- Het regelt het inloggen zelf, met een eigen inlogdienst (Pocket ID) en een passkey.
   Alle gebruikers zien dezelfde gegevens.
 
 Later, buiten het prototype:
@@ -38,16 +41,6 @@ Buiten ICDE:
 - Beoordelen: ICDE legt geen beoordelingen vast, dus ook geen gegevens voor Iterative Grading.
 - De inhoud van onderwijs: ICDE signaleert inconsistenties, en de ontwikkelaar beslist wat er
   verandert.
-
-### Begrippen
-
-- Een OWE (onderwijseenheid) is een module, zoals OOSE-DT.
-- Een OWE bestaat uit een of meer eenheden van leeruitkomsten (EVL's).
-  OOSE-DT heeft bijvoorbeeld de EVL's Software Analysis & Design en Distributed Application
-  Development.
-- Een EVL groepeert leeruitkomsten en de toetsen die ze beoordelen.
-- Een toetsmoment is een toets of opdracht in de toetsplanning.
-  Het loopt van een startweek tot en met een deadlineweek, en beoordeelt beoordelingscriteria.
 
 ## Contextdiagram
 
@@ -92,3 +85,9 @@ Een offstage stakeholder gebruikt ICDE niet zelf, maar heeft wel belang bij het 
 - Docent: beoordeelt studenten met het beoordelingsformulier dat ICDE genereert, maar legt de
   beoordelingen elders vast.
 - Student: wil transparant zien hoe de eigen beoordeling tot stand komt.
+
+## Technische context
+
+De gebruikers werken in een browser, die via HTTPS met ICDE praat.
+[Niveau 1](05-bouwstenen.md#niveau-1-programmas) van de bouwstenen toont de programma's binnen
+ICDE, en [Deployment](07-deployment.md#deployment) de servers waarop ze draaien.

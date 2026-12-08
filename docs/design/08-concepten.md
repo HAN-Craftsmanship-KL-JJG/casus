@@ -1,19 +1,22 @@
-# Domeinmodel
+# Overkoepelende concepten
 
-Dit hoofdstuk legt de begrippen uit de use cases en hun verbanden vast, en controleert het model
+Dit hoofdstuk beschrijft de concepten die in meer delen van ICDE terugkomen.
+
+## Domeinmodel
+
+Het domeinmodel legt de begrippen uit de use cases en hun verbanden vast, en controleert het model
 tegen de use cases.
 
-## Diagram
+### Diagram
 
 ![Domeinmodel van ICDE](diagrams/domeinmodel.svg)
 
-## Concepten
+### Concepten
 
 De concepten komen uit Noun Phrase Identification: de zelfstandige naamwoorden in de casus, de
 Modulebeschrijving en de use case beschrijvingen.
 Synoniemen, rollen en dingen buiten het systeem vallen af.
-De casus eist minimaal 10 concepten.
-Het model heeft er 11: alleen de concepten die een use case nodig heeft.
+Het model heeft 11 concepten: alleen de concepten die een use case nodig heeft.
 
 | Zelfstandig naamwoord | Besluit | Betekenis of reden |
 | --- | --- | --- |
@@ -45,7 +48,6 @@ Toelichting bij enkele attributen:
 
 - aantalWeken van OWE is de looptijd in onderwijsweken, zie BR8.
 - weging en minimumscore komen uit de rubric.
-  In de rubric van OOSE-DT heeft criterium B_Casus1-2 weging 10 en minimum 4.
 - soort van Toetsmoment is toets of opdracht.
 - soortDocument is OWE-beschrijving, EVL-beschrijving, toetsplanning of beoordelingsformulier.
 - gedeeld zegt of andere OWE's het onderdeel kunnen hergebruiken (UC09).
@@ -54,7 +56,7 @@ Toelichting bij enkele attributen:
   Het bestandstype (PDF of Word) is geen attribuut, want de gebruiker kiest het per document in
   UC06.
 
-## Associaties
+### Associaties
 
 Een multipliciteit staat bij het concept waarvan je het aantal telt.
 De vraag per associatie: met hoeveel B's heeft een A te maken, gedurende het hele bestaan van A?
@@ -83,10 +85,10 @@ zou overal staan zonder iets toe te voegen.
 Documentsjabloon heeft geen associatie, want een sjabloon geldt voor alle OWE's.
 UC06 combineert sjabloon en OWE pas bij het genereren.
 
-## Beperkingen die het diagram niet toont
+### Beperkingen die het diagram niet toont
 
 Deze regels gelden ook, maar een multipliciteit kan ze niet tonen.
-De codes verwijzen naar de [bedrijfsregels](04-use-case-beschrijvingen.md#bedrijfsregels).
+De codes verwijzen naar de [bedrijfsregels](01-introductie-en-doelen.md#bedrijfsregels).
 Een onderdeel van de OWE is een eigen of een hergebruikt onderdeel.
 
 - Een criterium toetst alleen leeruitkomsten van de OWE van zijn dimensie.
@@ -94,7 +96,7 @@ Een onderdeel van de OWE is een eigen of een hergebruikt onderdeel.
 - onderwijsweek, startweek en deadlineweek liggen binnen aantalWeken van de OWE (BR11, BR14).
 - Een OWE hergebruikt alleen onderdelen van een andere OWE met gedeeld = ja.
 
-## Validatie
+### Validatie
 
 De tabel toont dat het domeinmodel de gegevens van elke use case bevat.
 
@@ -118,4 +120,78 @@ Elke flow past bij de multipliciteiten:
 - UC05 en UC08 flow 2A melden een OWE zonder leeruitkomsten, dat kan door
   groepeert 0..*.
 - Een rubric is een Beoordelingsdimensie met haar criteria en niveaus.
-- Een kopie in UC07 is een nieuwe les of een nieuw toetsmoment van de eigen OWE.
+
+## API-conventies
+
+De REST API van de applicatieserver is een Remote Facade op de handlers.
+Elk endpoint roept één systeemoperatie aan.
+Het OpenAPI-contract van de applicatieserver noemt alle endpoints, met hun systeemoperatie.
+Deze paragraaf geeft de regels waaraan elk endpoint voldoet (A6).
+
+Regels voor het pad:
+
+- Elk pad begint met `/api`, omdat de webserver alleen die paden naar de applicatieserver stuurt.
+- Een pad noemt een ding, nooit een handeling.
+  De HTTP-methode is de handeling: `/lessen`, niet `/toevoegenLes`.
+- De woorden komen uit het klassendiagram, in kleine letters en in het meervoud, met een streepje
+  tussen twee woorden: `/onderwijseenheden`, `/gedeelde-onderdelen`.
+- Een pad gebruikt de sleutel die de systeemoperatie krijgt: de code van een OWE, de naam van een
+  opleiding of het id (UUID) van een onderdeel.
+
+| Methode | Betekenis | Voorbeeld |
+| --- | --- | --- |
+| GET | Lezen, wijzigt niets | `geefCriteria`: `GET /api/onderwijseenheden/{code}/criteria` |
+| POST | Toevoegen, of een andere wijziging | `toevoegenLes`: `POST /api/onderwijseenheden/{code}/lessen` |
+| PATCH | Eén veld wijzigen (K8) | `PATCH /api/onderwijseenheden/{code}/lessen/{id}` |
+| PUT | Een toestand zetten die bij herhaling gelijk blijft | `deel`: `PUT /api/onderwijseenheden/{code}/onderdelen/{id}/gedeeld` |
+| DELETE | Verwijderen | `verwijderOnderdeel`: `DELETE /api/onderwijseenheden/{code}/onderdelen/{id}` |
+
+Een systeemoperatie die niets toevoegt, krijgt een pad dat haar resultaat noemt.
+`controleer` is `GET /api/onderwijseenheden/{code}/overtredingen`, en `genereer` is
+`POST /api/onderwijseenheden/{code}/documenten`.
+
+Regels voor JSON:
+
+- De velden heten zoals de parameters en attributen in het klassendiagram, zoals `onderwijsweek`
+  en `criteriumCodes`.
+- Een waarde van een enumeratie is de naam uit het klassendiagram, zoals `TOETSPLANNING`.
+- Een UUID staat in kleine letters, zonder accolades.
+- Bij GET staan de overige parameters in de query string, bij POST en PATCH in de body.
+- PATCH stuurt `veld`, `oudeWaarde` en `nieuweWaarde` mee (K8).
+- `genereer` geeft het bestand terug, niet JSON.
+  De header `Accept` kiest PDF of Word, dus een ander bestandstype vraagt geen nieuw pad.
+
+Een gelukte aanroep geeft 200.
+Een POST die iets maakt geeft 201, ook als het antwoord waarschuwingen (Overtreding) bevat.
+Een DELETE geeft 204.
+De foutcodes staan bij [Fouten](08-concepten.md#fouten).
+Een fout geeft een object met het veld `melding`.
+
+De API heeft geen versienummer in het pad.
+De gebruikersinterface en de applicatieserver komen uit dezelfde commit, dus ze passen altijd bij
+elkaar.
+Een versienummer is pas nodig als een ander systeem de API gebruikt, zoals Brightspace.
+
+## Fouten
+
+Elke laag geeft fouten op haar eigen niveau.
+Een fout uit een lagere laag lekt niet door naar boven.
+
+- Het domein gooit een OngeldigeInvoerException als invoer een validatieregel overtreedt.
+- De datalaag zet een fout van Drogon om in een `std::runtime_error`.
+  Zo komt geen Drogon-type boven de datalaag.
+- `rest` zet de fouten om in een HTTP-statuscode:
+
+| Fout | Statuscode |
+| --- | --- |
+| Het JSON-bericht is ongeldig | 400 |
+| De OWE of het onderdeel bestaat niet | 404 |
+| OWERepository.wijzigVeld geeft false terug (K8) | 409 |
+| Een OngeldigeInvoerException, met de melding in het antwoord | 422 |
+| Elke andere fout | 500 |
+
+## Gelijktijdig werken
+
+Meerdere ontwikkelaars wijzigen tegelijk dezelfde OWE.
+Een wijziging gaat over één veld, en de datalaag weigert haar als iemand anders dat veld al
+wijzigde (K8).

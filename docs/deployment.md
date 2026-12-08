@@ -10,7 +10,7 @@ How a change reaches the server.
 | Production | `https://icde.nl`, also `https://prd.icde.nl` | `main` |
 | Development | `https://dev.icde.nl` | `develop` |
 
-![Deployment diagram of ICDE](diagrams/overzicht.svg)
+![Deployment diagram of ICDE](design/diagrams/deploymentdiagram.svg)
 
 The server runs three Compose projects.
 doco-cd deploys all three.
@@ -19,7 +19,7 @@ doco-cd deploys all three.
 | --- | --- | --- |
 | `icde-prd` | Web server, application server, document server, database | `main` |
 | `icde-dev` | The same four, with their own database | `develop` |
-| `infra` | Proxy (Caddy), doco-cd, Beszel, Pocket ID, pgAdmin | `main` |
+| `infra` | Proxy (Caddy), doco-cd, Beszel, Pocket ID, OAuth2 Proxy, pgAdmin | `main` |
 
 Only the proxy is open to the internet.
 It gets the certificates and passes each name to the right container.

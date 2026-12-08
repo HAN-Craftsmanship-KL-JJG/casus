@@ -1,0 +1,10 @@
+# Lints the contract of the REST API in api/openapi.yaml. Check: npm run lint
+# Redocly sends usage data by default.
+telemetry: off
+
+extends:
+  - recommended-strict
+
+rules:
+  # The repository has no license, so the contract cannot name one.
+  info-license: off

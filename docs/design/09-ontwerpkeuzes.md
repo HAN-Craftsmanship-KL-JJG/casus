@@ -1,9 +1,9 @@
 # Ontwerpkeuzes
 
-Dit hoofdstuk bevat alle ontwerpkeuzes.
+Dit hoofdstuk bevat alle ontwerpkeuzes, de architectuurbeslissingen van arc42.
 Elke keuze noemt het probleem, de alternatieven met hun nadeel, en de keuze.
-De code van een keuze toont het hoofdstuk waar ze bij hoort: D voor het domeinmodel, A voor de
-architectuur, K voor het klassendiagram en S voor de sequence diagrams.
+De code van een keuze toont het onderwerp: D voor het domeinmodel, A voor de architectuur, K voor
+het klassendiagram en S voor de sequence diagrams.
 
 ## Domeinmodel
 
@@ -47,7 +47,7 @@ Het attribuut gedeeld legt dat vast, en een gedeeld onderdeel is zichtbaar voor 
 
 ### D4 Les en Toetsmoment hangen aan de OWE, niet aan een EVL
 
-Probleem: [Begrippen](02-systeemgrenzen.md#begrippen) zegt dat een EVL leeruitkomsten groepeert
+Probleem: de [begrippen](12-woordenlijst.md#begrippen) zeggen dat een EVL leeruitkomsten groepeert
 en de toetsen die ze beoordelen.
 In de lesplanning van OOSE-DT staat ook per les een EVL.
 
@@ -107,6 +107,118 @@ Is de documentserver niet bereikbaar, dan is er geen document gemaakt, zoals de 
 falen van UC06 zegt.
 Dat is een technische fout, geen flow van de use case.
 
+### A3 Hoe wacht een handler op de database?
+
+Probleem: Drogon voert een query uit op een eigen thread.
+Een handler vraagt een repository om gegevens en heeft het antwoord nodig om verder te gaan.
+De applicatie en het domein mogen geen Drogon-types gebruiken, zodat ze zonder database te testen
+zijn.
+
+Alternatieven:
+
+- Een callback: de repository roept een functie aan zodra het antwoord er is.
+  Dan bestaat elke handler en elke test uit geneste functies, en is de code moeilijk te lezen.
+- Coroutines van Drogon: de code leest als gewone code, maar elke repository en handler geeft
+  `drogon::Task` terug.
+  Dan hangen domein en applicatie af van Drogon, en kan de build de lagen niet meer controleren.
+
+Keuze: de repository wacht op het antwoord, met `execSqlSync` van Drogon.
+Een repository geeft gewone C++-types terug, zoals `std::vector<Opleiding>`.
+Een unittest vervangt de repository door een versie in het geheugen.
+
+Gevolg: een verzoek houdt een thread van de webserver bezet tot de database antwoordt.
+Bij het aantal gebruikers van ICDE is dat geen probleem.
+Wordt het dat wel, dan voert de rest-laag de handler uit op een eigen thread.
+Handlers en repositories blijven dan hetzelfde.
+
+### A4 Modules per laag of per functie?
+
+Probleem: de code van de applicatieserver moet in modules.
+De build moet de communicatieregels kunnen controleren.
+
+Alternatieven:
+
+- Een module per functie, met het endpoint, de handler en de repository van één use case.
+  Alle use cases gebruiken OWE en haar delen.
+  Elke module hangt dan af van een gedeelde module met het domein, en binnen een module kan een
+  endpoint toch SQL sturen.
+- Eén module, met een map per laag als afspraak.
+  De build ziet dan geen verboden include, en alleen een review vindt een fout.
+
+Keuze: een module per laag, als eigen CMake-library.
+Elke library mag alleen de lagen van de
+[communicatieregels](05-bouwstenen.md#communicatieregels) gebruiken.
+Een verboden include stopt de build.
+
+Gevolg: een nieuwe use case raakt vier mappen: `rest`, `applicatie`, `domein` en `datalaag`.
+
+### A5 Wat geeft een handler terug aan de rest-laag?
+
+Probleem: een endpoint heeft de gegevens van de handler nodig om JSON te maken.
+
+Alternatieven:
+
+- Een Data Transfer Object per resultaat, in de applicatielaag.
+  Dan kent `rest` alleen de applicatielaag.
+  Maar elke systeemoperatie krijgt een extra klasse met dezelfde velden als een domeinklasse, en
+  een wijziging in het domein raakt twee klassen.
+- JSON in de handler.
+  Dan hangt de applicatielaag af van JsonCpp, en leest elke test van een handler JSON.
+
+Keuze: de handler geeft domeinobjecten terug, en `rest` zet ze om in JSON.
+`rest` leest de domeinobjecten alleen.
+
+Gevolg: `rest` ziet de headers van het domein.
+De build kan dus niet voorkomen dat een endpoint een repository aanroept.
+Een review controleert dat.
+
+### A6 Hoe heten de endpoints van de API?
+
+Probleem: de paden en JSON-velden van de REST API hebben namen nodig.
+Het domeinmodel, het klassendiagram en de code gebruiken Nederlandse namen.
+
+Alternatieven:
+
+- Engelse namen, zoals `/api/courses`.
+  Dan vertaalt `rest` elke naam, en heet hetzelfde ding in de API anders dan in het ontwerp.
+- Een pad per systeemoperatie, zoals `POST /api/onderwijseenheden/{code}/controleer`.
+  Dan is de handler direct te vinden, maar de API is dan RPC en geen REST.
+  De HTTP-methode draagt dan geen betekenis meer.
+
+Keuze: Nederlandse namen uit het klassendiagram, en paden die een ding noemen, volgens de
+[API-conventies](08-concepten.md#api-conventies).
+Eén naam geldt in het domeinmodel, de code en de API.
+Het OpenAPI-contract koppelt elk pad aan zijn systeemoperatie, zodat de handler toch te vinden is.
+
+### A7 Wie regelt het inloggen?
+
+Probleem: elke use case eist een ingelogde gebruiker, en ICDE staat open op internet.
+De applicatieserver moet weten wie een verzoek doet, zonder dat een client dat kan vervalsen.
+
+Alternatieven:
+
+- Eigen accounts met wachtwoorden in de database.
+  Dan bewaart ICDE wachtwoorden, en bouwt het team zelf hashen, herstellen en blokkeren.
+- De gebruikersinterface logt in bij Pocket ID en stuurt bij elke aanroep een token mee.
+  Dan staat het token in de browser, waar een script het kan lezen.
+  RFC 10017 raadt dit af voor een zakelijke toepassing.
+- De applicatieserver logt zelf in bij Pocket ID en houdt een sessie bij.
+  Dan schrijft het team zelf beveiligingscode in C++.
+
+Keuze: Pocket ID en OAuth2 Proxy regelen het inloggen, vóór de webserver.
+
+- Pocket ID bewaart de accounts, en gebruikers loggen in met een passkey.
+- De proxy vraagt OAuth2 Proxy bij elk verzoek of de gebruiker is ingelogd.
+  Daarna geeft de proxy de gebruiker en diens groepen door in headers.
+- De rest-laag leest de gebruiker uit die headers.
+  Applicatie en domein krijgen een gewone waarde, zonder Drogon (A1).
+- ICDE bevat geen inlogcode, en het token komt niet in de browser.
+
+Gevolg: de applicatieserver vertrouwt de headers.
+Dat is veilig, omdat alleen de webserver hem bereikt en de proxy de headers van de browser
+verwijdert.
+Een latere koppeling met SURFconext vervangt alleen Pocket ID in de instellingen van OAuth2 Proxy.
+
 ## Klassendiagram
 
 ### K1 Een handler per use case
@@ -148,7 +260,6 @@ Keuze: een repository-interface per ingang: OWERepository, OpleidingRepository e
 DocumentsjabloonRepository.
 De interface hoort bij het domein, de implementatie bij de datalaag.
 Zo hangt het domein niet af van de database (Dependency Inversion Principle).
-Het data source pattern volgt in blok 2.
 
 ### K3 De delen van OWE geven alle gegevens
 
@@ -191,8 +302,7 @@ Deze opzet lijkt op het Strategy pattern.
 
 Probleem: ICDE scheidt inhoud en vorm (UC06).
 De functioneel beheerder wil sjablonen aanpassen zonder programmeur (UC10).
-Het bestand zelf maakt de documentserver
-(A2).
+Het bestand zelf maakt de documentserver (A2).
 
 Alternatieven:
 
@@ -214,12 +324,7 @@ De interface Documentomzetter maakt van de inhoud een bestand.
 - GenereerDocumentHandler geeft de inhoud, de opmaak van het sjabloon en het bestandstype aan
   zetOm.
 - zetOm geeft de inhoud van een PDF- of Word-bestand terug, daarom byte[].
-- Documentomzetter hoort bij het domein, de implementatie niet.
-  Zo hangt het domein niet af van de documentserver (Dependency Inversion Principle), net als bij
-  de repositories (K2).
 - Documentsjabloon kent OWE alleen als parameter: een dependency, geen associatie.
-
-Welke programma's de documentserver gebruikt, is een technologiekeuze voor blok 2.
 
 ### K6 Hergebruik: verwijzing of kopie
 
@@ -249,11 +354,8 @@ hun eigen manier uitwerken (Polymorphism).
   de lijst hergebruikt van zijn soort, dus de OWE ziet elke wijziging meteen.
   Een leeruitkomst gaat naar OWE, een dimensie naar Rubric, een les of toetsmoment naar Planning.
   Zo test de handler de soort niet (Polymorphism).
-- Flow 3A: HergebruikOnderdeelHandler.opnemenKopie controleert dat het onderdeel Kopieerbaar is.
-  Les.kopieerNaar roept planning.toevoegenLes aan, Toetsmoment.kopieerNaar
-  planning.toevoegenToetsmoment.
-  Zo controleert Planning BR11 en BR14 net als bij toevoegen, zonder de soort te testen
-  (S3).
+- Flow 3A: HergebruikOnderdeelHandler.opnemenKopie controleert dat het onderdeel Kopieerbaar is,
+  en roept kopieerNaar aan (S3).
 - De kopie heeft geen criteria, want die horen bij de andere OWE.
   UC05 meldt dat (BR2, BR4), en de ontwikkelaar koppelt daarna eigen criteria.
 - Flow 4A: OWERepository.zoekGedeeldOnderdeel vindt een verwijderd origineel niet, en de handler
@@ -307,26 +409,18 @@ Alternatieven:
 - Een versienummer op de hele OWE.
   Dit weigert ook wijzigingen aan verschillende velden.
 
-PostgreSQL gebruikt Multi-Version Concurrency Control (MVCC).
-Bij het standaardisolatieniveau READ COMMITTED ziet elke leesopdracht een momentopname van de
-vastgelegde gegevens bij het begin van die opdracht.
-MVCC herkent niet automatisch dat invoer uit de gebruikersinterface op oudere gegevens berust.
-Daarom controleert de UPDATE-opdracht ook de oorspronkelijke veldwaarde.
+Keuze: de datalaag bewaart een wijziging alleen als het veld nog de oorspronkelijke waarde heeft.
 
-Keuze: controleer bij elke veldwijziging de oorspronkelijke waarde in PostgreSQL.
-De applicatie stuurt alleen het gewijzigde veld met de oorspronkelijke en nieuwe waarde mee.
-De datalaag voert de controle en de wijziging uit in één UPDATE-opdracht.
-De WHERE-voorwaarde vergelijkt de opgeslagen waarde met de oorspronkelijke waarde via
-IS NOT DISTINCT FROM, zodat de vergelijking ook werkt bij NULL.
+- De applicatie stuurt het veld, de oorspronkelijke en de nieuwe waarde (OWERepository.wijzigVeld).
+- De datalaag controleert en wijzigt in één UPDATE-opdracht.
+  De WHERE-voorwaarde vergelijkt met IS NOT DISTINCT FROM, zodat de vergelijking ook werkt bij NULL.
+- PostgreSQL voert elke UPDATE-opdracht op de nieuwste versie van de rij uit (MVCC).
+  Van twee gelijktijdige wijzigingen aan hetzelfde veld slaagt dus alleen de eerste.
+- Wijkt de waarde af, dan geeft wijzigVeld false terug.
+  De gebruiker krijgt de nieuwste gegevens, en houdt de eigen invoer om te vergelijken.
 
-- Als één rij wordt bijgewerkt, is de wijziging opgeslagen.
-- Als geen rij wordt bijgewerkt, kan het veld inmiddels gewijzigd of het record verwijderd zijn.
-  De applicatie meldt dit en bewaart de eigen invoer voor vergelijking met de nieuwste gegevens.
-- Wijzigingen aan andere velden blijven mogelijk, omdat alleen het gewijzigde veld wordt bewaard.
-- De controle vergelijkt waarden en detecteert geen wijziging die daarna is teruggedraaid naar
-  de oorspronkelijke waarde.
-
-De repository-implementatie voert deze controle uit, zonder aparte vergrendelingsklassen.
+Gevolg: een wijziging die daarna is teruggedraaid naar de oorspronkelijke waarde, ziet de controle
+niet.
 
 ### K9 OWE splitsen in Rubric en Planning
 

@@ -1,6 +1,6 @@
 @startuml sd-uc04-toevoegenles
 ' Sequence diagram van systeemoperatie toevoegenLes (UC04, Toevoegen les, stap 3 tot en met 6).
-' Toelichting: docs/design/08-sequencediagrammen.md
+' Toelichting: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
