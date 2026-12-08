@@ -19,12 +19,6 @@ ICDE bestaat uit vier containers, die op één server in twee omgevingen draaien
 | Documentserver            | `documentserver/` | C++, Drogon, Pandoc, Typst |
 | Database                  | `db/`             | PostgreSQL                 |
 
-Het contract van de REST API staat in [api/openapi.yaml](api/openapi.yaml).
-Swagger UI toont het op `/swagger/`, en de frontend maakt er zijn TypeScript-client van.
-`npm run generate` in `web/` maakt de types van die client.
-`npm run dev`, `lint`, `build` en `format` doen dat vanzelf bij de start.
-Start `npm run dev` opnieuw na een wijziging in het contract.
-
 De applicatieserver bestaat uit lagen.
 [docs/layers.md](docs/layers.md) legt uit welke laag welke laag mag gebruiken, en hoe de build
 dat controleert.
@@ -60,6 +54,26 @@ docker compose up -d --build
 
 De eerste keer duurt het bouwen enkele minuten.
 Draai hetzelfde commando opnieuw na een wijziging in de code.
+
+## API-contract en Swagger UI
+
+Het contract van de REST API staat in [api/openapi.yaml](api/openapi.yaml).
+Swagger UI toont het contract, en kan met "Try it out" de API aanroepen.
+
+| Waar                                | Adres                            |
+| ----------------------------------- | -------------------------------- |
+| Productie                           | <https://icde.nl/swagger/>       |
+| Ontwikkeling                        | <https://dev.icde.nl/swagger/>   |
+| Lokaal, met `docker compose up`     | <http://localhost:8080/swagger/> |
+| Lokaal, met `npm run dev` in `web/` | <http://localhost:5173/swagger/> |
+
+`npm run dev` stuurt de aanroepen naar `/api` door naar poort 8080.
+Daar moet de API dus draaien.
+
+De frontend maakt van het contract zijn TypeScript-client.
+`npm run generate` in `web/` maakt de types van die client.
+`npm run dev`, `lint`, `build` en `format` doen dat vanzelf bij de start.
+Start `npm run dev` opnieuw na een wijziging in het contract.
 
 ## Lint en opmaak
 
