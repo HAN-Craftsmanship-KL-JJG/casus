@@ -21,6 +21,9 @@ ICDE bestaat uit vier containers, die op één server in twee omgevingen draaien
 
 Het contract van de REST API staat in [api/openapi.yaml](api/openapi.yaml).
 Swagger UI toont het op `/swagger/`, en de frontend maakt er zijn TypeScript-client van.
+`npm run generate` in `web/` maakt de types van die client.
+`npm run dev`, `lint`, `build` en `format` doen dat vanzelf bij de start.
+Start `npm run dev` opnieuw na een wijziging in het contract.
 
 De applicatieserver bestaat uit lagen.
 [docs/layers.md](docs/layers.md) legt uit welke laag welke laag mag gebruiken, en hoe de build

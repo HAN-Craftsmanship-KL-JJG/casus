@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "lint": "redocly lint ../api/openapi.yaml && eslint --max-warnings 0 . && prettier --check . ../api/openapi.yaml",
-    "format": "prettier --write . ../api/openapi.yaml && eslint --fix .",
+    "lint": "npm run lint:api && eslint --max-warnings 0 . && prettier --check .",
+    "format": "npm run prettier:api -- --write && prettier --write . && eslint --fix .",
     "generate": "openapi-typescript ../api/openapi.yaml --output src/api/schema.ts",
     "predev": "npm run generate",
     "prebuild": "npm run generate",
-    "prelint": "npm run generate"
+    "prelint": "npm run generate",
+    "preformat": "npm run generate",
+    "lint:api": "redocly lint ../api/openapi.yaml && npm run prettier:api -- --check",
+    "prettier:api": "prettier --config .prettierrc.json ../api/openapi.yaml"
   },
   "dependencies": {
     "openapi-fetch": "^0.17.0",
