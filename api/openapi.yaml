@@ -7,7 +7,7 @@ openapi: 3.1.0
 info:
   title: ICDE API
   description: The REST API of the application server of ICDE.
-  version: 0.1.0
+  version: 0.2.0
 
 servers:
   - url: /
