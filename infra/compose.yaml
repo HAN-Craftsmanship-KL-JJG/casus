@@ -34,7 +34,7 @@ services:
       - proxy
 
   doco-cd:
-    image: ghcr.io/kimdre/doco-cd:0.134.0
+    image: ghcr.io/kimdre/doco-cd:0.140.1
     restart: unless-stopped
     cap_drop:
       - ALL
@@ -145,7 +145,7 @@ services:
 
   # Accounts and passkeys, on auth.icde.nl.
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2.19.2
+    image: ghcr.io/pocket-id/pocket-id:v2.19.3
     restart: unless-stopped
     # The image brings its own health check.
     cap_drop:
@@ -290,7 +290,7 @@ services:
 
   # Connects Beszel, pgAdmin and ICDE to Pocket ID at every start, see setup.sh.
   setup:
-    image: curlimages/curl:8.11.1
+    image: curlimages/curl:8.23.0
     restart: "no"
     # No health check: the container stops when the script is done.
     # Root, to write the key file.
