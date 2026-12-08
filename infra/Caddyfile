@@ -10,33 +10,37 @@
 	}
 
 	handle {
-		# Only OAuth2 Proxy may say who the user is: drop these headers from the browser.
-		request_header -X-Auth-Request-*
+		# route keeps the steps in this order. Caddy would otherwise drop the headers after
+		# forward_auth has set them.
+		route {
+			# Only OAuth2 Proxy may say who the user is: drop these headers from the browser.
+			request_header -X-Auth-Request-*
 
-		# Asks OAuth2 Proxy whether the request has a valid login cookie.
-		forward_auth oauth2-proxy:4180 {
-			uri /oauth2/auth
-			header_up X-Real-IP {remote_host}
-			copy_headers {
-				X-Auth-Request-User
-				X-Auth-Request-Email
-				X-Auth-Request-Preferred-Username
-				X-Auth-Request-Groups
+			# Asks OAuth2 Proxy whether the request has a valid login cookie.
+			forward_auth oauth2-proxy:4180 {
+				uri /oauth2/auth
+				header_up X-Real-IP {remote_host}
+				copy_headers {
+					X-Auth-Request-User
+					X-Auth-Request-Email
+					X-Auth-Request-Preferred-Username
+					X-Auth-Request-Groups
+				}
+
+				# Not logged in: a call to /api/ gets status 401, a page goes to the login.
+				@denied status 401
+				handle_response @denied {
+					handle /api/* {
+						respond 401
+					}
+					handle {
+						redir * /oauth2/start?rd={uri}
+					}
+				}
 			}
 
-			# Not logged in: a call to /api/ gets status 401, a page goes to the login.
-			@denied status 401
-			handle_response @denied {
-				handle /api/* {
-					respond 401
-				}
-				handle {
-					redir * /oauth2/start?rd={uri}
-				}
-			}
+			reverse_proxy {args[0]}:8080
 		}
-
-		reverse_proxy {args[0]}:8080
 	}
 }
 
