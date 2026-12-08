@@ -130,7 +130,10 @@ De regels zonder SD horen bij CRUD use cases, zie de
 
 - Getters en setters, omdat ze weinig informatie toevoegen (Larman 7.6).
 - Constructors, omdat de maak-operaties al tonen wie wat maakt (K7).
-- Wijzigen en bekijken bij de CRUD use cases, met dezelfde parameters als toevoegen.
+- Wijzigen en bekijken bij de CRUD use cases.
+  Een handler controleert een nieuwe waarde met dezelfde regels als bij toevoegen.
+  Daarna wijzigt hij één veld met OWERepository.wijzigVeld (K8).
+  Het objectId is de UUID waaronder de datalaag het object bewaart.
 - Foutmeldingen: een validatieregel of exceptional flow gooit een OngeldigeInvoerException,
   zoals flow 2A van UC05 en flow 4A van UC04, UC06, UC07 en UC11.
 - De gebruikersinterface en de implementatie van de repositories en van Documentomzetter, die bij

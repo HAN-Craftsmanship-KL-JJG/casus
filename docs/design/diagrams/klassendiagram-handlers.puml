@@ -124,6 +124,10 @@ package domein {
     + zoekGedeeldOnderdeel(onderdeelId : UUID) : OWEOnderdeel
     + wordtHergebruikt(onderdeelId : UUID) : boolean
     + bewaar(owe : OWE) : void
+    + wijzigVeld(objectId : UUID,\n    \
+veld : String,\n    \
+oudeWaarde : String,\n    \
+nieuweWaarde : String) : boolean
     + verwijder(owe : OWE) : void
   }
   interface OpleidingRepository <<interface>> {

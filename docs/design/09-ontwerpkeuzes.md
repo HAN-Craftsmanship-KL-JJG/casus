@@ -327,6 +327,7 @@ IS NOT DISTINCT FROM, zodat de vergelijking ook werkt bij NULL.
   de oorspronkelijke waarde.
 
 De repository-implementatie voert deze controle uit, zonder aparte vergrendelingsklassen.
+OWERepository.wijzigVeld geeft false terug als geen rij is bijgewerkt.
 
 ### K9 OWE splitsen in Rubric en Planning
 
