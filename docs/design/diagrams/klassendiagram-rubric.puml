@@ -22,7 +22,7 @@ leeruitkomsten : List<Leeruitkomst>) : Beoordelingsdimensie
   + hergebruik(dimensie : Beoordelingsdimensie) : void
   + verwijder(onderdeel : OWEOnderdeel) : boolean
   + bevat(onderdeel : OWEOnderdeel) : boolean
-  + zoekOnderdeel(id : UUID) : OWEOnderdeel
+  + zoekOnderdeel(onderdeelId : UUID) : OWEOnderdeel
   + zoekDimensie(naam : String) : Beoordelingsdimensie
   + zoekCriteria(codes : List<String>) : List<Beoordelingscriterium>
   + geefCriteria() : List<Beoordelingscriterium>

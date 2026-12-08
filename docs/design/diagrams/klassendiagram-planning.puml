@@ -25,7 +25,7 @@ criteria : List<Beoordelingscriterium>) : Toetsmoment
   + hergebruik(toetsmoment : Toetsmoment) : void
   + verwijder(onderdeel : OWEOnderdeel) : boolean
   + bevat(onderdeel : OWEOnderdeel) : boolean
-  + zoekOnderdeel(id : UUID) : OWEOnderdeel
+  + zoekOnderdeel(onderdeelId : UUID) : OWEOnderdeel
   + geefLessen() : List<Les>
   + geefToetsmomenten() : List<Toetsmoment>
   - controleerWeek(week : int) : void

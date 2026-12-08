@@ -34,7 +34,7 @@ omschrijving : String) : Leeruitkomst
   + hergebruik(leeruitkomst : Leeruitkomst) : void
   + verwijder(onderdeel : OWEOnderdeel) : void
   + bevat(onderdeel : OWEOnderdeel) : boolean
-  + zoekOnderdeel(id : UUID) : OWEOnderdeel
+  + zoekOnderdeel(onderdeelId : UUID) : OWEOnderdeel
   + zoekLeeruitkomsten(nummers : List<Integer>) : List<Leeruitkomst>
   + geefLeeruitkomsten() : List<Leeruitkomst>
   + bepaalDekking() : List<Dekking>
