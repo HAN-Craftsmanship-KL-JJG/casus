@@ -23,10 +23,9 @@ The RFC calls it the safest pattern for an application in the browser.
 
 ## Who can log in
 
-Only members of the group `icde` in Pocket ID.
-`infra/setup.sh` makes the group.
-An admin adds each user to it in Pocket ID, see [Server](server.md#monitoring-database-and-login).
-A user outside the group gets the page `403 Forbidden` after the login.
+Members of the group `icde` or `developers` in Pocket ID.
+Pocket ID refuses everyone else, with "You are not allowed to access this service."
+[Accounts](server.md#accounts) explains the groups and how to add a user.
 
 ## What the application gets
 
@@ -62,7 +61,7 @@ When a use case needs the user, the `rest` layer passes the ID as a plain value 
 
 The session lasts at most 12 hours.
 OAuth2 Proxy renews the session at Pocket ID every 5 minutes.
-A disabled account, or a user removed from the group `icde`, loses access at the next renewal.
+A disabled account, or a user taken out of the groups, loses access at the next renewal.
 
 ## Log out
 
@@ -123,7 +122,7 @@ That needs a container that is already broken into, so a prototype accepts it.
 | --- | --- |
 | OAuth2 Proxy | `oauth2-proxy` in `infra/compose.yaml` |
 | The check at every request | The snippet `login` in `infra/Caddyfile` |
-| The client and the group `icde` in Pocket ID | `infra/setup.sh` |
+| The client `icde`, the groups and who may log in to what | `infra/setup.sh` |
 | `ICDE_OIDC_SECRET` and `ICDE_COOKIE_SECRET` | `/srv/infra/.env`, see [Server](server.md#secrets) |
 | The check against changes from other sites | `web/Caddyfile` |
 | The development user | `web/vite.config.ts` |

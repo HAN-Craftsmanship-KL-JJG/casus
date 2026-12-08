@@ -22,12 +22,12 @@ proxy -> o2p : /oauth2/start
 o2p --> browser : redirect to Pocket ID, with a PKCE challenge
 browser -> pocket : /authorize
 user -> pocket : passkey
+pocket -> pocket : user in the group icde or developers?
 pocket --> browser : redirect to /oauth2/callback, with a code
 browser -> proxy : /oauth2/callback, with the code
 proxy -> o2p : /oauth2/callback
 o2p -> pocket : swap the code for tokens, with the secret and PKCE verifier
 pocket --> o2p : ID token: sub, email, user name, groups
-o2p -> o2p : user in the group icde?
 o2p --> browser : encrypted cookie, redirect to /
 
 == Every request ==

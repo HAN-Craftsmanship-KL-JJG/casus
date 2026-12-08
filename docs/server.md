@@ -102,14 +102,66 @@ The script does what neither program can read from a file:
 It skips what is already in place.
 `docker logs infra-setup-1` shows what it did.
 
-Accounts are made by hand, in Pocket ID:
+Accounts and groups are explained in [Accounts](#accounts).
 
-- An admin adds the user and ticks `Email verified`.
-- For ICDE, the admin also adds the user to the group `icde`.
-- A user without a passkey gets a one-time login code from the admin.
-- The user logs in to Beszel or pgAdmin with the button `Pocket ID`.
-  Each program makes the account at the first login.
-- An ICDE site sends the user to Pocket ID at once.
+## Accounts
+
+Pocket ID at <https://auth.icde.nl> holds all accounts.
+Only a Pocket ID admin can add, change or block them.
+The first admin is the person who opened `/setup`, see [Set up a new server](#set-up-a-new-server).
+
+### Groups
+
+A group decides which programs an account may log in to.
+`infra/setup.sh` makes the groups and sets these rules at every start of `infra`.
+
+| Group | Gives access to | For |
+| --- | --- | --- |
+| `icde` | The ICDE sites, production and development | Users of ICDE |
+| `developers` | The ICDE sites, Beszel and pgAdmin | The team |
+
+An account in no group can log in to Pocket ID, but to nothing else.
+Pocket ID then shows "You are not allowed to access this service."
+Change the rules in `infra/setup.sh`, not in the admin screen: the next start of `infra` sets
+them back.
+
+The roles of the design document, such as opleidingscoördinator, are not groups yet.
+
+Admin rights in Pocket ID are separate from the groups.
+Give them only to whoever manages accounts, with `Admin Privileges` in the account.
+
+### Add a user or a developer
+
+The admin, in <https://auth.icde.nl>:
+
+1. Open `Users` and click `Add User`.
+2. Fill in the username, first name, last name and email address, and save.
+   The email address counts as verified, because the server has no mail.
+3. Open the new account, go to the tab `User Groups`, tick `icde` for a user or `developers` for
+   a developer, and save.
+4. In the list of users, open the menu of the account and choose `Login Code`.
+   Pick how long the code works, such as 1 day, and click `Show Code`.
+5. Send the link or the code to the new user, through a private channel.
+
+The new user:
+
+1. Opens the link.
+   Pocket ID logs them in once, without a passkey.
+2. Clicks `Add Passkey` and follows the steps of the browser or phone.
+   From now on the passkey is the login.
+3. Opens <https://icde.nl>, <https://monitor.icde.nl> or <https://db.icde.nl>.
+   Beszel and pgAdmin show a button `Pocket ID`, an ICDE site goes to Pocket ID at once.
+   Beszel and pgAdmin make their own account at the first login.
+
+A user who loses the passkey gets a new login code from the admin, as in step 4.
+
+### Remove access
+
+- Take the account out of a group, in the tab `User Groups`.
+- Or block the account: open its menu and choose `Disable`.
+
+ICDE checks the account at Pocket ID every 5 minutes, so access ends within 5 minutes.
+Beszel and pgAdmin keep a running session until it ends or the user logs out.
 
 ## pgAdmin
 
@@ -139,6 +191,7 @@ After that, doco-cd keeps the application and `infra` up to date.
 6. Run `docker compose up -d` in `/srv/infra/`.
 7. Open <https://auth.icde.nl/setup> at once and make the admin account of Pocket ID.
    The first visitor of that address becomes admin.
+   Put that account in the group `developers`, see [Accounts](#accounts).
 8. Run `docker compose up -d` again, so `setup.sh` verifies the email address.
 9. Store the value of `WEBHOOK_SECRET` as a secret in the GitHub environments `production` and
    `development`.
