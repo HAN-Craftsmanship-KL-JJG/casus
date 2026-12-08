@@ -4,7 +4,7 @@
 # Keep this file in step with documentserver/Dockerfile.
 
 # The tools and the libraries, shared by the stages build and lint.
-FROM alpine:3.23 AS deps
+FROM alpine:3.25 AS deps
 
 # One line each for: the compilers, the tools vcpkg uses to download, and the tools that
 # the libraries need to build.
@@ -73,7 +73,7 @@ RUN cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed \
 
 
 # The final image, with only the program and the C++ library.
-FROM alpine:3.23
+FROM alpine:3.25
 
 RUN apk add --no-cache libstdc++
 
