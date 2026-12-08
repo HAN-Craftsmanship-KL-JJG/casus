@@ -31,4 +31,4 @@ Only an admin of Pocket ID can do this.
    ![The bar You have unsaved changes, with Save](images/admin-06-groups-save.png)
 
 The account can now log in, but it has no passkey yet.
-Continue with [Send a login code](send-a-login-code.md).
+Continue with [Send a login code](admin-send-a-login-code-to-a-user.md).
