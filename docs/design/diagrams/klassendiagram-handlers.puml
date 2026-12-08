@@ -101,6 +101,7 @@ onderdeelId : UUID) : void
   }
   class OpvragenDekkingHandler {
     - opleidingen : OpleidingRepository
+    + geefOpleidingen() : List<Opleiding>
     + geefDekking(opleidingNaam : String) : List<Dekking>
   }
   class DeelOnderdeelHandler {
@@ -132,6 +133,7 @@ nieuweWaarde : String) : boolean
   }
   interface OpleidingRepository <<interface>> {
     + zoek(naam : String) : Opleiding
+    + zoekAlle() : List<Opleiding>
   }
   interface DocumentsjabloonRepository <<interface>> {
     + zoek(naam : String) : Documentsjabloon

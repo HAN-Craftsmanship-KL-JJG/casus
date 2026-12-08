@@ -107,6 +107,30 @@ Is de documentserver niet bereikbaar, dan is er geen document gemaakt, zoals de 
 falen van UC06 zegt.
 Dat is een technische fout, geen flow van de use case.
 
+### A3 Hoe wacht een handler op de database?
+
+Probleem: Drogon voert een query uit op een eigen thread.
+Een handler vraagt een repository om gegevens en heeft het antwoord nodig om verder te gaan.
+De applicatie en het domein mogen geen Drogon-types gebruiken, zodat ze zonder database te testen
+zijn.
+
+Alternatieven:
+
+- Een callback: de repository roept een functie aan zodra het antwoord er is.
+  Dan bestaat elke handler en elke test uit geneste functies, en is de code moeilijk te lezen.
+- Coroutines van Drogon: de code leest als gewone code, maar elke repository en handler geeft
+  `drogon::Task` terug.
+  Dan hangen domein en applicatie af van Drogon, en kan de build de lagen niet meer controleren.
+
+Keuze: de repository wacht op het antwoord, met `execSqlSync` van Drogon.
+Een repository geeft gewone C++-types terug, zoals `std::vector<Opleiding>`.
+Een unittest vervangt de repository door een versie in het geheugen.
+
+Gevolg: een verzoek houdt een thread van de webserver bezet tot de database antwoordt.
+Bij het aantal gebruikers van ICDE is dat geen probleem.
+Wordt het dat wel, dan voert de rest-laag de handler uit op een eigen thread.
+Handlers en repositories blijven dan hetzelfde.
+
 ### A4 Modules per laag of per functie?
 
 Probleem: de code van de applicatieserver moet in modules.

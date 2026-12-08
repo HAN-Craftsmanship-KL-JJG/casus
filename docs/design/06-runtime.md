@@ -30,6 +30,8 @@ UC04 en UC11 hebben geen SSD: stap 2 is `geefCriteria`, stap 3 tot en met 6 de t
 
 `geefCriteria` geeft `rubric.geefCriteria()`: de eigen en hergebruikte criteria (BR11, BR14).
 `geefGedeeldeOnderdelen` laat de onderdelen weg waarvoor `owe.bevat` true geeft.
+`geefOpleidingen` geeft `opleidingen.zoekAlle()`: de opleidingen waaruit de coördinator kiest
+(stap 1).
 
 ## Diagrammen per use case
 

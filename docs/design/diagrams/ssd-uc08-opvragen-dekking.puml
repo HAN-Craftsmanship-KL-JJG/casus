@@ -9,6 +9,10 @@ hide footbox
 actor ":Opleidingscoördinator" as coordinator
 participant ":ICDE" as icde
 
+coordinator -> icde : geefOpleidingen()
+activate icde
+icde --> coordinator : opleidingen
+deactivate icde
 coordinator -> icde : geefDekking(opleidingNaam)
 activate icde
 alt geen leeruitkomsten
