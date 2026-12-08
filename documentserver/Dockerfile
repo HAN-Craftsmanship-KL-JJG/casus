@@ -1,9 +1,10 @@
 # Builds the document server with Clang, CMake and vcpkg.
-# Lints every file with clang-tidy and runs the unit tests.
+# The stage build compiles the program and runs the unit tests.
+# The stage lint runs clang-tidy, see the job lint in .github/workflows/ci.yml.
 # Keep this file in step with api/Dockerfile.
 
-# The build stage, with the tools to build a C++ program.
-FROM alpine:3.23 AS build
+# The tools and the libraries, shared by the stages build and lint.
+FROM alpine:3.23 AS deps
 
 # One line each for: the compilers, the tools vcpkg uses to download, and the tools that
 # the libraries need to build.
@@ -38,19 +39,37 @@ RUN baseline=$(python3 -c 'import json; print(json.load(open("vcpkg.json"))["bui
 RUN "${VCPKG_ROOT}/vcpkg" install --x-install-root=/opt/vcpkg_installed --clean-after-build
 
 
-# The program itself.
+# The program itself, built without clang-tidy, because clang-tidy makes a build about 10
+# times slower. The job lint in CI runs it instead.
+FROM deps AS build
+
 COPY .clang-tidy CMakeLists.txt CMakePresets.json ./
 COPY src ./src
 COPY tests ./tests
 
-# The preset release also builds the program outside a container.
-# It runs clang-tidy on every file, so a finding stops the build, and so does a failing test.
-# The cache mount keeps build/ between builds, so ninja only compiles and lints changed files.
+# A failing test stops the build.
+# The cache mount keeps build/ between builds on a laptop, so ninja only compiles changed files.
 RUN --mount=type=cache,id=documentserver-build,target=/src/build \
-    cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed \
+    cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed -DCMAKE_CXX_CLANG_TIDY= \
     && cmake --build --preset release \
     && ctest --preset release \
     && cp build/icde-documentserver /usr/local/bin/
+
+
+# clang-tidy on the files in LINT_FILES, or on every file when it is "all".
+# A finding stops the build, because .clang-tidy turns every warning into an error.
+FROM deps AS lint
+
+COPY .clang-tidy CMakeLists.txt CMakePresets.json ./
+COPY src ./src
+COPY tests ./tests
+
+ARG LINT_FILES=all
+RUN cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed \
+        -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+    && if [ "${LINT_FILES}" = all ]; then files=$(find src tests -name '*.cpp'); \
+       else files="${LINT_FILES}"; fi \
+    && printf '%s\n' ${files} | xargs -n 1 -P "$(nproc)" clang-tidy -p build --quiet
 
 
 # The final image.

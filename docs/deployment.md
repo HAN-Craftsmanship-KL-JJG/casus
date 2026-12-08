@@ -29,7 +29,7 @@ It gets the certificates and passes each name to the right container.
 ![Sequence diagram of a deployment](diagrams/deployment-sequence.svg)
 
 1. A pull request merges to `main` or `develop`.
-2. The workflow `CI` builds the images, with the linters and the unit tests.
+2. The workflow `CI` builds the images with the unit tests, and runs the linters.
    It pushes the images to `ghcr.io`, with the branch and the commit hash as tags.
 3. The workflow sends a signed message to doco-cd.
 4. doco-cd checks the signature and fetches the commit.

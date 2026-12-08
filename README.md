@@ -86,8 +86,11 @@ Start `npm run dev` opnieuw na een wijziging in het contract.
 Elke pull request draait de workflow CI.
 Die controleert eerst de opmaak van C++ met clang-format, en de Compose-bestanden.
 Daarna bouwt die de images.
-Elke Dockerfile draait de linters en unittests van zijn programma: clang-tidy voor C++,
-ESLint en Prettier voor TypeScript, Redocly en Prettier voor het API-contract.
+Elke Dockerfile draait de unittests van zijn programma.
+De frontend draait ook ESLint en Prettier voor TypeScript, en Redocly en Prettier voor het
+API-contract.
+De job lint draait clang-tidy op de C++-bestanden die de pull request wijzigt.
+Een wijziging aan een header of `.clang-tidy` controleert alle bestanden.
 Een melding laat de build falen.
 VS Code met de aanbevolen extensies formatteert een bestand bij het opslaan.
 
