@@ -172,7 +172,8 @@ doco-cd makes such a network again by itself, but only when no container of anot
 attached to it.
 The web and database containers of `icde-prd` and `icde-dev` are attached, so the deploy of
 `infra` fails and the old containers keep running.
-doco-cd may then skip that commit (`self-update poisoned`), so a new attempt of the deploy does not help.
+doco-cd may then skip that commit (`self-update poisoned`).
+A new attempt of the same deploy then does not help.
 
 Make the network again by hand, with the copy of the commit that doco-cd fetched.
 All sites are down for about a minute.
