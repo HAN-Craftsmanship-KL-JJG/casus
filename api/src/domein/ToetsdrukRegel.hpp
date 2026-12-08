@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_TOETSDRUKREGEL_HPP
+#define API_DOMEIN_TOETSDRUKREGEL_HPP
 
 #include <vector>
 
@@ -18,3 +19,5 @@ private:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_TOETSDRUKREGEL_HPP

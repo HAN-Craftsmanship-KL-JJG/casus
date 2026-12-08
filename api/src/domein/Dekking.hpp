@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_DEKKING_HPP
+#define API_DOMEIN_DEKKING_HPP
 
 #include <memory>
 #include <vector>
@@ -23,3 +24,5 @@ private:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_DEKKING_HPP

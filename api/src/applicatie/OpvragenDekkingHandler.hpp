@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_APPLICATIE_OPVRAGENDEKKINGHANDLER_HPP
+#define API_APPLICATIE_OPVRAGENDEKKINGHANDLER_HPP
 
 #include <string>
 #include <vector>
@@ -18,3 +19,5 @@ private:
 };
 
 } // namespace icde::applicatie
+
+#endif // API_APPLICATIE_OPVRAGENDEKKINGHANDLER_HPP

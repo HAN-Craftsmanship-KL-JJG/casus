@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_DOCUMENTSJABLOON_HPP
+#define API_DOMEIN_DOCUMENTSJABLOON_HPP
 
 #include <string>
 #include <vector>
@@ -24,3 +25,5 @@ private:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_DOCUMENTSJABLOON_HPP

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_ONGELDIGEINVOEREXCEPTION_HPP
+#define API_DOMEIN_ONGELDIGEINVOEREXCEPTION_HPP
 
 #include <stdexcept>
 
@@ -10,3 +11,5 @@ public:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_ONGELDIGEINVOEREXCEPTION_HPP

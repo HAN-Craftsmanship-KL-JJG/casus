@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_SOORTDOCUMENT_HPP
+#define API_DOMEIN_SOORTDOCUMENT_HPP
 
 #include <cstdint>
 
@@ -12,3 +13,5 @@ enum class SoortDocument : std::uint8_t {
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_SOORTDOCUMENT_HPP

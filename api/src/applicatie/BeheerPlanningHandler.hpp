@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_APPLICATIE_BEHEERPLANNINGHANDLER_HPP
+#define API_APPLICATIE_BEHEERPLANNINGHANDLER_HPP
 
 #include <memory>
 #include <string>
@@ -38,3 +39,5 @@ private:
 };
 
 } // namespace icde::applicatie
+
+#endif // API_APPLICATIE_BEHEERPLANNINGHANDLER_HPP

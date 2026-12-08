@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_KOPIEERBAAR_HPP
+#define API_DOMEIN_KOPIEERBAAR_HPP
 
 #include <memory>
 
@@ -14,3 +15,5 @@ public:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_KOPIEERBAAR_HPP

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_OPLEIDINGREPOSITORY_HPP
+#define API_DOMEIN_OPLEIDINGREPOSITORY_HPP
 
 #include <optional>
 #include <string>
@@ -24,3 +25,5 @@ public:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_OPLEIDINGREPOSITORY_HPP

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_OWEONDERDEEL_HPP
+#define API_DOMEIN_OWEONDERDEEL_HPP
 
 #include <string>
 
@@ -18,3 +19,5 @@ private:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_OWEONDERDEEL_HPP

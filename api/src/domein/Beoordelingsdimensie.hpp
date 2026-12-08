@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_BEOORDELINGSDIMENSIE_HPP
+#define API_DOMEIN_BEOORDELINGSDIMENSIE_HPP
 
 #include <map>
 #include <memory>
@@ -29,3 +30,5 @@ private:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_BEOORDELINGSDIMENSIE_HPP

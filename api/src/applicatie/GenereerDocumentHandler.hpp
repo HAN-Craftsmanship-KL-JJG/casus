@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_APPLICATIE_GENEREERDOCUMENTHANDLER_HPP
+#define API_APPLICATIE_GENEREERDOCUMENTHANDLER_HPP
 
 #include <cstddef>
 #include <memory>
@@ -34,3 +35,5 @@ private:
 };
 
 } // namespace icde::applicatie
+
+#endif // API_APPLICATIE_GENEREERDOCUMENTHANDLER_HPP

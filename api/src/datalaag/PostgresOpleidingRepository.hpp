@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DATALAAG_POSTGRESOPLEIDINGREPOSITORY_HPP
+#define API_DATALAAG_POSTGRESOPLEIDINGREPOSITORY_HPP
 
 #include <optional>
 #include <string>
@@ -16,3 +17,5 @@ public:
 };
 
 } // namespace icde::datalaag
+
+#endif // API_DATALAAG_POSTGRESOPLEIDINGREPOSITORY_HPP

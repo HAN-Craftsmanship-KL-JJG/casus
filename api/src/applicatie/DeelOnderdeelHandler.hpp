@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_APPLICATIE_DEELONDERDEELHANDLER_HPP
+#define API_APPLICATIE_DEELONDERDEELHANDLER_HPP
 
 #include <string>
 
@@ -16,3 +17,5 @@ private:
 };
 
 } // namespace icde::applicatie
+
+#endif // API_APPLICATIE_DEELONDERDEELHANDLER_HPP
