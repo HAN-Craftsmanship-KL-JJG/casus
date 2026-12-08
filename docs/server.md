@@ -20,9 +20,9 @@ The server that runs ICDE, and the files that belong to it.
 
 Three things to know:
 
-- PostgreSQL runs `db/schema.sql` only in an empty database.
-  After a change, delete the database: `docker compose down --volumes` on a laptop, the volumes
-  `icde-prd_db-data` and `icde-dev_db-data` on the server.
+- The service `schema` runs `db/schema.sql` at every start, before the api starts.
+  So every statement in it must be safe to run again, see the comment at the top of the file.
+  A failing statement stops the deploy: the api does not start.
 - The database password is in the Compose files.
   That is accepted while the database holds no real data.
 - Store data in a named volume, never in a relative bind mount such as `./data`.

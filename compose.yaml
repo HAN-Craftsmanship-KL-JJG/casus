@@ -50,8 +50,10 @@ services:
       PGPASSWORD: icde
       DOCUMENTSERVER_URL: http://documentserver:8080
     depends_on:
-      - db
-      - documentserver
+      schema:
+        condition: service_completed_successfully
+      documentserver:
+        condition: service_started
 
   # Makes PDF and Word files for the application server.
   documentserver:
@@ -77,14 +79,33 @@ services:
       test: ["CMD", "pg_isready", "--username", "icde", "--dbname", "icde"]
       interval: 30s
       timeout: 5s
+      # Checks every second at the start, so the service schema need not wait 30 seconds.
+      start_period: 30s
+      start_interval: 1s
     environment:
       POSTGRES_DB: icde
       POSTGRES_USER: icde
       POSTGRES_PASSWORD: icde
     volumes:
       - db-data:/var/lib/postgresql/data
-      # Creates the tables in an empty database.
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+  # Brings the tables up to date at every start, see db/schema.sql.
+  # PostgreSQL itself runs a schema only in an empty database.
+  schema:
+    image: postgres:17.12-alpine
+    restart: "no"
+    # No health check: the container stops when psql is done.
+    command: ["psql", "--set", "ON_ERROR_STOP=1", "--single-transaction", "--file", "/schema.sql"]
+    environment:
+      PGHOST: db
+      PGDATABASE: icde
+      PGUSER: icde
+      PGPASSWORD: icde
+    volumes:
+      - ./db/schema.sql:/schema.sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db-data:
