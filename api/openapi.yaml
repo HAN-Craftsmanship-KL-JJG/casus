@@ -1,0 +1,82 @@
+# The contract of the REST API.
+# Add the endpoints of a use case here before you build its controller.
+# Chapter Concepten in the design document gives the rules for paths, methods and status codes.
+# Swagger UI shows this file at /swagger/, and web/ generates its TypeScript client from it.
+openapi: 3.1.0
+
+info:
+  title: ICDE API
+  description: The REST API of the application server of ICDE.
+  version: 0.1.0
+
+servers:
+  - url: /
+
+tags:
+  - name: Status
+    description: Health of the application server.
+  - name: Opvragen dekking
+    description: UC08 Opvragen dekkingsoverzicht.
+
+# No login yet. Issue #73 adds it.
+security: []
+
+paths:
+  /api/status:
+    get:
+      operationId: geefStatus
+      summary: The name and version of the application server.
+      tags: [Status]
+      responses:
+        "200":
+          description: The application server runs.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+        "500":
+          $ref: "#/components/responses/Serverfout"
+
+  /api/opleidingen:
+    get:
+      operationId: geefOpleidingen
+      summary: All opleidingen.
+      description: Calls OpvragenDekkingHandler.geefOpleidingen.
+      tags: [Opvragen dekking]
+      responses:
+        "200":
+          description: The opleidingen, sorted by naam.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Opleiding"
+        "500":
+          $ref: "#/components/responses/Serverfout"
+
+components:
+  schemas:
+    Status:
+      type: object
+      required: [name, version]
+      properties:
+        name:
+          type: string
+          examples: [icde-api]
+        version:
+          description: The version in Semantic Versioning.
+          type: string
+          examples: [0.1.0]
+
+    Opleiding:
+      type: object
+      required: [naam]
+      properties:
+        naam:
+          type: string
+          examples: [HBO-ICT]
+
+  responses:
+    Serverfout:
+      description: The application server or the database failed.
