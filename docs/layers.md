@@ -43,6 +43,56 @@ It starts the server and registers the routes.
 It also gives the repositories to the handlers.
 Put no business rules in this file.
 
+## Where to put a new class
+
+Put domain classes and interfaces from the chapter Klassendiagram in `api/src/domein/`.
+Put its nine use case handlers in `api/src/applicatie/`.
+Name each header and source after the class, such as `OWE.hpp` and `OWE.cpp`.
+Interfaces and enumerations need only a header.
+Add the files to the matching library in `api/CMakeLists.txt`.
+
+### Class diagram skeletons
+
+The skeletons declare all 38 types in the six class diagrams.
+`OngeldigeInvoerException` comes from the validation flows described in the same chapter.
+Concrete operations have empty bodies or return an empty value until a use case implements them.
+An empty pointer, list or string, and a `false` result, are placeholders for unfinished behavior.
+The build checks the declarations and bodies without testing those placeholder results.
+The existing `OpleidingHandler` and PostgreSQL mock still demonstrate the layers at startup.
+Unfinished instance methods may have a local
+`readability-convert-member-functions-to-static` exception.
+Their instance form comes from the class diagram.
+Remove the exception when the use case implements the method.
+
+The C++ types preserve the operations and associations from the diagram:
+
+| Diagram type                           | C++ type                                                |
+| -------------------------------------- | ------------------------------------------------------- |
+| `String`, `UUID`                       | `std::string`                                           |
+| `boolean`, `Integer`                   | `bool`, `int`                                           |
+| An entity result or stored association | `std::shared_ptr<T>`                                    |
+| `List<T>` with entities                | `std::vector<std::shared_ptr<T>>`                       |
+| `List<Dekking>`, `List<Overtreding>`   | `std::vector<T>` with value results                     |
+| A list of strings or integers          | `std::vector<std::string>`, `std::vector<int>`          |
+| `Map<Integer, String>`                 | `std::map<int, std::string>`                            |
+| `byte[]`                               | `std::vector<std::byte>`                                |
+| An enumeration                         | `enum class` with `std::uint8_t` as its underlying type |
+
+Shared pointers keep the identity of reused entities across OWEs.
+Read-only entity parameters use `const T&`.
+The `hergebruik` operations accept a shared pointer so they can later store that same entity.
+`hergebruikIn` and `kopieerNaar` take a mutable destination by reference.
+Queries are `const` and have `[[nodiscard]]`.
+The existing `OpleidingRepository.zoek` keeps its `std::optional<Opleiding>` result for the mock.
+
+Handler constructors receive their repository and service dependencies by reference.
+The caller owns these dependencies and must keep them alive while the handler uses them.
+The consistency handler holds pointers to rules owned by its caller.
+The planning handler takes the two concrete rule types so callers cannot swap their roles.
+UUID parameters will use the canonical lowercase GUID format when their use cases implement input
+validation.
+The diagram's `id` parameters use the descriptive name `onderdeelId` in C++.
+
 ## How the build checks the rules
 
 `api/CMakeLists.txt` has all the checks.

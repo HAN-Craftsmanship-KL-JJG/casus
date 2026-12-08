@@ -19,10 +19,81 @@ find_package(GTest CONFIG REQUIRED)
 # vcpkg puts the headers of all packages in one folder,
 # so one package would make the Drogon headers reachable as well.
 
-add_library(domein src/domein/Opleiding.cpp)
+add_library(domein
+    src/domein/Beoordelingscriterium.cpp
+    src/domein/Beoordelingscriterium.hpp
+    src/domein/Beoordelingsdimensie.cpp
+    src/domein/Beoordelingsdimensie.hpp
+    src/domein/Bestandstype.hpp
+    src/domein/Consistentieregel.hpp
+    src/domein/CriteriumBeoordeeldRegel.cpp
+    src/domein/CriteriumBeoordeeldRegel.hpp
+    src/domein/CriteriumHeeftLesRegel.cpp
+    src/domein/CriteriumHeeftLesRegel.hpp
+    src/domein/Dekking.cpp
+    src/domein/Dekking.hpp
+    src/domein/Documentomzetter.hpp
+    src/domein/Documentsjabloon.cpp
+    src/domein/Documentsjabloon.hpp
+    src/domein/DocumentsjabloonRepository.hpp
+    src/domein/EVL.cpp
+    src/domein/EVL.hpp
+    src/domein/Kopieerbaar.hpp
+    src/domein/Leeruitkomst.cpp
+    src/domein/Leeruitkomst.hpp
+    src/domein/LeeruitkomstGetoetstRegel.cpp
+    src/domein/LeeruitkomstGetoetstRegel.hpp
+    src/domein/Les.cpp
+    src/domein/Les.hpp
+    src/domein/LesDraagtBijRegel.cpp
+    src/domein/LesDraagtBijRegel.hpp
+    src/domein/Niveau.cpp
+    src/domein/Niveau.hpp
+    src/domein/OWE.cpp
+    src/domein/OWE.hpp
+    src/domein/OWEOnderdeel.cpp
+    src/domein/OWEOnderdeel.hpp
+    src/domein/OWERepository.hpp
+    src/domein/OngeldigeInvoerException.cpp
+    src/domein/OngeldigeInvoerException.hpp
+    src/domein/Opleiding.cpp
+    src/domein/Opleiding.hpp
+    src/domein/OpleidingRepository.hpp
+    src/domein/Overtreding.cpp
+    src/domein/Overtreding.hpp
+    src/domein/Planning.cpp
+    src/domein/Planning.hpp
+    src/domein/Rubric.cpp
+    src/domein/Rubric.hpp
+    src/domein/SoortDocument.hpp
+    src/domein/SoortToetsmoment.hpp
+    src/domein/ToetsdrukRegel.cpp
+    src/domein/ToetsdrukRegel.hpp
+    src/domein/Toetsmoment.cpp
+    src/domein/Toetsmoment.hpp)
 target_include_directories(domein PUBLIC src/domein)
 
-add_library(applicatie src/applicatie/OpleidingHandler.cpp)
+add_library(applicatie
+    src/applicatie/BeheerDocumentsjabloonHandler.cpp
+    src/applicatie/BeheerDocumentsjabloonHandler.hpp
+    src/applicatie/BeheerOWEHandler.cpp
+    src/applicatie/BeheerOWEHandler.hpp
+    src/applicatie/BeheerPlanningHandler.cpp
+    src/applicatie/BeheerPlanningHandler.hpp
+    src/applicatie/BeheerRubricHandler.cpp
+    src/applicatie/BeheerRubricHandler.hpp
+    src/applicatie/ControleerConsistentieHandler.cpp
+    src/applicatie/ControleerConsistentieHandler.hpp
+    src/applicatie/DeelOnderdeelHandler.cpp
+    src/applicatie/DeelOnderdeelHandler.hpp
+    src/applicatie/GenereerDocumentHandler.cpp
+    src/applicatie/GenereerDocumentHandler.hpp
+    src/applicatie/HergebruikOnderdeelHandler.cpp
+    src/applicatie/HergebruikOnderdeelHandler.hpp
+    src/applicatie/OpleidingHandler.cpp
+    src/applicatie/OpleidingHandler.hpp
+    src/applicatie/OpvragenDekkingHandler.cpp
+    src/applicatie/OpvragenDekkingHandler.hpp)
 target_include_directories(applicatie PUBLIC src/applicatie)
 target_link_libraries(applicatie PUBLIC domein)
 
