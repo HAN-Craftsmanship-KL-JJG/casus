@@ -130,38 +130,14 @@ The roles of the design document, such as opleidingscoördinator, are not groups
 Admin rights in Pocket ID are separate from the groups.
 Give them only to whoever manages accounts, with `Admin Privileges` in the account.
 
-### Add a user or a developer
+### Add, change or remove a user
 
-The admin, in <https://auth.icde.nl>:
+The [operator manual](guide/operator-manual.md) shows each step with screenshots.
+It covers a new account, a login code for a lost passkey, and removing access.
 
-1. Open `Users` and click `Add User`.
-2. Fill in the username, first name, last name and email address, and save.
-   The email address counts as verified, because the server has no mail.
-3. Open the new account, go to the tab `User Groups`, tick `icde` for a user or `developers` for
-   a developer, and save.
-4. In the list of users, open the menu of the account and choose `Login Code`.
-   Pick how long the code works, such as 1 day, and click `Show Code`.
-5. Send the link or the code to the new user, through a private channel.
-
-The new user:
-
-1. Opens the link.
-   Pocket ID logs them in once, without a passkey.
-2. Clicks `Add Passkey` and follows the steps of the browser or phone.
-   From now on the passkey is the login.
-3. Opens <https://icde.nl>, <https://monitor.icde.nl> or <https://db.icde.nl>.
-   Beszel and pgAdmin show a button `Pocket ID`, an ICDE site goes to Pocket ID at once.
-   Beszel and pgAdmin make their own account at the first login.
-
-A user who loses the passkey gets a new login code from the admin, as in step 4.
-
-### Remove access
-
-- Take the account out of a group, in the tab `User Groups`.
-- Or block the account: open its menu and choose `Disable`.
-
-ICDE checks the account at Pocket ID every 5 minutes, so access ends within 5 minutes.
-Beszel and pgAdmin keep a running session until it ends or the user logs out.
+Beszel at <https://monitor.icde.nl> and pgAdmin at <https://db.icde.nl> show a button
+`Pocket ID`, and make their own account at the first login.
+They keep a running session after a removal, until it ends or the user logs out.
 
 ## pgAdmin
 
