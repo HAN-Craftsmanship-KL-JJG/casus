@@ -3,11 +3,13 @@ name: CI
 # Every pull request:
 #   1. check: checks the C++ formatting and the Compose files.
 #   2. build: builds the three images.
-#      Each Dockerfile runs the linters and the unit tests of its program.
+#      Each Dockerfile runs the unit tests of its program, and the web image also its linters.
+#   3. lint: runs clang-tidy on the C++ files that the pull request changes.
 #
 # A push to main or develop also:
-#   3. pushes the images to ghcr.io.
-#   4. notify: tells doco-cd on the server to deploy them, see docs/deployment.md.
+#   4. pushes the images and the build cache to ghcr.io.
+#      lint then checks every C++ file.
+#   5. notify: tells doco-cd on the server to deploy them, see docs/deployment.md.
 
 on:
   pull_request:
@@ -79,7 +81,9 @@ jobs:
       IMAGE: ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}
       # develop, or main for every other branch.
       TAG: ${{ github.ref_name == 'develop' && 'develop' || 'main' }}
-      CACHE_TO: type=gha,mode=max,scope=${{ matrix.app }}
+      # The build cache lives in the registry, next to the images.
+      # Every branch can read it, also a pull request that targets another pull request.
+      CACHE: type=registry,ref=ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}:buildcache
 
     steps:
       - name: Check out the code
@@ -88,8 +92,8 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
+      # Also without a push, to read the build cache.
       - name: Log in to ghcr.io
-        if: env.PUSH == 'true'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -111,14 +115,82 @@ jobs:
             ${{ env.IMAGE }}:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
 
-          # Only main and develop write the cache: other branches cannot read the cache of a
-          # pull request, and it would push the cache of develop out of the 10 GB limit.
-          cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: ${{ env.PUSH == 'true' && env.CACHE_TO || '' }}
+          # Only main and develop write the cache, so it holds the libraries of those branches.
+          # mode=max also keeps the layers of the stage deps, with the vcpkg libraries.
+          cache-from: ${{ env.CACHE }}
+          cache-to: >-
+            ${{ env.PUSH == 'true'
+            && format('{0},mode=max,image-manifest=true,oci-mediatypes=true', env.CACHE) || '' }}
+
+  # clang-tidy makes a build about 10 times slower, so it runs here, apart from the build.
+  # A pull request lints only its changed .cpp files.
+  # A change to anything else in the program, such as a header or .clang-tidy, lints every file.
+  # main and develop always lint every file.
+  lint:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    strategy:
+      matrix:
+        app: [api, documentserver]
+
+    steps:
+      # Depth 2 holds the parent of the merge commit of a pull request: the base branch.
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Choose the files to lint
+        id: files
+        env:
+          APP: ${{ matrix.app }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            files=all
+          else
+            changed=$(git diff --name-only --diff-filter=d HEAD^1 HEAD -- "$APP")
+            if [ -z "$changed" ]; then
+              files=
+            elif grep -qv '\.cpp$' <<< "$changed"; then
+              files=all
+            else
+              files=$(printf '%s\n' "$changed" | sed "s|^$APP/||" | tr '\n' ' ')
+            fi
+          fi
+          echo "Files to lint: ${files:-none}"
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        if: steps.files.outputs.files != ''
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to ghcr.io
+        if: steps.files.outputs.files != ''
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The stage lint reuses the vcpkg libraries from the build cache of the job build.
+      - name: Run clang-tidy
+        if: steps.files.outputs.files != ''
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.app }}
+          target: lint
+          build-args: LINT_FILES=${{ steps.files.outputs.files }}
+          cache-from: >-
+            type=registry,ref=ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}:buildcache
 
   notify:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
-    needs: build
+    needs: [build, lint]
     runs-on: ubuntu-latest
     # The environment holds the secret.
     environment: ${{ github.ref_name == 'develop' && 'development' || 'production' }}
