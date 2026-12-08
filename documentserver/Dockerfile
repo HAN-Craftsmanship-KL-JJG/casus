@@ -20,21 +20,24 @@ RUN baseline=$(python3 -c 'import json; print(json.load(open("vcpkg.json"))["bui
     && git -C "${VCPKG_ROOT}" fetch -q --depth 1 https://github.com/microsoft/vcpkg "${baseline}" \
     && git -C "${VCPKG_ROOT}" checkout -q FETCH_HEAD \
     && "${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics
-RUN "${VCPKG_ROOT}/vcpkg" install --x-install-root=build/vcpkg_installed --clean-after-build
+RUN "${VCPKG_ROOT}/vcpkg" install --x-install-root=/opt/vcpkg_installed --clean-after-build
 
 # The same preset builds the application outside a container.
 COPY .clang-tidy CMakeLists.txt CMakePresets.json ./
 COPY src ./src
 COPY tests ./tests
-RUN cmake --preset release \
+# The cache mount keeps build/ between builds, so ninja only compiles and lints changed files.
+RUN --mount=type=cache,id=documentserver-build,target=/src/build \
+    cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed \
     && cmake --build --preset release \
-    && ctest --preset release
+    && ctest --preset release \
+    && cp build/icde-documentserver /usr/local/bin/
 
 # Pandoc and Typst come from the official image.
 FROM pandoc/typst:3.8.3
 
 RUN apk add --no-cache libstdc++
-COPY --from=build /src/build/icde-documentserver /usr/local/bin/icde-documentserver
+COPY --from=build /usr/local/bin/icde-documentserver /usr/local/bin/icde-documentserver
 # Pandoc and Typst write their temporary files below HOME and TMPDIR.
 ENV HOME=/tmp TMPDIR=/tmp
 WORKDIR /tmp
