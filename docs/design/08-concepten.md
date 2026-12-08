@@ -126,35 +126,31 @@ Elke flow past bij de multipliciteiten:
 
 ## API-conventies
 
-De REST API van de applicatieserver volgt het klassendiagram.
-Een endpoint roept één systeemoperatie van een handler aan (Remote Facade).
-De namen zijn Nederlands en komen uit het klassendiagram (A6).
+De REST API van de applicatieserver is een Remote Facade op de handlers.
+Elk endpoint roept één systeemoperatie aan.
+Het OpenAPI-contract van de applicatieserver noemt alle endpoints, met hun systeemoperatie.
+Deze paragraaf geeft de regels waaraan elk endpoint voldoet (A6).
 
 Regels voor het pad:
 
-- Elk pad begint met `/api`.
-- Daarna volgt het object van de eerste parameter van de systeemoperatie.
-  Een operatie met `oweCode` begint bij `/api/owes/{oweCode}`, een operatie met `opleidingNaam`
-  bij `/api/opleidingen/{opleidingNaam}`.
-- Het zelfstandig naamwoord uit de naam van de operatie wordt het volgende deel van het pad, in
-  het meervoud: `toevoegenLes` wordt `/lessen`.
-- Een pad gebruikt kleine letters, met een streepje tussen twee woorden.
-- Een object in een lijst heeft dezelfde sleutel als in de systeemoperatie, zoals `{onderdeelId}`
-  of `{dimensieNaam}`.
+- Elk pad begint met `/api`, omdat de webserver alleen die paden naar de applicatieserver stuurt.
+- Een pad noemt een ding, nooit een handeling.
+  De HTTP-methode is de handeling: `/lessen`, niet `/toevoegenLes`.
+- De woorden komen uit het klassendiagram, in kleine letters en in het meervoud, met een streepje
+  tussen twee woorden: `/onderwijseenheden`, `/gedeelde-onderdelen`.
+- Een pad gebruikt de sleutel die de systeemoperatie krijgt: de code van een OWE, de naam van een
+  opleiding of het id (UUID) van een onderdeel.
 
-De soort operatie bepaalt de HTTP-methode:
-
-| Operatie | Methode | Voorbeeld |
+| Methode | Betekenis | Voorbeeld |
 | --- | --- | --- |
-| `geef...` | GET | `geefCriteria`: `GET /api/owes/{oweCode}/criteria` |
-| `toevoegen...`, `maak...` | POST | `toevoegenLes`: `POST /api/owes/{oweCode}/lessen` |
-| Wijzigen van één veld (K8) | PATCH | `PATCH /api/owes/{oweCode}/lessen/{onderdeelId}` |
-| `verwijder...` | DELETE | `verwijderOnderdeel`: `DELETE /api/owes/{oweCode}/onderdelen/{onderdeelId}` |
-| Een andere operatie die niets wijzigt | GET | `controleer`: `GET /api/owes/{oweCode}/controleer` |
-| Een andere operatie die iets wijzigt | POST | `deel`: `POST /api/owes/{oweCode}/onderdelen/{onderdeelId}/deel` |
+| GET | Lezen, wijzigt niets | `geefCriteria`: `GET /api/onderwijseenheden/{code}/criteria` |
+| POST | Toevoegen, of een andere wijziging | `toevoegenLes`: `POST /api/onderwijseenheden/{code}/lessen` |
+| PATCH | Eén veld wijzigen (K8) | `PATCH /api/onderwijseenheden/{code}/lessen/{id}` |
+| DELETE | Verwijderen | `verwijderOnderdeel`: `DELETE /api/onderwijseenheden/{code}/onderdelen/{id}` |
 
-Bij een andere operatie is de naam van de operatie het laatste deel van het pad.
-Zo vindt een ontwikkelaar bij elk endpoint direct de handler.
+Een systeemoperatie die niets toevoegt, krijgt een pad dat haar resultaat noemt.
+`controleer` is `GET /api/onderwijseenheden/{code}/overtredingen`, en `genereer` is
+`POST /api/onderwijseenheden/{code}/documenten`.
 
 Regels voor JSON:
 
@@ -163,9 +159,15 @@ Regels voor JSON:
 - Een waarde van een enumeratie is de naam uit het klassendiagram, zoals `TOETSPLANNING`.
 - Een UUID staat in kleine letters, zonder accolades.
 - Bij GET staan de overige parameters in de query string, bij POST en PATCH in de body.
-- Een wijziging van een veld stuurt `veld`, `oudeWaarde` en `nieuweWaarde` mee (K8).
-- `genereer` geeft geen JSON terug, maar het bestand zelf.
-- Een fout geeft een object met het veld `melding`.
+- PATCH stuurt `veld`, `oudeWaarde` en `nieuweWaarde` mee (K8).
+- `genereer` geeft het bestand terug, niet JSON.
+  De header `Accept` kiest PDF of Word, dus een ander bestandstype vraagt geen nieuw pad.
+
+Een gelukte aanroep geeft 200.
+Een POST die iets maakt geeft 201, ook als het antwoord waarschuwingen (Overtreding) bevat.
+Een DELETE geeft 204.
+De foutcodes staan bij [Fouten](08-concepten.md#fouten).
+Een fout geeft een object met het veld `melding`.
 
 De API heeft geen versienummer in het pad.
 De gebruikersinterface en de applicatieserver komen uit dezelfde commit, dus ze passen altijd bij
