@@ -18,7 +18,6 @@ The prototype must work the same on macOS and Windows.
 | --- | --- | --- |
 | Drogon | Web framework: routing, sessions, database client | One library, so the least own code |
 | jsoncpp | JSON | Part of Drogon |
-| libsodium | Password hashing with Argon2id | Simplest safe API |
 
 ## Documents
 
@@ -84,13 +83,5 @@ The design document is built with the same three tools.
 | doco-cd | Deploys the Compose files to the server | One container |
 | Dependabot | Weekly pull request for new versions | Built into GitHub, one file |
 | Beszel | Monitoring of the server and its containers | Small, with its own login |
-| Pocket ID | Accounts and passkeys for Beszel | Has a screen to manage users |
-
-## Optional
-
-Login for ICDE itself through Pocket ID, in place of own login with libsodium.
-
-| Tool | Purpose | Reason |
-| --- | --- | --- |
-| jwt-cpp | Checks the Pocket ID token in Drogon | Only needed with Pocket ID |
-| `react-oidc-context` | Login through Pocket ID in the frontend | Only needed with Pocket ID |
+| Pocket ID | Accounts and passkeys for ICDE, Beszel and pgAdmin | Has a screen to manage users |
+| OAuth2 Proxy | Login of the ICDE sites, see [Login](login.md) | Advised by Pocket ID |

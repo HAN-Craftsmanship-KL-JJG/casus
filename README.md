@@ -41,7 +41,8 @@ Naast ICDE zelf gebruikt de hosting deze programma's:
 | GitHub Actions | Bouwt de images, draait de unittests en controleert lint en opmaak           |
 | doco-cd        | Rolt een nieuwe versie uit na een merge                                      |
 | Beszel         | Monitoring van de server en de containers, op <https://monitor.icde.nl>      |
-| Pocket ID      | Accounts en inloggen met een passkey, voor Beszel, op <https://auth.icde.nl> |
+| Pocket ID      | Accounts en inloggen met een passkey, op <https://auth.icde.nl>              |
+| OAuth2 Proxy   | Laat alleen ingelogde gebruikers op ICDE, zie [docs/login.md](docs/login.md) |
 | Dependabot     | Opent elke week een pull request met nieuwe versies                          |
 
 ## Start development
@@ -69,6 +70,8 @@ Swagger UI toont het contract, en kan met "Try it out" de API aanroepen.
 
 `npm run dev` stuurt de aanroepen naar `/api` door naar poort 8080.
 Daar moet de API dus draaien.
+Een laptop heeft geen login: `npm run dev` stuurt een vaste ontwikkelaar mee.
+[docs/login.md](docs/login.md) legt de login uit.
 
 De frontend maakt van het contract zijn TypeScript-client.
 `npm run generate` in `web/` maakt de types van die client.

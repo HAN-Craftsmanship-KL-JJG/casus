@@ -17,6 +17,7 @@ node GitHub as github {
 node Server as server {
   artifact "Proxy\nCaddy" as proxy
   artifact "doco-cd" as dococd
+  artifact "Inloggen\nOAuth2 Proxy en Pocket ID" as login
   node "Omgeving: prd en dev" as env {
     artifact "Webserver\nCaddy met React" as web
     artifact "Applicatieserver\nDrogon, C++" as api
@@ -26,6 +27,7 @@ node Server as server {
 }
 
 Browser --> proxy : HTTPS
+proxy --> login : ingelogd?
 proxy --> web
 web --> api : /api
 api --> db : SQL
