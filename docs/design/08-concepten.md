@@ -124,6 +124,54 @@ Elke flow past bij de multipliciteiten:
 - Een rubric is een Beoordelingsdimensie met haar criteria en niveaus.
 - Een kopie in UC07 is een nieuwe les of een nieuw toetsmoment van de eigen OWE.
 
+## API-conventies
+
+De REST API van de applicatieserver volgt het klassendiagram.
+Een endpoint roept één systeemoperatie van een handler aan (Remote Facade).
+De namen zijn Nederlands en komen uit het klassendiagram (A6).
+
+Regels voor het pad:
+
+- Elk pad begint met `/api`.
+- Daarna volgt het object van de eerste parameter van de systeemoperatie.
+  Een operatie met `oweCode` begint bij `/api/owes/{oweCode}`, een operatie met `opleidingNaam`
+  bij `/api/opleidingen/{opleidingNaam}`.
+- Het zelfstandig naamwoord uit de naam van de operatie wordt het volgende deel van het pad, in
+  het meervoud: `toevoegenLes` wordt `/lessen`.
+- Een pad gebruikt kleine letters, met een streepje tussen twee woorden.
+- Een object in een lijst heeft dezelfde sleutel als in de systeemoperatie, zoals `{onderdeelId}`
+  of `{dimensieNaam}`.
+
+De soort operatie bepaalt de HTTP-methode:
+
+| Operatie | Methode | Voorbeeld |
+| --- | --- | --- |
+| `geef...` | GET | `geefCriteria`: `GET /api/owes/{oweCode}/criteria` |
+| `toevoegen...`, `maak...` | POST | `toevoegenLes`: `POST /api/owes/{oweCode}/lessen` |
+| Wijzigen van één veld (K8) | PATCH | `PATCH /api/owes/{oweCode}/lessen/{onderdeelId}` |
+| `verwijder...` | DELETE | `verwijderOnderdeel`: `DELETE /api/owes/{oweCode}/onderdelen/{onderdeelId}` |
+| Een andere operatie die niets wijzigt | GET | `controleer`: `GET /api/owes/{oweCode}/controleer` |
+| Een andere operatie die iets wijzigt | POST | `deel`: `POST /api/owes/{oweCode}/onderdelen/{onderdeelId}/deel` |
+
+Bij een andere operatie is de naam van de operatie het laatste deel van het pad.
+Zo vindt een ontwikkelaar bij elk endpoint direct de handler.
+
+Regels voor JSON:
+
+- De velden heten zoals de parameters en attributen in het klassendiagram, zoals `onderwijsweek`
+  en `criteriumCodes`.
+- Een waarde van een enumeratie is de naam uit het klassendiagram, zoals `TOETSPLANNING`.
+- Een UUID staat in kleine letters, zonder accolades.
+- Bij GET staan de overige parameters in de query string, bij POST en PATCH in de body.
+- Een wijziging van een veld stuurt `veld`, `oudeWaarde` en `nieuweWaarde` mee (K8).
+- `genereer` geeft geen JSON terug, maar het bestand zelf.
+- Een fout geeft een object met het veld `melding`.
+
+De API heeft geen versienummer in het pad.
+De gebruikersinterface en de applicatieserver komen uit dezelfde commit, dus ze passen altijd bij
+elkaar.
+Een versienummer is pas nodig als een ander systeem de API gebruikt, zoals Brightspace.
+
 ## Fouten
 
 Elke laag geeft fouten op haar eigen niveau.

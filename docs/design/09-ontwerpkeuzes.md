@@ -148,6 +148,19 @@ Gevolg: `rest` ziet de headers van het domein.
 De build kan dus niet voorkomen dat een endpoint een repository aanroept.
 Een review controleert dat.
 
+### A6 In welke taal is de API?
+
+Probleem: de paden en JSON-velden van de REST API hebben namen nodig.
+Het domeinmodel, het klassendiagram en de code gebruiken Nederlandse namen.
+
+Alternatief: Engelse namen, zoals `/api/courses`.
+Dan vertaalt `rest` elke naam, en heet hetzelfde ding in de API anders dan in het ontwerp.
+Een ontwikkelaar moet die vertaling kennen om bij een endpoint de handler te vinden.
+
+Keuze: de Nederlandse namen uit het klassendiagram, volgens de
+[API-conventies](08-concepten.md#api-conventies).
+Eén naam geldt in het domeinmodel, de code en de API.
+
 ## Klassendiagram
 
 ### K1 Een handler per use case

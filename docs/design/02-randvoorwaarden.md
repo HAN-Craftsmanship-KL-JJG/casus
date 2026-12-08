@@ -27,5 +27,5 @@ De docenten hebben de taal, de frameworks en de libraries goedgekeurd.
 ## Conventies
 
 - De diagrammen gebruiken standaard UML, getekend in PlantUML.
-- Klassen en operaties gebruiken de Nederlandse namen uit het domeinmodel.
+- Klassen, operaties en paden van de API gebruiken de Nederlandse namen uit het domeinmodel.
 - Datums en tijden staan in ISO 8601, een UUID in kleine letters zonder accolades.

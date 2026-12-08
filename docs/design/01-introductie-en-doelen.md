@@ -22,7 +22,7 @@ De laatste kolom noemt het criterium van de rubric waar het hoofdstuk bij hoort.
 | [Bouwstenen](05-bouwstenen.md#bouwstenen) | Modulestructuur, klassendiagram, traceerbaarheid | B_Casus1-3.1, B_Casus2-1 |
 | [Runtime](06-runtime.md#runtime) | System sequence diagrams en sequence diagrams | B_Casus1-3.1 |
 | [Deployment](07-deployment.md#deployment) | Servers en containers | B_Casus2-1 |
-| [Overkoepelende concepten](08-concepten.md#overkoepelende-concepten) | Domeinmodel, fouten, gelijktijdig werken | B_Casus1-2 |
+| [Overkoepelende concepten](08-concepten.md#overkoepelende-concepten) | Domeinmodel, API, fouten, gelijktijdig werken | B_Casus1-2 |
 | [Ontwerpkeuzes](09-ontwerpkeuzes.md#ontwerpkeuzes) | Keuzes met alternatieven | B_Casus1-3.2 |
 | [Kwaliteitseisen](10-kwaliteitseisen.md#kwaliteitseisen) | Eisen uit de casus, kwaliteitsscenario's | B_Casus1-3.1 |
 | [Risico's en technische schuld](11-risicos.md#risicos-en-technische-schuld) | Consistentie met de requirements, risico's | B_Casus1-4 |
