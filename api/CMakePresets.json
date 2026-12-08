@@ -4,27 +4,20 @@
   "configurePresets": [
     {
       "name": "release",
-      "displayName": "Release build with Clang and vcpkg",
+      "displayName": "Release build with Clang, clang-tidy and vcpkg",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++"
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy"
       }
-    },
-    {
-      "name": "lint",
-      "displayName": "Release build that runs clang-tidy on every file",
-      "inherits": "release",
-      "binaryDir": "${sourceDir}/build-lint",
-      "cacheVariables": { "CMAKE_CXX_CLANG_TIDY": "clang-tidy" }
     }
   ],
   "buildPresets": [
-    { "name": "release", "configurePreset": "release" },
-    { "name": "lint", "configurePreset": "lint" }
+    { "name": "release", "configurePreset": "release" }
   ],
   "testPresets": [
     {

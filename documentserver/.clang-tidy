@@ -1,0 +1,21 @@
+# The release preset of CMakePresets.json runs clang-tidy on every file it compiles.
+# Keep this file equal in api/ and documentserver/.
+# Every warning is an error, so a build with a finding fails.
+Checks:
+  - bugprone-*
+  - cert-*
+  - clang-analyzer-*
+  - concurrency-*
+  - cppcoreguidelines-*
+  - misc-*
+  - modernize-*
+  - performance-*
+  - portability-*
+  - readability-*
+  # Write `int f()`, not `auto f() -> int`: the form the course examples use.
+  - -modernize-use-trailing-return-type
+WarningsAsErrors: "*"
+HeaderFilterRegex: ".*"
+CheckOptions:
+  # An interface declares only a virtual destructor (docs/werkafspraken.md).
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true

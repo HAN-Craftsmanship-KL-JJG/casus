@@ -1,28 +1,29 @@
-# Builds the document server with Clang, CMake and vcpkg, and runs the unit tests.
-# Alpine, because the pandoc/typst image it runs in is Alpine.
+# Builds the document server with Clang, CMake and vcpkg.
+# Lints every file with clang-tidy and runs the unit tests.
 FROM alpine:3.23 AS build
 
 RUN apk add --no-cache \
-        autoconf automake bash build-base ca-certificates clang cmake curl git libtool \
-        linux-headers ninja-build perl pkgconf python3 tar unzip zip
+        autoconf automake bash bison build-base ca-certificates clang clang-extra-tools cmake \
+        curl flex git libtool linux-headers ninja-build perl pkgconf python3 tar unzip zip
 
 # VCPKG_FORCE_SYSTEM_BINARIES is needed on Alpine.
 ENV VCPKG_ROOT=/opt/vcpkg VCPKG_FORCE_SYSTEM_BINARIES=1 CC=clang CXX=clang++ \
     PATH="/usr/lib/ninja-build/bin:${PATH}"
 
-# Keep the tag equal to `builtin-baseline` in vcpkg.json.
-ARG VCPKG_TAG=2026.10.16
-RUN git clone --depth 1 --branch "${VCPKG_TAG}" https://github.com/microsoft/vcpkg "${VCPKG_ROOT}" \
-    && "${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics
-
 WORKDIR /src
 
-# Own layer: the libraries only rebuild when vcpkg.json changes.
+# Own layers: vcpkg and the libraries only rebuild when vcpkg.json changes.
+# vcpkg is checked out at the commit that `builtin-baseline` in vcpkg.json names.
 COPY vcpkg.json ./
+RUN baseline=$(python3 -c 'import json; print(json.load(open("vcpkg.json"))["builtin-baseline"])') \
+    && git init -q "${VCPKG_ROOT}" \
+    && git -C "${VCPKG_ROOT}" fetch -q --depth 1 https://github.com/microsoft/vcpkg "${baseline}" \
+    && git -C "${VCPKG_ROOT}" checkout -q FETCH_HEAD \
+    && "${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics
 RUN "${VCPKG_ROOT}/vcpkg" install --x-install-root=build/vcpkg_installed --clean-after-build
 
 # The same preset builds the application outside a container.
-COPY CMakeLists.txt CMakePresets.json ./
+COPY .clang-tidy CMakeLists.txt CMakePresets.json ./
 COPY src ./src
 COPY tests ./tests
 RUN cmake --preset release \

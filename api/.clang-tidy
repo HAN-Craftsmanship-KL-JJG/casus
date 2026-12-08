@@ -1,4 +1,5 @@
-# Lints the C++ code of api/ and documentserver/ with the lint preset of CMakePresets.json.
+# The release preset of CMakePresets.json runs clang-tidy on every file it compiles.
+# Keep this file equal in api/ and documentserver/.
 # Every warning is an error, so a build with a finding fails.
 Checks:
   - bugprone-*
