@@ -22,7 +22,7 @@ Deze tabel doet dat voor de eisen uit de casus en de wensen van de opdrachtgever
 | Onderdelen delen binnen HBO-ICT | OWEOnderdeel.deel, OWEOnderdeel.hergebruikIn (K6) | Ontworpen |
 | Overzicht van de dekking | Opleiding.bepaalDekking, Dekking.voegToe | Ontworpen |
 | Uitbreidbaar | Nieuwe regel is een nieuwe klasse, nieuw sjabloon is data | Ontworpen |
-| Inloggen door ICDE zelf | Geen, zie C1 | Open, blok 2 |
+| Inloggen door ICDE zelf | Pocket ID en OAuth2 Proxy (A7), rollen: zie C1 | Gebouwd, rollen open |
 | Iterative Grading | Geen, ICDE legt geen beoordelingen vast | Buiten het prototype |
 | Koppeling Brightspace, Osiris | Geen, het prototype heeft geen koppeling | Buiten het prototype |
 

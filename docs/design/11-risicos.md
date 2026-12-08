@@ -26,7 +26,8 @@ Elke klasse en operatie dient een use case, regel of eis.
 
 ### Inconsistenties
 
-C2 is in deze versie verwerkt, C1 volgt in blok 2.
+C2 is in deze versie verwerkt.
+Van C1 is het inloggen gebouwd (A7), de controle van de rol volgt met de use cases.
 
 #### C1 Het ontwerp kent geen gebruiker of rol
 
@@ -38,7 +39,10 @@ Het ontwerp kent geen gebruiker of rol.
 Alternatief: elke systeemoperatie krijgt de gebruiker als parameter.
 Dan kan een client zich voordoen als een andere gebruiker.
 
-Verbetering: de remote facade regelt het inloggen en controleert de rol.
+Verbetering: Pocket ID en OAuth2 Proxy regelen het inloggen, vóór de webserver (A7).
+De proxy geeft de gebruiker en diens groepen door in headers, die een client niet kan vervalsen.
+De remote facade leest de gebruiker uit die headers en controleert de rol.
+Een groep in Pocket ID is een rol.
 Use cases van verschillende actoren delen geen handler (K1), dus dat is één controle per handler.
 
 #### C2 Een kopie kan buiten de looptijd vallen

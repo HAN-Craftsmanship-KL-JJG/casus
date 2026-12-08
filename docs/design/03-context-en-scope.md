@@ -26,7 +26,7 @@ Het prototype doet het volgende:
   en toont het de nieuwste waarde.
   De rest van de OWE blijft bewerkbaar.
 - Het maakt onderdelen van een OWE deelbaar met andere OWE's binnen HBO-ICT.
-- Het regelt het inloggen zelf.
+- Het regelt het inloggen zelf, met een eigen inlogdienst (Pocket ID) en een passkey.
   Alle gebruikers zien dezelfde gegevens.
 
 Later, buiten het prototype:

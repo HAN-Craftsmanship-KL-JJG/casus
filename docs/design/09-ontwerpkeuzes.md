@@ -190,6 +190,35 @@ Keuze: Nederlandse namen uit het klassendiagram, en paden die een ding noemen, v
 Eén naam geldt in het domeinmodel, de code en de API.
 Het OpenAPI-contract koppelt elk pad aan zijn systeemoperatie, zodat de handler toch te vinden is.
 
+### A7 Wie regelt het inloggen?
+
+Probleem: elke use case eist een ingelogde gebruiker, en ICDE staat open op internet.
+De applicatieserver moet weten wie een verzoek doet, zonder dat een client dat kan vervalsen.
+
+Alternatieven:
+
+- Eigen accounts met wachtwoorden in de database.
+  Dan bewaart ICDE wachtwoorden, en bouwt het team zelf hashen, herstellen en blokkeren.
+- De gebruikersinterface logt in bij Pocket ID en stuurt bij elke aanroep een token mee.
+  Dan staat het token in de browser, waar een script het kan lezen.
+  RFC 10017 raadt dit af voor een zakelijke toepassing.
+- De applicatieserver logt zelf in bij Pocket ID en houdt een sessie bij.
+  Dan schrijft het team zelf beveiligingscode in C++.
+
+Keuze: Pocket ID en OAuth2 Proxy regelen het inloggen, vóór de webserver.
+
+- Pocket ID bewaart de accounts, en gebruikers loggen in met een passkey.
+- De proxy vraagt OAuth2 Proxy bij elk verzoek of de gebruiker is ingelogd.
+  Daarna geeft de proxy de gebruiker en diens groepen door in headers.
+- De rest-laag leest de gebruiker uit die headers.
+  Applicatie en domein krijgen een gewone waarde, zonder Drogon (A1).
+- ICDE bevat geen inlogcode, en het token komt niet in de browser.
+
+Gevolg: de applicatieserver vertrouwt de headers.
+Dat is veilig, omdat alleen de webserver hem bereikt en de proxy de headers van de browser
+verwijdert.
+Een latere koppeling met SURFconext vervangt alleen Pocket ID in de instellingen van OAuth2 Proxy.
+
 ## Klassendiagram
 
 ### K1 Een handler per use case
