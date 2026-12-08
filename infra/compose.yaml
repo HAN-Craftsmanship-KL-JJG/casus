@@ -177,6 +177,59 @@ services:
     networks:
       - proxy
 
+  # The login of the ICDE sites, through Pocket ID. See docs/login.md.
+  # The proxy asks it at every request whether the user is logged in.
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4180/ping"]
+      interval: 30s
+      timeout: 5s
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128m
+    environment:
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_PROVIDER: oidc
+      OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: Pocket ID
+      OAUTH2_PROXY_OIDC_ISSUER_URL: https://auth.icde.nl
+      OAUTH2_PROXY_CLIENT_ID: icde
+      OAUTH2_PROXY_CLIENT_SECRET: ${ICDE_OIDC_SECRET:?Set ICDE_OIDC_SECRET in .env}
+      OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
+      OAUTH2_PROXY_SCOPE: openid email profile groups
+      # Only members of this group in Pocket ID get in. `setup` makes the group.
+      OAUTH2_PROXY_ALLOWED_GROUPS: icde
+      OAUTH2_PROXY_EMAIL_DOMAINS: "*"
+      # Go straight to Pocket ID, without a page with a login button.
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      # Only the proxy reaches this container, so it may pass the original host.
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      OAUTH2_PROXY_TRUSTED_PROXY_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fd00::/8
+      # Answer with the headers X-Auth-Request-User, -Email, -Preferred-Username and -Groups.
+      OAUTH2_PROXY_SET_XAUTHREQUEST: "true"
+      # Back after login only to an ICDE site, or to Pocket ID after logout.
+      OAUTH2_PROXY_WHITELIST_DOMAINS: icde.nl,prd.icde.nl,dev.icde.nl,auth.icde.nl
+      # The session lives in an encrypted cookie, one per site.
+      # __Host- binds the cookie to the exact site, so production and development stay apart.
+      OAUTH2_PROXY_COOKIE_SECRET: ${ICDE_COOKIE_SECRET:?Set ICDE_COOKIE_SECRET in .env}
+      OAUTH2_PROXY_COOKIE_NAME: __Host-icde
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_EXPIRE: 12h
+      # Asks Pocket ID again every 5 minutes, so a blocked user loses access soon.
+      OAUTH2_PROXY_COOKIE_REFRESH: 5m
+    depends_on:
+      - pocket-id
+    networks:
+      - proxy
+
   # Database management for prd and dev, on db.icde.nl.
   # Users log in through Pocket ID.
   pgadmin:
@@ -236,7 +289,7 @@ services:
       - proxy
       - database
 
-  # Connects Beszel and pgAdmin to Pocket ID at every start, see setup.sh.
+  # Connects Beszel, pgAdmin and ICDE to Pocket ID at every start, see setup.sh.
   setup:
     image: curlimages/curl:8.11.1
     restart: "no"
@@ -256,6 +309,7 @@ services:
       BESZEL_ADMIN_PASSWORD: ${BESZEL_ADMIN_PASSWORD:?Set BESZEL_ADMIN_PASSWORD in .env}
       BESZEL_OIDC_SECRET: ${BESZEL_OIDC_SECRET:?Set BESZEL_OIDC_SECRET in .env}
       PGADMIN_OIDC_SECRET: ${PGADMIN_OIDC_SECRET:?Set PGADMIN_OIDC_SECRET in .env}
+      ICDE_OIDC_SECRET: ${ICDE_OIDC_SECRET:?Set ICDE_OIDC_SECRET in .env}
     volumes:
       - ./setup.sh:/setup.sh:ro
       - beszel-key:/key

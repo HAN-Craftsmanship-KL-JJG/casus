@@ -1,5 +1,5 @@
 #!/bin/sh
-# Connects Beszel and pgAdmin to Pocket ID.
+# Connects Beszel, pgAdmin and ICDE to Pocket ID.
 # Safe to run again: it skips what is already in place.
 set -eu
 
@@ -8,6 +8,9 @@ BESZEL=http://beszel:8090
 PUBLIC_POCKET_ID=https://auth.icde.nl
 BESZEL_REDIRECT=https://monitor.icde.nl/api/oauth2-redirect
 PGADMIN_REDIRECT=https://db.icde.nl/oauth2/authorize
+# OAuth2 Proxy logs in to all ICDE sites with one client, see docs/login.md.
+ICDE_REDIRECTS="https://icde.nl/oauth2/callback https://prd.icde.nl/oauth2/callback"
+ICDE_REDIRECTS="$ICDE_REDIRECTS https://dev.icde.nl/oauth2/callback"
 SOCKET=/beszel_socket/beszel.sock
 
 # Reads one text field from a JSON answer.
@@ -27,11 +30,12 @@ do
 done
 
 # Pocket ID: register a client, with its secret from .env.
-# Arguments: id, name, callback address, secret.
+# Arguments: id, name, callback addresses separated by spaces, secret.
 client() {
+	callbacks=$(printf '"%s",' $3)
 	status=$(json --output /dev/null --write-out '%{http_code}' \
 		--header "X-API-KEY: $POCKET_ID_API_KEY" --request POST "$POCKET_ID/api/oidc/clients" \
-		--data "{\"id\":\"$1\",\"name\":\"$2\",\"callbackURLs\":[\"$3\"]}")
+		--data "{\"id\":\"$1\",\"name\":\"$2\",\"callbackURLs\":[${callbacks%,}]}")
 	case "$status" in
 	201)
 		json --fail --output /dev/null \
@@ -52,6 +56,20 @@ client() {
 
 client beszel Beszel "$BESZEL_REDIRECT" "$BESZEL_OIDC_SECRET"
 client pgadmin pgAdmin "$PGADMIN_REDIRECT" "$PGADMIN_OIDC_SECRET"
+client icde ICDE "$ICDE_REDIRECTS" "$ICDE_OIDC_SECRET"
+
+# Pocket ID: make the group icde. Only its members can log in to ICDE.
+status=$(json --output /dev/null --write-out '%{http_code}' \
+	--header "X-API-KEY: $POCKET_ID_API_KEY" --request POST "$POCKET_ID/api/user-groups" \
+	--data '{"name":"icde","friendlyName":"ICDE"}')
+case "$status" in
+201) echo 'Pocket ID: group icde made.' ;;
+409) echo 'Pocket ID: group icde is already there.' ;;
+*)
+	echo "Pocket ID: making the group icde failed with status $status." >&2
+	exit 1
+	;;
+esac
 
 # Pocket ID: mark every email address as verified.
 # Beszel refuses an unverified address, and there is no mail server to verify one.
