@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_NIVEAU_HPP
+#define API_DOMEIN_NIVEAU_HPP
 
 #include <string>
 
@@ -11,3 +12,5 @@ private:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_NIVEAU_HPP

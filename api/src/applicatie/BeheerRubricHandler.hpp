@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_APPLICATIE_BEHEERRUBRICHANDLER_HPP
+#define API_APPLICATIE_BEHEERRUBRICHANDLER_HPP
 
 #include <map>
 #include <string>
@@ -29,3 +30,5 @@ private:
 };
 
 } // namespace icde::applicatie
+
+#endif // API_APPLICATIE_BEHEERRUBRICHANDLER_HPP

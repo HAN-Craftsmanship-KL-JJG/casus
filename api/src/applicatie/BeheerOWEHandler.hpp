@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_APPLICATIE_BEHEEROWEHANDLER_HPP
+#define API_APPLICATIE_BEHEEROWEHANDLER_HPP
 
 #include <string>
 
@@ -27,3 +28,5 @@ private:
 };
 
 } // namespace icde::applicatie
+
+#endif // API_APPLICATIE_BEHEEROWEHANDLER_HPP

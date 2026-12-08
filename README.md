@@ -57,10 +57,12 @@ Draai hetzelfde commando opnieuw na een wijziging in de code.
 
 ## Lint en opmaak
 
-Elke pull request draait de workflow CI: clang-format en clang-tidy voor C++,
+Elke pull request draait de workflow CI.
+Die controleert eerst de opmaak van C++ met clang-format, en de Compose-bestanden.
+Daarna bouwt die de images.
+Elke Dockerfile draait de linters en unittests van zijn programma: clang-tidy voor C++,
 ESLint en Prettier voor TypeScript.
-Een melding laat de workflow falen.
-Daarna bouwt de workflow de images, met de unittests.
+Een melding laat de build falen.
 VS Code met de aanbevolen extensies formatteert een bestand bij het opslaan.
 
 Controleer de frontend zelf, of herstel de opmaak met `npm run format`:
@@ -73,13 +75,14 @@ Herstel de opmaak van een C++-bestand met dezelfde clang-format als CI,
 via [uv](https://docs.astral.sh/uv/):
 
 ```sh
-uvx clang-format@19.1.7 -i api/src/main.cpp
+uvx clang-format@21.1.2 -i api/src/main.cpp
 ```
 
-Controleer een C++-programma met clang-tidy, in `api/` of `documentserver/`:
+De preset `release` draait clang-tidy op elk bestand, in `api/` of `documentserver/`.
+Lokaal heb je daarvoor clang-tidy nodig, op macOS via `brew install llvm`.
 
 ```sh
-cmake --preset lint && cmake --build --preset lint
+cmake --preset release && cmake --build --preset release
 ```
 
 ## Documentatie

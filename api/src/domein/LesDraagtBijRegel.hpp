@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_LESDRAAGTBIJREGEL_HPP
+#define API_DOMEIN_LESDRAAGTBIJREGEL_HPP
 
 #include <vector>
 
@@ -15,3 +16,5 @@ public:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_LESDRAAGTBIJREGEL_HPP

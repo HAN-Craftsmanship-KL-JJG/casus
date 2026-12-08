@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_APPLICATIE_BEHEERDOCUMENTSJABLOONHANDLER_HPP
+#define API_APPLICATIE_BEHEERDOCUMENTSJABLOONHANDLER_HPP
 
 #include <string>
 #include <vector>
@@ -19,3 +20,5 @@ private:
 };
 
 } // namespace icde::applicatie
+
+#endif // API_APPLICATIE_BEHEERDOCUMENTSJABLOONHANDLER_HPP

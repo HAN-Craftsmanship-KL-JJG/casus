@@ -1,5 +1,5 @@
 # Formats the C++ code of api/ and documentserver/.
-# CI uses clang-format 19.1.7, the version of Debian 13: `uvx clang-format@19.1.7`.
+# CI uses clang-format 21.1.2, the version of Alpine 3.23: `uvx clang-format@21.1.2`.
 BasedOnStyle: LLVM
 IndentWidth: 4
 # public: and private: start at the column of the class.

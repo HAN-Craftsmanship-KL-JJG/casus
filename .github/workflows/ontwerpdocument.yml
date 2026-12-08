@@ -23,7 +23,7 @@ jobs:
     outputs:
       pdf: ${{ steps.build.outputs.pdf }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build PDF
         id: build
@@ -37,7 +37,7 @@ jobs:
           cd docs/design
           docker run --rm --user "$(id -u):$(id -g)" -v "$GITHUB_WORKSPACE:/data" \
             -w /data/docs/design \
-            docker.io/pandoc/typst:3.8 \
+            docker.io/pandoc/typst:3.8.3 \
             --from gfm --file-scope --wrap=none --pdf-engine=typst --toc --toc-depth=2 \
             --metadata-file=ontwerpdocument.yaml --include-in-header=ontwerpdocument.typ \
             --metadata date="${version}, ${date}" \

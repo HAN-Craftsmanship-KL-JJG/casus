@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_DOCUMENTSJABLOONREPOSITORY_HPP
+#define API_DOMEIN_DOCUMENTSJABLOONREPOSITORY_HPP
 
 #include <memory>
 #include <string>
@@ -17,3 +18,5 @@ public:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_DOCUMENTSJABLOONREPOSITORY_HPP

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_APPLICATIE_HERGEBRUIKONDERDEELHANDLER_HPP
+#define API_APPLICATIE_HERGEBRUIKONDERDEELHANDLER_HPP
 
 #include <memory>
 #include <string>
@@ -25,3 +26,5 @@ private:
 };
 
 } // namespace icde::applicatie
+
+#endif // API_APPLICATIE_HERGEBRUIKONDERDEELHANDLER_HPP

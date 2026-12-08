@@ -39,7 +39,6 @@ updates:
       npm:
         patterns: ["*"]
 
-  # Also set the vcpkg tag in the two Dockerfiles by hand.
   - package-ecosystem: vcpkg
     directories: [/api, /documentserver]
     target-branch: develop

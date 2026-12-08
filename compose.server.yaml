@@ -1,5 +1,5 @@
 # ICDE on the server. doco-cd starts it once per environment, see docs/server.md.
-# ICDE_TAG is the branch: main or develop.
+# ICDE_TAG is the branch, main or develop, or a commit hash to go back to an earlier build.
 
 services:
   web:

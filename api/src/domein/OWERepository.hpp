@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_OWEREPOSITORY_HPP
+#define API_DOMEIN_OWEREPOSITORY_HPP
 
 #include <memory>
 #include <string>
@@ -23,3 +24,5 @@ public:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_OWEREPOSITORY_HPP

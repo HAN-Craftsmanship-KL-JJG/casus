@@ -1,119 +1,157 @@
 name: CI
 
-# Lints the code, then builds the images with their unit tests.
-# Pushes nothing: deploy.yml builds and pushes after a merge.
+# Every pull request:
+#   1. check: checks the C++ formatting and the Compose files.
+#   2. build: builds the three images.
+#      Each Dockerfile runs the linters and the unit tests of its program.
+#
+# A push to main or develop also:
+#   3. pushes the images to ghcr.io.
+#   4. notify: tells doco-cd on the server to deploy them, see docs/deployment.md.
+
 on:
   pull_request:
-    paths:
+    paths: &paths
       - .clang-format
-      - .clang-tidy
+      - .doco-cd.*.yml
       - .github/workflows/ci.yml
+      - compose.yaml
+      - compose.server.yaml
       - api/**
+      - db/**
       - documentserver/**
+      - infra/**
       - web/**
+      # Must come last: a change to Markdown files alone starts no run.
+      - "!**.md"
 
-permissions:
-  contents: read
+  push:
+    branches: [main, develop]
+    paths: *paths
+
+  workflow_dispatch:
+
+permissions: {}
 
 # A new push to a pull request stops the run of the older push.
+# A deploy always finishes.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  clang-format:
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
-      - name: Install uv
-        # setup-uv has no major tag such as v10, only full versions.
-        uses: astral-sh/setup-uv@v10.4.0
-      # The version of Debian 13, the base of the Dockerfiles.
+
+      # 21.1.2 is the version of Alpine 3.23, the base of the C++ images.
       - name: Check the C++ formatting
         run: >-
           find api documentserver \( -name '*.cpp' -o -name '*.hpp' \)
-          -exec uvx clang-format@19.1.7 --dry-run --Werror {} +
+          -exec pipx run clang-format==21.1.2 --dry-run --Werror {} +
 
-  clang-tidy:
-    runs-on: ubuntu-latest
-    # The base image of the Dockerfiles, so the same Clang version.
-    container: debian:13-slim
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [api, documentserver]
-    env:
-      VCPKG_ROOT: /opt/vcpkg
-      CC: clang
-      CXX: clang++
-    steps:
-      - name: Check out the code
-        uses: actions/checkout@v7
-      - name: Install the build tools of the Dockerfile, plus clang-tidy and jq
-        run: >-
-          apt-get update && apt-get install -y --no-install-recommends
-          autoconf automake bison ca-certificates clang clang-tidy cmake curl flex git jq libtool
-          make ninja-build perl pkg-config python3 python3-venv tar unzip zip
-      - name: Install vcpkg at the builtin-baseline of vcpkg.json
+      # Without the variables, because only the server has them.
+      - name: Check the Compose files
         run: |
-          baseline=$(jq -r '."builtin-baseline"' ${{ matrix.app }}/vcpkg.json)
-          git init -q "$VCPKG_ROOT"
-          git -C "$VCPKG_ROOT" fetch -q --depth 1 https://github.com/microsoft/vcpkg "$baseline"
-          git -C "$VCPKG_ROOT" checkout -q FETCH_HEAD
-          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
-      # vcpkg keeps each built library here, so it builds Drogon only once.
-      - name: Restore the libraries that vcpkg built before
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/vcpkg/archives
-          key: vcpkg-${{ matrix.app }}-${{ hashFiles(format('{0}/vcpkg.json', matrix.app)) }}
-          restore-keys: vcpkg-${{ matrix.app }}-
-      - name: Lint with clang-tidy
-        working-directory: ${{ matrix.app }}
-        run: cmake --preset lint && cmake --build --preset lint
+          for file in compose.yaml compose.server.yaml infra/compose.yaml; do
+            docker compose -f "$file" config --no-interpolate --quiet
+          done
 
-  web:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
-    steps:
-      - name: Check out the code
-        uses: actions/checkout@v7
-      - name: Install Node.js
-        uses: actions/setup-node@v7
-        with:
-          # Keep equal to the node image in web/Dockerfile.
-          node-version: 24.22.3
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install the packages
-        run: npm ci
-      - name: Lint with ESLint and check the formatting with Prettier
-        run: npm run lint
-      # ESLint does not report type errors.
-      - name: Check the types
-        run: npx tsc --noEmit
-
-  # Runs only when every check above passes.
   build:
-    needs: [clang-format, clang-tidy, web]
+    needs: check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
     strategy:
-      fail-fast: false
       matrix:
         app: [api, documentserver, web]
+
+    env:
+      # Only main and develop push, also when someone starts the workflow by hand.
+      PUSH: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' }}
+      IMAGE: ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}
+      # develop, or main for every other branch.
+      TAG: ${{ github.ref_name == 'develop' && 'develop' || 'main' }}
+      CACHE_TO: type=gha,mode=max,scope=${{ matrix.app }}
+
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
-      # The C++ builds run the unit tests, so a failing test stops here.
-      - name: Build the image
+
+      - name: Log in to ghcr.io
+        if: env.PUSH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the image, and push it from main or develop
         uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.app }}
-          push: false
-          # Reads the cache that deploy.yml writes, so vcpkg does not build Drogon again.
+          push: ${{ env.PUSH }}
+
+          # The commit tag allows a rollback, see docs/deployment.md.
+          tags: |
+            ${{ env.IMAGE }}:${{ env.TAG }}
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+          # Only main and develop write the cache: other branches cannot read the cache of a
+          # pull request, and it would push the cache of develop out of the 10 GB limit.
           cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: ${{ env.PUSH == 'true' && env.CACHE_TO || '' }}
+
+  notify:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    needs: build
+    runs-on: ubuntu-latest
+    # The environment holds the secret.
+    environment: ${{ github.ref_name == 'develop' && 'development' || 'production' }}
+
+    steps:
+      - name: Send a signed push event to doco-cd
+        env:
+          # The last part selects the file: .doco-cd.prd.yml or .doco-cd.dev.yml.
+          WEBHOOK_URL: >-
+            https://deploy.icde.nl/v1/webhook/${{ github.ref_name == 'develop' && 'dev' || 'prd' }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: |
+          # The fields of a GitHub push event that doco-cd reads.
+          payload=$(jq -n \
+            --arg ref "$GITHUB_REF" \
+            --arg sha "$GITHUB_SHA" \
+            --arg clone_url "https://github.com/${GITHUB_REPOSITORY}.git" \
+            --arg name "${GITHUB_REPOSITORY##*/}" \
+            --arg full_name "$GITHUB_REPOSITORY" \
+            --arg actor "$GITHUB_ACTOR" \
+            '{
+              ref: $ref,
+              before: $sha,
+              after: $sha,
+              repository: {name: $name, full_name: $full_name, clone_url: $clone_url},
+              pusher: {name: $actor, email: "noreply@github.com"}
+            }')
+
+          # doco-cd checks this signature with the same secret.
+          signature=$(printf '%s' "$payload" \
+            | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" \
+            | sed 's/^.* //')
+
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST "$WEBHOOK_URL" \
+            -H "X-GitHub-Event: push" \
+            -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: sha256=$signature" \
+            -d "$payload"

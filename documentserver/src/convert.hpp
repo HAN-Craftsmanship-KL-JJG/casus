@@ -1,4 +1,5 @@
-#pragma once
+#ifndef DOCUMENTSERVER_CONVERT_HPP
+#define DOCUMENTSERVER_CONVERT_HPP
 
 #include <cstdint>
 #include <filesystem>
@@ -23,3 +24,5 @@ std::vector<std::string> pandocCommand(Format format, const std::filesystem::pat
 std::optional<std::string> convert(Format format, const std::string& markdown);
 
 } // namespace icde
+
+#endif // DOCUMENTSERVER_CONVERT_HPP

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef API_DOMEIN_OWE_HPP
+#define API_DOMEIN_OWE_HPP
 
 #include <memory>
 #include <string>
@@ -40,3 +41,5 @@ private:
 };
 
 } // namespace icde::domein
+
+#endif // API_DOMEIN_OWE_HPP
