@@ -20,8 +20,7 @@ public:
     zoekGedeeldOnderdeel(const std::string& onderdeelId) const = 0;
     [[nodiscard]] virtual bool wordtHergebruikt(const std::string& onderdeelId) const = 0;
     virtual void bewaar(const OWE& owe) = 0;
-    [[nodiscard]] virtual bool wijzigVeld(const std::string& objectId,
-                                          const std::string& veld,
+    [[nodiscard]] virtual bool wijzigVeld(const std::string& objectId, const std::string& veld,
                                           const std::string& oudeWaarde,
                                           const std::string& nieuweWaarde) = 0;
     virtual void verwijder(const OWE& owe) = 0;
