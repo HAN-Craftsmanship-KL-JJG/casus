@@ -103,6 +103,8 @@ target_link_libraries(datalaag PUBLIC domein Drogon::Drogon)
 add_library(rest
     src/rest/OpvragenDekkingController.cpp
     src/rest/OpvragenDekkingController.hpp
+    src/rest/gebruiker.cpp
+    src/rest/gebruiker.hpp
     src/rest/status.cpp
     src/rest/status.hpp)
 target_include_directories(rest PUBLIC src/rest)
@@ -118,6 +120,7 @@ add_executable(icde_tests
     tests/FakeOpleidingRepository.hpp
     tests/domein/opleiding_test.cpp
     tests/applicatie/opvragen_dekking_handler_test.cpp
+    tests/rest/gebruiker_test.cpp
     tests/rest/opvragen_dekking_controller_test.cpp
     tests/rest/status_test.cpp)
 # The unit tests need no database, so they do not link datalaag.

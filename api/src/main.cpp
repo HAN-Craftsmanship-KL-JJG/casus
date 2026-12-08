@@ -13,6 +13,7 @@
 #include "OpvragenDekkingController.hpp"
 #include "OpvragenDekkingHandler.hpp"
 #include "PostgresOpleidingRepository.hpp"
+#include "gebruiker.hpp"
 #include "status.hpp"
 
 namespace {
@@ -25,6 +26,25 @@ void status(const drogon::HttpRequestPtr& /*request*/, Callback&& callback) {
     // Drogon hands the callback over, so this function takes it over.
     const Callback respond = std::move(callback);
     respond(drogon::HttpResponse::newHttpJsonResponse(icde::rest::makeStatus()));
+}
+
+// The user that the proxy has logged in, from its headers. See docs/login.md.
+void gebruiker(const drogon::HttpRequestPtr& request, Callback&& callback) {
+    const Callback respond = std::move(callback);
+    const icde::rest::IngelogdeGebruiker gebruiker{
+        .id = request->getHeader("X-Auth-Request-User"),
+        .email = request->getHeader("X-Auth-Request-Email"),
+        .naam = request->getHeader("X-Auth-Request-Preferred-Username"),
+        .groepen = request->getHeader("X-Auth-Request-Groups"),
+    };
+    // No header: the request did not pass the login.
+    if (gebruiker.id.empty()) {
+        const auto response = drogon::HttpResponse::newHttpResponse();
+        response->setStatusCode(drogon::k401Unauthorized);
+        respond(response);
+        return;
+    }
+    respond(drogon::HttpResponse::newHttpJsonResponse(icde::rest::makeGebruiker(gebruiker)));
 }
 
 } // namespace
@@ -43,6 +63,7 @@ int main() {
         const icde::rest::OpvragenDekkingController opvragenDekkingController{opvragenDekking};
 
         drogon::app().registerHandler("/api/status", &status, {drogon::Get});
+        drogon::app().registerHandler("/api/gebruiker", &gebruiker, {drogon::Get});
 
         // When the database fails, Drogon logs the exception and answers 500.
         drogon::app().registerHandler(
