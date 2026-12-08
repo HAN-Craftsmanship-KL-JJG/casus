@@ -5,6 +5,7 @@ import type { components } from "./api/schema";
 
 type Status = components["schemas"]["Status"];
 type Opleiding = components["schemas"]["Opleiding"];
+type Gebruiker = components["schemas"]["Gebruiker"];
 
 type State<T> = { kind: "loading" } | { kind: "loaded"; data: T } | { kind: "failed" };
 
@@ -12,6 +13,11 @@ type State<T> = { kind: "loading" } | { kind: "loaded"; data: T } | { kind: "fai
 // every render and calls it only once.
 const loadStatus = () => api.GET("/api/status");
 const loadOpleidingen = () => api.GET("/api/opleidingen");
+const loadGebruiker = () => api.GET("/api/gebruiker");
+
+// Logs out of ICDE, then of Pocket ID, so the next visit asks for the passkey again.
+const logoutUrl =
+  "/oauth2/sign_out?rd=" + encodeURIComponent("https://auth.icde.nl/api/oidc/end-session");
 
 // Calls the API once, when the component appears.
 // An answer without data, such as a 500, shows as failed.
@@ -34,15 +40,32 @@ function useApi<T>(load: () => Promise<{ data?: T }>): State<T> {
 export function App() {
   const status = useApi(loadStatus);
   const opleidingen = useApi(loadOpleidingen);
+  const gebruiker = useApi(loadGebruiker);
 
   return (
     <main>
       <h1>ICDE</h1>
       <p>Integrated Course Design Environment</p>
       <p>Deze applicatie is in ontwikkeling.</p>
+      <Login state={gebruiker} />
       <StatusList state={status} />
       <OpleidingList state={opleidingen} />
     </main>
+  );
+}
+
+// Status 401 shows as failed: the login has expired, and a reload logs in again.
+function Login({ state }: { state: State<Gebruiker> }) {
+  if (state.kind === "loading") {
+    return null;
+  }
+  if (state.kind === "failed") {
+    return <p>Je bent niet ingelogd. Laad de pagina opnieuw om in te loggen.</p>;
+  }
+  return (
+    <p>
+      Ingelogd als {state.data.naam} (<a href={logoutUrl}>uitloggen</a>)
+    </p>
   );
 }
 

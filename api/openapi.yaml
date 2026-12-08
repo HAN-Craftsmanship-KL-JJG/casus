@@ -17,9 +17,12 @@ tags:
     description: Health of the application server.
   - name: Opvragen dekking
     description: UC08 Opvragen dekkingsoverzicht.
+  - name: Login
+    description: The logged-in user.
 
-# No login yet. Issue #73 adds it.
-security: []
+# Every call needs a login, see docs/login.md.
+security:
+  - login: []
 
 paths:
   /api/status:
@@ -34,6 +37,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Status"
+        "401":
+          $ref: "#/components/responses/NietIngelogd"
         "500":
           $ref: "#/components/responses/Serverfout"
 
@@ -52,6 +57,26 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Opleiding"
+        "401":
+          $ref: "#/components/responses/NietIngelogd"
+        "500":
+          $ref: "#/components/responses/Serverfout"
+
+  /api/gebruiker:
+    get:
+      operationId: geefGebruiker
+      summary: The logged-in user.
+      description: Reads the user from the headers that the proxy sets after the login.
+      tags: [Login]
+      responses:
+        "200":
+          description: The logged-in user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Gebruiker"
+        "401":
+          $ref: "#/components/responses/NietIngelogd"
         "500":
           $ref: "#/components/responses/Serverfout"
 
@@ -77,6 +102,39 @@ components:
           type: string
           examples: [HBO-ICT]
 
+    Gebruiker:
+      type: object
+      required: [id, email, naam, groepen]
+      properties:
+        id:
+          description: The fixed ID of the account in Pocket ID.
+          type: string
+          examples: [944b38b5-9d44-48ca-b9cb-643ff72b0151]
+        email:
+          type: string
+          examples: [jan@icde.nl]
+        naam:
+          description: The user name in Pocket ID.
+          type: string
+          examples: [jan]
+        groepen:
+          description: The groups of the user in Pocket ID.
+          type: array
+          items:
+            type: string
+          examples: [[icde]]
+
+  securitySchemes:
+    login:
+      description: |
+        The login through Pocket ID, see docs/login.md.
+        The browser gets the cookie at the login, and sends it with every call.
+      type: apiKey
+      in: cookie
+      name: __Host-icde
+
   responses:
+    NietIngelogd:
+      description: No valid login. Reload the page to log in again.
     Serverfout:
       description: The application server or the database failed.
