@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Dekking.hpp"
+#include "Opleiding.hpp"
 #include "OpleidingRepository.hpp"
 
 namespace icde::applicatie {
@@ -12,6 +13,9 @@ namespace icde::applicatie {
 class OpvragenDekkingHandler {
 public:
     explicit OpvragenDekkingHandler(domein::OpleidingRepository& opleidingen);
+
+    // The opleidingen to choose from in step 1 of UC08.
+    [[nodiscard]] std::vector<domein::Opleiding> geefOpleidingen() const;
     [[nodiscard]] std::vector<domein::Dekking> geefDekking(const std::string& opleidingNaam) const;
 
 private:

@@ -1,6 +1,5 @@
 #include "Opleiding.hpp"
 
-#include <iostream>
 #include <memory>
 #include <string>
 #include <utility>
@@ -11,9 +10,7 @@
 
 namespace icde::domein {
 
-Opleiding::Opleiding(std::string naam) : naam_(std::move(naam)) {
-    std::cout << "domein: Opleiding " << naam_ << " is created" << '\n' << std::flush;
-}
+Opleiding::Opleiding(std::string naam) : naam_(std::move(naam)) {}
 
 const std::string& Opleiding::naam() const {
     return naam_;

@@ -90,8 +90,6 @@ add_library(applicatie
     src/applicatie/GenereerDocumentHandler.hpp
     src/applicatie/HergebruikOnderdeelHandler.cpp
     src/applicatie/HergebruikOnderdeelHandler.hpp
-    src/applicatie/OpleidingHandler.cpp
-    src/applicatie/OpleidingHandler.hpp
     src/applicatie/OpvragenDekkingHandler.cpp
     src/applicatie/OpvragenDekkingHandler.hpp)
 target_include_directories(applicatie PUBLIC src/applicatie)
@@ -99,9 +97,14 @@ target_link_libraries(applicatie PUBLIC domein)
 
 add_library(datalaag src/datalaag/PostgresOpleidingRepository.cpp)
 target_include_directories(datalaag PUBLIC src/datalaag)
-target_link_libraries(datalaag PUBLIC domein PRIVATE Drogon::Drogon)
+# PUBLIC, because the constructor of a repository takes a Drogon database client.
+target_link_libraries(datalaag PUBLIC domein Drogon::Drogon)
 
-add_library(rest src/rest/status.cpp)
+add_library(rest
+    src/rest/OpvragenDekkingController.cpp
+    src/rest/OpvragenDekkingController.hpp
+    src/rest/status.cpp
+    src/rest/status.hpp)
 target_include_directories(rest PUBLIC src/rest)
 target_compile_definitions(rest PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 target_link_libraries(rest PUBLIC applicatie JsonCpp::JsonCpp PRIVATE Drogon::Drogon)
@@ -112,10 +115,14 @@ target_link_libraries(icde-api PRIVATE rest datalaag Drogon::Drogon)
 
 enable_testing()
 add_executable(icde_tests
+    tests/FakeOpleidingRepository.hpp
     tests/domein/opleiding_test.cpp
-    tests/applicatie/opleiding_handler_test.cpp
+    tests/applicatie/opvragen_dekking_handler_test.cpp
+    tests/rest/opvragen_dekking_controller_test.cpp
     tests/rest/status_test.cpp)
-target_link_libraries(icde_tests PRIVATE rest datalaag GTest::gtest_main)
+# The unit tests need no database, so they do not link datalaag.
+target_include_directories(icde_tests PRIVATE tests)
+target_link_libraries(icde_tests PRIVATE rest GTest::gtest_main)
 target_compile_definitions(icde_tests PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
