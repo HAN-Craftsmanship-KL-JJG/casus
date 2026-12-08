@@ -132,7 +132,7 @@ Give them only to whoever manages accounts, with `Admin Privileges` in the accou
 
 ### Add, change or remove a user
 
-The [operator manual](guide/operator-manual.md) shows each step with screenshots.
+The [guides](guide/README.md) show each step with screenshots.
 It covers a new account, a login code for a lost passkey, and removing access.
 
 Beszel at <https://monitor.icde.nl> and pgAdmin at <https://db.icde.nl> show a button
