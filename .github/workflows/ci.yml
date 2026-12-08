@@ -54,6 +54,7 @@ jobs:
       PUSH: ${{ github.event_name != 'pull_request' }}
       # develop, or main for every other branch.
       TAG: ${{ github.ref_name == 'develop' && 'develop' || 'main' }}
+      CACHE_TO: type=gha,mode=max,scope=${{ matrix.app }}
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -70,7 +71,9 @@ jobs:
           tags: ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}:${{ env.TAG }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+          # Only main and develop write the cache: other branches cannot read the cache of a
+          # pull request, and it would push the cache of develop out of the 10 GB limit.
+          cache-to: ${{ env.PUSH == 'true' && env.CACHE_TO || '' }}
 
   notify:
     if: github.event_name != 'pull_request'
