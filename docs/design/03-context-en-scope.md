@@ -22,7 +22,9 @@ Het prototype doet het volgende:
   Een sjabloon bepaalt de vorm, en is aan te passen zonder de inhoud te wijzigen.
 - Het laat meerdere ontwikkelaars tegelijk aan dezelfde OWE werken.
   Invoer gaat real-time naar de backend.
-  Een invoerveld is geblokkeerd zolang iemand het wijzigt, de rest van de OWE blijft bewerkbaar.
+  Wijzigt iemand een veld dat een ander intussen heeft gewijzigd, dan weigert ICDE die wijziging
+  en toont het de nieuwste waarde.
+  De rest van de OWE blijft bewerkbaar.
 - Het maakt onderdelen van een OWE deelbaar met andere OWE's binnen HBO-ICT.
 - Het regelt het inloggen zelf.
   Alle gebruikers zien dezelfde gegevens.
