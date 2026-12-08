@@ -30,7 +30,7 @@ It gets the certificates and passes each name to the right container.
 
 1. A pull request merges to `main` or `develop`.
 2. The workflow `CI` builds the images, with the linters and the unit tests.
-   It pushes the images to `ghcr.io`, with the branch as tag.
+   It pushes the images to `ghcr.io`, with the branch and the commit hash as tags.
 3. The workflow sends a signed message to doco-cd.
 4. doco-cd checks the signature and fetches the commit.
 5. doco-cd pulls the images and starts the stack.
@@ -41,6 +41,13 @@ The workflow runs only when a commit changes `compose.server.yaml`, a `.doco-cd`
 A change to Markdown files alone starts no run.
 doco-cd also checks GitHub each hour, in case a message is lost.
 An update of `infra` can replace doco-cd itself.
+
+## Back to an earlier version
+
+Every image also has the full commit hash as tag.
+To run an earlier build, set `ICDE_TAG` in `.doco-cd.prd.yml` or `.doco-cd.dev.yml` to the hash
+of that commit, and merge the change.
+Set `ICDE_TAG` back to `main` or `develop` after the fix.
 
 ## Laptop and server
 
@@ -59,6 +66,8 @@ Whoever can change a watched branch controls the server.
 - doco-cd watches only `main` and `develop`, which change only through a pull request.
 - Only the job `notify` of the workflow `CI` on those branches can use the secret
   `WEBHOOK_SECRET`.
+- Only `main` and `develop` push images.
+  A run started by hand on another branch builds, but pushes and deploys nothing.
 - Secrets live in GitHub and on the server, not in the repository.
 - Both environments share one doco-cd, so a change on `develop` can also reach production.
   That is accepted for a prototype.

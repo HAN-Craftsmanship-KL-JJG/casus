@@ -58,7 +58,7 @@ Draai hetzelfde commando opnieuw na een wijziging in de code.
 ## Lint en opmaak
 
 Elke pull request draait de workflow CI.
-Die controleert eerst de opmaak van C++ met clang-format.
+Die controleert eerst de opmaak van C++ met clang-format, en de Compose-bestanden.
 Daarna bouwt die de images.
 Elke Dockerfile draait de linters en unittests van zijn programma: clang-tidy voor C++,
 ESLint en Prettier voor TypeScript.

@@ -1,6 +1,6 @@
 name: CI
 
-# Checks clang-format here, then builds the images.
+# Checks the C++ formatting and the Compose files here, then builds the images.
 # Each Dockerfile runs the linters and unit tests of its program.
 # A push to main or develop also pushes the images and deploys them, see docs/deployment.md.
 on:
@@ -10,6 +10,7 @@ on:
       - .doco-cd.*.yml
       - .github/workflows/ci.yml
       - compose.server.yaml
+      - compose.yaml
       - api/**
       - db/**
       - documentserver/**
@@ -30,7 +31,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  clang-format:
+  check:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,9 +41,13 @@ jobs:
       - run: >-
           find api documentserver \( -name '*.cpp' -o -name '*.hpp' \)
           -exec pipx run clang-format==21.1.2 --dry-run --Werror {} +
+      # Without the variables, which only the server has.
+      - run: >-
+          for file in compose.yaml compose.server.yaml infra/compose.yaml;
+          do docker compose -f "$file" config --no-interpolate --quiet; done
 
   build:
-    needs: clang-format
+    needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,7 +56,9 @@ jobs:
       matrix:
         app: [api, documentserver, web]
     env:
-      PUSH: ${{ github.event_name != 'pull_request' }}
+      # Only main and develop push, also when someone starts the workflow by hand.
+      PUSH: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' }}
+      IMAGE: ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}
       # develop, or main for every other branch.
       TAG: ${{ github.ref_name == 'develop' && 'develop' || 'main' }}
       CACHE_TO: type=gha,mode=max,scope=${{ matrix.app }}
@@ -68,7 +75,10 @@ jobs:
         with:
           context: ${{ matrix.app }}
           push: ${{ env.PUSH }}
-          tags: ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}:${{ env.TAG }}
+          # The commit tag allows a rollback, see docs/deployment.md.
+          tags: |
+            ${{ env.IMAGE }}:${{ env.TAG }}
+            ${{ env.IMAGE }}:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.app }}
           # Only main and develop write the cache: other branches cannot read the cache of a
@@ -76,7 +86,7 @@ jobs:
           cache-to: ${{ env.PUSH == 'true' && env.CACHE_TO || '' }}
 
   notify:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
     needs: build
     runs-on: ubuntu-latest
     # The environment holds the secret.
