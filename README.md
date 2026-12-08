@@ -10,7 +10,7 @@ Dit is de casus van ons team voor de HAN-module OOSE Deeltijd 2026/2027.
 
 ICDE bestaat uit vier containers, die op één server in twee omgevingen draaien.
 
-![De containers van ICDE en de server eromheen](docs/diagrams/overzicht.svg)
+![De containers van ICDE en de server eromheen](docs/design/diagrams/deploymentdiagram.svg)
 
 | Onderdeel                 | Map               | Techniek                   |
 | ------------------------- | ----------------- | -------------------------- |
@@ -19,10 +19,9 @@ ICDE bestaat uit vier containers, die op één server in twee omgevingen draaien
 | Documentserver            | `documentserver/` | C++, Drogon, Pandoc, Typst |
 | Database                  | `db/`             | PostgreSQL                 |
 
-Een verzoek loopt van links naar rechts door de containers.
-Het voorbeelddocument raakt ze alle vier:
-
-![Een verzoek door de vier containers](docs/diagrams/request-sequence.svg)
+De applicatieserver bestaat uit lagen.
+[docs/layers.md](docs/layers.md) legt uit welke laag welke laag mag gebruiken, en hoe de build
+dat controleert.
 
 ## Hosting
 
@@ -39,10 +38,11 @@ Naast ICDE zelf gebruikt de hosting deze programma's:
 | Programma      | Functie                                                                      |
 | -------------- | ---------------------------------------------------------------------------- |
 | Caddy          | Proxy: regelt HTTPS en stuurt elke naam naar de juiste container             |
-| GitHub Actions | Bouwt de images en draait de unittests                                       |
+| GitHub Actions | Bouwt de images, draait de unittests en controleert lint en opmaak           |
 | doco-cd        | Rolt een nieuwe versie uit na een merge                                      |
 | Beszel         | Monitoring van de server en de containers, op <https://monitor.icde.nl>      |
-| Pocket ID      | Accounts en inloggen met een passkey, voor Beszel, op <https://auth.icde.nl> |
+| Pocket ID      | Accounts en inloggen met een passkey, op <https://auth.icde.nl>              |
+| OAuth2 Proxy   | Laat alleen ingelogde gebruikers op ICDE, zie [docs/login.md](docs/login.md) |
 | Dependabot     | Opent elke week een pull request met nieuwe versies                          |
 
 ## Start development
@@ -55,6 +55,64 @@ docker compose up -d --build
 
 De eerste keer duurt het bouwen enkele minuten.
 Draai hetzelfde commando opnieuw na een wijziging in de code.
+
+## API-contract en Swagger UI
+
+Het contract van de REST API staat in [api/openapi.yaml](api/openapi.yaml).
+Swagger UI toont het contract, en kan met "Try it out" de API aanroepen.
+
+| Waar                                | Adres                            |
+| ----------------------------------- | -------------------------------- |
+| Productie                           | <https://icde.nl/swagger/>       |
+| Ontwikkeling                        | <https://dev.icde.nl/swagger/>   |
+| Lokaal, met `docker compose up`     | <http://localhost:8080/swagger/> |
+| Lokaal, met `npm run dev` in `web/` | <http://localhost:5173/swagger/> |
+
+`npm run dev` stuurt de aanroepen naar `/api` door naar poort 8080.
+Daar moet de API dus draaien.
+Een laptop heeft geen login: `npm run dev` stuurt een vaste ontwikkelaar mee.
+Met `docker compose up` gebeurt dat niet: `/api/gebruiker` geeft dan `401`, en de pagina meldt
+dat je niet bent ingelogd.
+In Swagger UI is de knop Authorize niet nodig, want de browser stuurt de login zelf mee.
+[docs/login.md](docs/login.md) legt de login uit.
+
+De frontend maakt van het contract zijn TypeScript-client.
+`npm run generate` in `web/` maakt de types van die client.
+`npm run dev`, `lint`, `build` en `format` doen dat vanzelf bij de start.
+Start `npm run dev` opnieuw na een wijziging in het contract.
+
+## Lint en opmaak
+
+Elke pull request draait de workflow CI.
+Die controleert eerst de opmaak van C++ met clang-format, en de Compose-bestanden.
+Daarna bouwt die de images.
+Elke Dockerfile draait de unittests van zijn programma.
+De frontend draait ook ESLint en Prettier voor TypeScript, en Redocly en Prettier voor het
+API-contract.
+De job lint draait clang-tidy op de C++-bestanden die de pull request wijzigt.
+Een wijziging aan een header of `.clang-tidy` controleert alle bestanden.
+Een melding laat de build falen.
+VS Code met de aanbevolen extensies formatteert een bestand bij het opslaan.
+
+Controleer de frontend zelf, of herstel de opmaak met `npm run format`:
+
+```sh
+cd web && npm run lint
+```
+
+Herstel de opmaak van een C++-bestand met dezelfde clang-format als CI,
+via [uv](https://docs.astral.sh/uv/):
+
+```sh
+uvx clang-format@21.1.2 -i api/src/main.cpp
+```
+
+De preset `release` draait clang-tidy op elk bestand, in `api/` of `documentserver/`.
+Lokaal heb je daarvoor clang-tidy nodig, op macOS via `brew install llvm`.
+
+```sh
+cmake --preset release && cmake --build --preset release
+```
 
 ## Documentatie
 

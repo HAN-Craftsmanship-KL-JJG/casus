@@ -1,42 +1,90 @@
-# Builds the document server with Clang, CMake and vcpkg, and runs the unit tests.
-# Alpine, because the pandoc/typst image it runs in is Alpine.
-FROM alpine:3.23 AS build
+# Builds the document server with Clang, CMake and vcpkg.
+# The stage build compiles the program and runs the unit tests.
+# The stage lint runs clang-tidy, see the job lint in .github/workflows/ci.yml.
+# Keep this file in step with api/Dockerfile.
 
+# The tools and the libraries, shared by the stages build and lint.
+FROM alpine:3.23 AS deps
+
+# One line each for: the compilers, the tools vcpkg uses to download, and the tools that
+# the libraries need to build.
 RUN apk add --no-cache \
-        autoconf automake bash build-base ca-certificates clang cmake curl git libtool \
-        linux-headers ninja-build perl pkgconf python3 tar unzip zip
+        build-base clang clang-extra-tools cmake linux-headers ninja-build \
+        ca-certificates curl git tar unzip zip \
+        autoconf automake bash bison flex libtool perl pkgconf python3
 
 # VCPKG_FORCE_SYSTEM_BINARIES is needed on Alpine.
-ENV VCPKG_ROOT=/opt/vcpkg VCPKG_FORCE_SYSTEM_BINARIES=1 CC=clang CXX=clang++ \
+ENV VCPKG_ROOT=/opt/vcpkg \
+    VCPKG_FORCE_SYSTEM_BINARIES=1 \
+    CC=clang \
+    CXX=clang++ \
     PATH="/usr/lib/ninja-build/bin:${PATH}"
-
-# Keep the tag equal to `builtin-baseline` in vcpkg.json.
-ARG VCPKG_TAG=2026.10.16
-RUN git clone --depth 1 --branch "${VCPKG_TAG}" https://github.com/microsoft/vcpkg "${VCPKG_ROOT}" \
-    && "${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics
 
 WORKDIR /src
 
-# Own layer: the libraries only rebuild when vcpkg.json changes.
-COPY vcpkg.json ./
-RUN "${VCPKG_ROOT}/vcpkg" install --x-install-root=build/vcpkg_installed --clean-after-build
 
-# The same preset builds the application outside a container.
-COPY CMakeLists.txt CMakePresets.json ./
+# vcpkg and the libraries.
+# These layers only rebuild when vcpkg.json changes, so a code change skips them.
+COPY vcpkg.json ./
+
+# vcpkg itself, at the commit that `builtin-baseline` in vcpkg.json names.
+RUN baseline=$(python3 -c 'import json; print(json.load(open("vcpkg.json"))["builtin-baseline"])') \
+    && git init -q "${VCPKG_ROOT}" \
+    && git -C "${VCPKG_ROOT}" fetch -q --depth 1 https://github.com/microsoft/vcpkg "${baseline}" \
+    && git -C "${VCPKG_ROOT}" checkout -q FETCH_HEAD \
+    && "${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics
+
+# The libraries, such as Drogon.
+# This step takes the longest.
+RUN "${VCPKG_ROOT}/vcpkg" install --x-install-root=/opt/vcpkg_installed --clean-after-build
+
+
+# The program itself, built without clang-tidy, because clang-tidy makes a build about 10
+# times slower. The job lint in CI runs it instead.
+FROM deps AS build
+
+COPY .clang-tidy CMakeLists.txt CMakePresets.json ./
 COPY src ./src
 COPY tests ./tests
-RUN cmake --preset release \
-    && cmake --build --preset release \
-    && ctest --preset release
 
-# Pandoc and Typst come from the official image.
+# A failing test stops the build.
+# The cache mount keeps build/ between builds on a laptop, so ninja only compiles changed files.
+RUN --mount=type=cache,id=documentserver-build,target=/src/build \
+    cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed -DCMAKE_CXX_CLANG_TIDY= \
+    && cmake --build --preset release \
+    && ctest --preset release \
+    && cp build/icde-documentserver /usr/local/bin/
+
+
+# clang-tidy on the files in LINT_FILES, or on every file when it is "all".
+# A finding stops the build, because .clang-tidy turns every warning into an error.
+FROM deps AS lint
+
+COPY .clang-tidy CMakeLists.txt CMakePresets.json ./
+COPY src ./src
+COPY tests ./tests
+
+ARG LINT_FILES=all
+RUN cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed \
+        -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+    && if [ "${LINT_FILES}" = all ]; then files=$(find src tests -name '*.cpp'); \
+       else files="${LINT_FILES}"; fi \
+    && printf '%s\n' ${files} | xargs -n 1 -P "$(nproc)" clang-tidy -p build --quiet
+
+
+# The final image.
+# The official pandoc/typst image brings Pandoc and Typst.
 FROM pandoc/typst:3.8.3
 
 RUN apk add --no-cache libstdc++
-COPY --from=build /src/build/icde-documentserver /usr/local/bin/icde-documentserver
+
+COPY --from=build /usr/local/bin/icde-documentserver /usr/local/bin/icde-documentserver
+
 # Pandoc and Typst write their temporary files below HOME and TMPDIR.
-ENV HOME=/tmp TMPDIR=/tmp
+ENV HOME=/tmp \
+    TMPDIR=/tmp
 WORKDIR /tmp
+
 USER 65534:65534
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/icde-documentserver"]

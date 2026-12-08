@@ -1,6 +1,6 @@
 @startuml ssd-uc08-opvragen-dekking
 ' System sequence diagram van UC08 Opvragen dekkingsoverzicht.
-' Toelichting: docs/design/08-sequencediagrammen.md
+' Toelichting: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
@@ -9,6 +9,10 @@ hide footbox
 actor ":Opleidingscoördinator" as coordinator
 participant ":ICDE" as icde
 
+coordinator -> icde : geefOpleidingen()
+activate icde
+icde --> coordinator : opleidingen
+deactivate icde
 coordinator -> icde : geefDekking(opleidingNaam)
 activate icde
 alt geen leeruitkomsten

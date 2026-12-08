@@ -12,17 +12,17 @@ The server that runs ICDE, and the files that belong to it.
 | `db/schema.sql` | The tables |
 | `.doco-cd.prd.yml` | doco-cd settings for `main`: production and `infra` |
 | `.doco-cd.dev.yml` | doco-cd settings for `develop`: development |
-| `infra/compose.yaml` | Proxy, doco-cd, Beszel, Pocket ID and pgAdmin |
+| `infra/compose.yaml` | Proxy, doco-cd, Beszel, Pocket ID, OAuth2 Proxy and pgAdmin |
 | `infra/Caddyfile` | Which name the proxy passes to which container |
-| `infra/setup.sh` | Connects Beszel and pgAdmin to Pocket ID |
+| `infra/setup.sh` | Connects Beszel, pgAdmin and ICDE to Pocket ID |
 | `infra/pgadmin-servers.json` | The two databases that pgAdmin shows |
-| `.github/workflows/deploy.yml` | Builds the images and tells doco-cd |
+| `.github/workflows/ci.yml` | Builds the images and tells doco-cd |
 
 Three things to know:
 
-- PostgreSQL runs `db/schema.sql` only in an empty database.
-  After a change, delete the database: `docker compose down --volumes` on a laptop, the volumes
-  `icde-prd_db-data` and `icde-dev_db-data` on the server.
+- The service `schema` runs `db/schema.sql` at every start, before the api starts.
+  So every statement in it must be safe to run again, see the comment at the top of the file.
+  A failing statement stops the deploy: the api does not start.
 - The database password is in the Compose files.
   That is accepted while the database holds no real data.
 - Store data in a named volume, never in a relative bind mount such as `./data`.
@@ -66,8 +66,9 @@ The proxy passes each name to one container, as set in `infra/Caddyfile`:
 
 ## Secrets
 
-`/srv/infra/.env` holds seven values.
-Make each one with `openssl rand -hex 32`.
+`/srv/infra/.env` holds nine values.
+Make each one with `openssl rand -hex 32`, except `ICDE_COOKIE_SECRET`.
+Make that one with `openssl rand -hex 16`, because OAuth2 Proxy refuses a longer key.
 doco-cd reads the file when it deploys `infra`.
 
 | Name | Purpose |
@@ -79,6 +80,8 @@ doco-cd reads the file when it deploys `infra`.
 | `BESZEL_ADMIN_PASSWORD` | The admin account of Beszel, `admin@icde.nl` |
 | `PGADMIN_OIDC_SECRET` | pgAdmin proves who it is to Pocket ID |
 | `PGADMIN_ADMIN_PASSWORD` | The admin account of pgAdmin, which cannot log in |
+| `ICDE_OIDC_SECRET` | OAuth2 Proxy proves who it is to Pocket ID, for the ICDE sites |
+| `ICDE_COOKIE_SECRET` | Encrypts the login cookie of the ICDE sites |
 
 Keep a copy of `POCKET_ID_ENCRYPTION_KEY`: without it the data of Pocket ID is unreadable.
 
@@ -90,8 +93,8 @@ Keep a copy of `POCKET_ID_ENCRYPTION_KEY`: without it the data of Pocket ID is u
 | <https://db.icde.nl> | pgAdmin | View and edit the databases of production and development |
 | <https://auth.icde.nl> | Pocket ID | Accounts, with login by passkey |
 
-Beszel and pgAdmin use the login of Pocket ID.
-The ICDE sites do not.
+Beszel, pgAdmin and the ICDE sites use the login of Pocket ID.
+[Login](login.md) explains the login of the ICDE sites.
 
 A login to Beszel goes through Pocket ID and back:
 
@@ -100,7 +103,8 @@ A login to Beszel goes through Pocket ID and back:
 The container `setup` runs `infra/setup.sh` at every start of `infra`.
 The script does what neither program can read from a file:
 
-- registers Beszel and pgAdmin as clients in Pocket ID
+- registers Beszel, pgAdmin and ICDE as clients in Pocket ID
+- makes the group `icde` in Pocket ID: only its members can log in to ICDE
 - marks every email address in Pocket ID as verified, because Beszel refuses an unverified one
 - sets Pocket ID as the login of Beszel
 - gives the Beszel agent the key of Beszel
@@ -109,12 +113,42 @@ The script does what neither program can read from a file:
 It skips what is already in place.
 `docker logs infra-setup-1` shows what it did.
 
-Accounts are made by hand, in Pocket ID:
+Accounts and groups are explained in [Accounts](#accounts).
 
-- An admin adds the user and ticks `Email verified`.
-- A user without a passkey gets a one-time login code from the admin.
-- The user logs in to Beszel or pgAdmin with the button `Pocket ID`.
-  Each program makes the account at the first login.
+## Accounts
+
+Pocket ID at <https://auth.icde.nl> holds all accounts.
+Only a Pocket ID admin can add, change or block them.
+The first admin is the person who opened `/setup`, see [Set up a new server](#set-up-a-new-server).
+
+### Groups
+
+A group decides which programs an account may log in to.
+`infra/setup.sh` makes the groups and sets these rules at every start of `infra`.
+
+| Group | Gives access to | For |
+| --- | --- | --- |
+| `icde` | The ICDE sites, production and development | Users of ICDE |
+| `developers` | The ICDE sites, Beszel and pgAdmin | The team |
+
+An account in no group can log in to Pocket ID, but to nothing else.
+Pocket ID then shows "You are not allowed to access this service."
+Change the rules in `infra/setup.sh`, not in the admin screen: the next start of `infra` sets
+them back.
+
+The roles of the design document, such as opleidingscoördinator, are not groups yet.
+
+Admin rights in Pocket ID are separate from the groups.
+Give them only to whoever manages accounts, with `Admin Privileges` in the account.
+
+### Add, change or remove a user
+
+The [guides](guide/README.md) show each step with screenshots.
+It covers a new account, a login code for a lost passkey, and removing access.
+
+Beszel at <https://monitor.icde.nl> and pgAdmin at <https://db.icde.nl> show a button
+`Pocket ID`, and make their own account at the first login.
+They keep a running session after a removal, until it ends or the user logs out.
 
 ## pgAdmin
 
@@ -140,13 +174,14 @@ After that, doco-cd keeps the application and `infra` up to date.
 2. Apply the settings from the table under [The server](#the-server).
 3. Point the DNS records from [Deployment](deployment.md#dns) to the server.
 4. Copy the directory `infra/` to `/srv/infra/` on the server.
-5. Make `/srv/infra/.env` with the seven values, readable by root only.
+5. Make `/srv/infra/.env` with the nine values, readable by root only.
 6. Run `docker compose up -d` in `/srv/infra/`.
 7. Open <https://auth.icde.nl/setup> at once and make the admin account of Pocket ID.
    The first visitor of that address becomes admin.
+   Put that account in the group `developers`, see [Accounts](#accounts).
 8. Run `docker compose up -d` again, so `setup.sh` verifies the email address.
 9. Store the value of `WEBHOOK_SECRET` as a secret in the GitHub environments `production` and
    `development`.
 
 For another domain, replace `icde.nl` in `infra/Caddyfile`, `infra/compose.yaml`,
-`infra/setup.sh` and `.github/workflows/deploy.yml`.
+`infra/setup.sh`, `web/src/App.tsx` and `.github/workflows/ci.yml`.

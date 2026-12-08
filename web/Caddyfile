@@ -6,12 +6,21 @@
 
 :8080 {
 	handle /api/* {
+		# A change must come from a page of this site itself (CSRF protection).
+		# The browser sets Sec-Fetch-Site, and a page cannot change it. See docs/login.md.
+		@other_site {
+			not method GET HEAD OPTIONS
+			not header Sec-Fetch-Site same-origin
+		}
+		respond @other_site 403
+
 		reverse_proxy api:8080
 	}
 	handle {
 		root * /srv
 		# Unknown paths get the React app, which does its own routing.
-		try_files {path} /index.html
+		# /swagger/ is its own page.
+		try_files {path} {path}/index.html /index.html
 		file_server
 	}
 }

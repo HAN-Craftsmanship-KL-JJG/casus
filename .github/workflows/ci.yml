@@ -1,0 +1,232 @@
+name: CI
+
+# Every pull request:
+#   1. check: checks the C++ formatting and the Compose files.
+#   2. build: builds the three images.
+#      Each Dockerfile runs the unit tests of its program, and the web image also its linters.
+#   3. lint: runs clang-tidy on the C++ files that the pull request changes.
+#
+# A push to main or develop also:
+#   4. pushes the images and the build cache to ghcr.io.
+#      lint then checks every C++ file.
+#   5. notify: tells doco-cd on the server to deploy them, see docs/deployment.md.
+
+on:
+  pull_request:
+    paths: &paths
+      - .clang-format
+      - .doco-cd.*.yml
+      - .github/workflows/ci.yml
+      - compose.yaml
+      - compose.server.yaml
+      - api/**
+      - db/**
+      - documentserver/**
+      - infra/**
+      - web/**
+      # Must come last: a change to Markdown files alone starts no run.
+      - "!**.md"
+
+  push:
+    branches: [main, develop]
+    paths: *paths
+
+  workflow_dispatch:
+
+permissions: {}
+
+# A new push to a pull request stops the run of the older push.
+# A deploy always finishes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # 21.1.2 is the version of Alpine 3.23, the base of the C++ images.
+      - name: Check the C++ formatting
+        run: >-
+          find api documentserver \( -name '*.cpp' -o -name '*.hpp' \)
+          -exec pipx run clang-format==21.1.2 --dry-run --Werror {} +
+
+      # Without the variables, because only the server has them.
+      - name: Check the Compose files
+        run: |
+          for file in compose.yaml compose.server.yaml infra/compose.yaml; do
+            docker compose -f "$file" config --no-interpolate --quiet
+          done
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      matrix:
+        app: [api, documentserver, web]
+
+    env:
+      # Only main and develop push, also when someone starts the workflow by hand.
+      PUSH: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' }}
+      IMAGE: ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}
+      # develop, or main for every other branch.
+      TAG: ${{ github.ref_name == 'develop' && 'develop' || 'main' }}
+      # The build cache lives in the registry, next to the images.
+      # Every branch can read it, also a pull request that targets another pull request.
+      CACHE: type=registry,ref=ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}:buildcache
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Also without a push, to read the build cache.
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the image, and push it from main or develop
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.app }}
+          # The web image needs the contract of the REST API, api/openapi.yaml.
+          # The other images do not use this context.
+          build-contexts: api=api
+          push: ${{ env.PUSH }}
+
+          # The commit tag allows a rollback, see docs/deployment.md.
+          tags: |
+            ${{ env.IMAGE }}:${{ env.TAG }}
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+          # Only main and develop write the cache, so it holds the libraries of those branches.
+          # mode=max also keeps the layers of the stage deps, with the vcpkg libraries.
+          cache-from: ${{ env.CACHE }}
+          cache-to: >-
+            ${{ env.PUSH == 'true'
+            && format('{0},mode=max,image-manifest=true,oci-mediatypes=true', env.CACHE) || '' }}
+
+  # clang-tidy makes a build about 10 times slower, so it runs here, apart from the build.
+  # A pull request lints only its changed .cpp files.
+  # A change to anything else in the program, such as a header or .clang-tidy, lints every file.
+  # main and develop always lint every file.
+  lint:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    strategy:
+      matrix:
+        app: [api, documentserver]
+
+    steps:
+      # Depth 2 holds the parent of the merge commit of a pull request: the base branch.
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Choose the files to lint
+        id: files
+        env:
+          APP: ${{ matrix.app }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            files=all
+          else
+            changed=$(git diff --name-only --diff-filter=d HEAD^1 HEAD -- "$APP")
+            if [ -z "$changed" ]; then
+              files=
+            elif grep -qv '\.cpp$' <<< "$changed"; then
+              files=all
+            else
+              files=$(printf '%s\n' "$changed" | sed "s|^$APP/||" | tr '\n' ' ')
+            fi
+          fi
+          echo "Files to lint: ${files:-none}"
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        if: steps.files.outputs.files != ''
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to ghcr.io
+        if: steps.files.outputs.files != ''
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The stage lint reuses the vcpkg libraries from the build cache of the job build.
+      - name: Run clang-tidy
+        if: steps.files.outputs.files != ''
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.app }}
+          target: lint
+          build-args: LINT_FILES=${{ steps.files.outputs.files }}
+          cache-from: >-
+            type=registry,ref=ghcr.io/han-craftsmanship-kl-jjg/icde-${{ matrix.app }}:buildcache
+
+  notify:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    needs: [build, lint]
+    runs-on: ubuntu-latest
+    # The environment holds the secret.
+    environment: ${{ github.ref_name == 'develop' && 'development' || 'production' }}
+
+    steps:
+      - name: Send a signed push event to doco-cd
+        env:
+          # The last part selects the file: .doco-cd.prd.yml or .doco-cd.dev.yml.
+          WEBHOOK_URL: >-
+            https://deploy.icde.nl/v1/webhook/${{ github.ref_name == 'develop' && 'dev' || 'prd' }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: |
+          # The fields of a GitHub push event that doco-cd reads.
+          payload=$(jq -n \
+            --arg ref "$GITHUB_REF" \
+            --arg sha "$GITHUB_SHA" \
+            --arg clone_url "https://github.com/${GITHUB_REPOSITORY}.git" \
+            --arg name "${GITHUB_REPOSITORY##*/}" \
+            --arg full_name "$GITHUB_REPOSITORY" \
+            --arg actor "$GITHUB_ACTOR" \
+            '{
+              ref: $ref,
+              before: $sha,
+              after: $sha,
+              repository: {name: $name, full_name: $full_name, clone_url: $clone_url},
+              pusher: {name: $actor, email: "noreply@github.com"}
+            }')
+
+          # doco-cd checks this signature with the same secret.
+          signature=$(printf '%s' "$payload" \
+            | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" \
+            | sed 's/^.* //')
+
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            -X POST "$WEBHOOK_URL" \
+            -H "X-GitHub-Event: push" \
+            -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: sha256=$signature" \
+            -d "$payload"

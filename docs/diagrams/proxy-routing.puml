@@ -17,14 +17,17 @@ node Server {
   node "infra" as infra {
     artifact Beszel as beszel
     artifact "Pocket ID" as pocket
+    artifact "OAuth2 Proxy" as o2p
     artifact pgAdmin as pgadmin
     artifact "doco-cd" as dococd
   }
 }
 
 net --> proxy : HTTPS, ports 80 and 443
+proxy --> o2p : ICDE sites: logged in?
 proxy --> prdweb : icde.nl, prd.icde.nl
 proxy --> devweb : dev.icde.nl
+o2p --> pocket : login
 proxy --> beszel : monitor.icde.nl
 proxy --> pocket : auth.icde.nl
 proxy --> pgadmin : db.icde.nl
