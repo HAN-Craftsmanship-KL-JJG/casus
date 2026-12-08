@@ -146,6 +146,7 @@ Regels voor het pad:
 | GET | Lezen, wijzigt niets | `geefCriteria`: `GET /api/onderwijseenheden/{code}/criteria` |
 | POST | Toevoegen, of een andere wijziging | `toevoegenLes`: `POST /api/onderwijseenheden/{code}/lessen` |
 | PATCH | Eén veld wijzigen (K8) | `PATCH /api/onderwijseenheden/{code}/lessen/{id}` |
+| PUT | Een toestand zetten die bij herhaling gelijk blijft | `deel`: `PUT /api/onderwijseenheden/{code}/onderdelen/{id}/gedeeld` |
 | DELETE | Verwijderen | `verwijderOnderdeel`: `DELETE /api/onderwijseenheden/{code}/onderdelen/{id}` |
 
 Een systeemoperatie die niets toevoegt, krijgt een pad dat haar resultaat noemt.
