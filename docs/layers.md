@@ -60,6 +60,7 @@ An empty pointer, list or string, and a `false` result, are placeholders for unf
 The build checks the declarations and bodies without testing those placeholder results.
 `OpvragenDekkingHandler.geefOpleidingen` goes through all layers, from REST endpoint to PostgreSQL.
 Copy it when you build a use case.
+Describe the endpoints of the use case in `api/openapi.yaml` first, so the frontend gets its types.
 Unfinished instance methods may have a local
 `readability-convert-member-functions-to-static` exception.
 Their instance form comes from the class diagram.

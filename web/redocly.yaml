@@ -1,0 +1,13 @@
+# Lints the contract of the REST API in api/openapi.yaml. Check: npm run lint
+# Redocly sends usage data by default.
+telemetry: off
+
+extends:
+  - recommended-strict
+
+rules:
+  # Without login, the current operations have no client error to describe.
+  # Turn this rule on again when #73 adds login, because every operation then answers 401.
+  operation-4xx-response: off
+  # The repository has no license, so the contract cannot name one.
+  info-license: off

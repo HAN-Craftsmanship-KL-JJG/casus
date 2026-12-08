@@ -11,7 +11,8 @@
 	handle {
 		root * /srv
 		# Unknown paths get the React app, which does its own routing.
-		try_files {path} /index.html
+		# /swagger/ is its own page.
+		try_files {path} {path}/index.html /index.html
 		file_server
 	}
 }

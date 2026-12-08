@@ -19,6 +19,9 @@ ICDE bestaat uit vier containers, die op één server in twee omgevingen draaien
 | Documentserver            | `documentserver/` | C++, Drogon, Pandoc, Typst |
 | Database                  | `db/`             | PostgreSQL                 |
 
+Het contract van de REST API staat in [api/openapi.yaml](api/openapi.yaml).
+Swagger UI toont het op `/swagger/`, en de frontend maakt er zijn TypeScript-client van.
+
 De applicatieserver bestaat uit lagen.
 [docs/layers.md](docs/layers.md) legt uit welke laag welke laag mag gebruiken, en hoe de build
 dat controleert.
@@ -61,7 +64,7 @@ Elke pull request draait de workflow CI.
 Die controleert eerst de opmaak van C++ met clang-format, en de Compose-bestanden.
 Daarna bouwt die de images.
 Elke Dockerfile draait de linters en unittests van zijn programma: clang-tidy voor C++,
-ESLint en Prettier voor TypeScript.
+ESLint en Prettier voor TypeScript, Redocly en Prettier voor het API-contract.
 Een melding laat de build falen.
 VS Code met de aanbevolen extensies formatteert een bestand bij het opslaan.
 

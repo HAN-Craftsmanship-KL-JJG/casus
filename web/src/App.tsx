@@ -1,42 +1,39 @@
 import { useEffect, useState } from "react";
 
-interface Status {
-  name: string;
-  version: string;
-}
+import { api } from "./api/client";
+import type { components } from "./api/schema";
 
-interface Opleiding {
-  naam: string;
-}
+type Status = components["schemas"]["Status"];
+type Opleiding = components["schemas"]["Opleiding"];
 
 type State<T> = { kind: "loading" } | { kind: "loaded"; data: T } | { kind: "failed" };
 
-// Fetches JSON from the API once, when the component appears.
-function useApi<T>(url: string): State<T> {
+// The calls to the API. They are outside the components, so useApi gets the same function on
+// every render and calls it only once.
+const loadStatus = () => api.GET("/api/status");
+const loadOpleidingen = () => api.GET("/api/opleidingen");
+
+// Calls the API once, when the component appears.
+// An answer without data, such as a 500, shows as failed.
+function useApi<T>(load: () => Promise<{ data?: T }>): State<T> {
   const [state, setState] = useState<State<T>>({ kind: "loading" });
 
   useEffect(() => {
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`${url} answers ${String(response.status)}`);
-        }
-        return response.json() as Promise<T>;
-      })
-      .then((data) => {
-        setState({ kind: "loaded", data });
+    load()
+      .then(({ data }) => {
+        setState(data === undefined ? { kind: "failed" } : { kind: "loaded", data });
       })
       .catch(() => {
         setState({ kind: "failed" });
       });
-  }, [url]);
+  }, [load]);
 
   return state;
 }
 
 export function App() {
-  const status = useApi<Status>("/api/status");
-  const opleidingen = useApi<Opleiding[]>("/api/opleidingen");
+  const status = useApi(loadStatus);
+  const opleidingen = useApi(loadOpleidingen);
 
   return (
     <main>

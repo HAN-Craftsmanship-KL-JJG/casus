@@ -10,11 +10,16 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 # The configuration of the linters, Vite and TypeScript, then the code.
-COPY .prettierignore .prettierrc.json eslint.config.js ./
+COPY .prettierignore .prettierrc.json eslint.config.js redocly.yaml ./
 COPY index.html tsconfig.json vite.config.ts ./
+COPY swagger ./swagger
 COPY src ./src
 
-# A finding of ESLint or Prettier stops the build, and so does a type error.
+# The contract of the REST API, from the build context `api` in compose.yaml and ci.yml.
+# The scripts in package.json find it at ../api/openapi.yaml.
+COPY --from=api openapi.yaml /api/openapi.yaml
+
+# A finding of Redocly, ESLint or Prettier stops the build, and so does a type error.
 RUN npm run lint && npm run build
 
 

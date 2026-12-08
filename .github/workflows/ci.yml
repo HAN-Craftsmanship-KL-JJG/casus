@@ -100,6 +100,9 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.app }}
+          # The web image needs the contract of the REST API, api/openapi.yaml.
+          # The other images do not use this context.
+          build-contexts: api=api
           push: ${{ env.PUSH }}
 
           # The commit tag allows a rollback, see docs/deployment.md.

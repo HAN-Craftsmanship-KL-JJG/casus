@@ -4,7 +4,11 @@ name: icde
 
 services:
   web:
-    build: ./web
+    build:
+      context: ./web
+      # The web image needs the contract of the REST API, api/openapi.yaml.
+      additional_contexts:
+        api: ./api
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
