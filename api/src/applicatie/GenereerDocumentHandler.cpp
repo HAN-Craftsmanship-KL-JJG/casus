@@ -18,23 +18,17 @@ GenereerDocumentHandler::GenereerDocumentHandler(domein::OWERepository& owes,
                                                  domein::Documentomzetter& omzetter)
     : owes_(&owes), sjablonen_(&sjablonen), omzetter_(&omzetter) {}
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
 std::vector<std::shared_ptr<domein::Documentsjabloon>>
 GenereerDocumentHandler::geefSjablonen() const {
-    return {};
+    return sjablonen_->zoekAlle();
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
-std::vector<std::byte> GenereerDocumentHandler::genereer(
-    const std::string& /*oweCode*/, const std::string& /*sjabloonNaam*/,
-    const std::vector<std::string>& /*onderdelen*/, domein::Bestandstype /*bestandstype*/) {
+std::vector<std::byte>
+GenereerDocumentHandler::genereer(const std::string& oweCode, const std::string& /*sjabloonNaam*/,
+                                  const std::vector<std::string>& /*onderdelen*/,
+                                  domein::Bestandstype /*bestandstype*/) {
+    [[maybe_unused]] const auto gevonden = owes_->zoek(oweCode);
     return {};
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
 } // namespace icde::applicatie

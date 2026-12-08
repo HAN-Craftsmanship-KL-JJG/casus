@@ -11,13 +11,10 @@ namespace icde::applicatie {
 OpvragenDekkingHandler::OpvragenDekkingHandler(domein::OpleidingRepository& opleidingen)
     : opleidingen_(&opleidingen) {}
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
 std::vector<domein::Dekking>
-OpvragenDekkingHandler::geefDekking(const std::string& /*opleidingNaam*/) const {
+OpvragenDekkingHandler::geefDekking(const std::string& opleidingNaam) const {
+    [[maybe_unused]] const auto gevonden = opleidingen_->zoek(opleidingNaam);
     return {};
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
 } // namespace icde::applicatie

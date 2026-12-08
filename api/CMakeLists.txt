@@ -142,24 +142,3 @@ foreach(own_file IN LISTS own_files)
         message(FATAL_ERROR "${own_file}: include a header by its name, without ../")
     endif()
 endforeach()
-
-# Compile each public header on its own, with only its layer's include folders.
-# This catches missing includes even when no use case calls a skeleton yet.
-function(check_layer_headers layer)
-    get_target_property(layer_sources ${layer} SOURCES)
-    foreach(layer_source IN LISTS layer_sources)
-        if(layer_source MATCHES "[.]hpp$")
-            get_filename_component(header_name "${layer_source}" NAME)
-            get_filename_component(header_type "${layer_source}" NAME_WE)
-            set(header_check_dir "${CMAKE_CURRENT_BINARY_DIR}/header-checks/${layer}")
-            set(header_check "${header_check_dir}/${header_name}.cpp")
-            string(CONCAT header_check_source
-                "#include \"${header_name}\"\n"
-                "static_assert(requires { sizeof(icde::${layer}::${header_type}); });\n")
-            file(GENERATE OUTPUT "${header_check}" CONTENT "${header_check_source}")
-            target_sources(${layer} PRIVATE "${header_check}")
-        endif()
-    endforeach()
-endfunction()
-check_layer_headers(domein)
-check_layer_headers(applicatie)

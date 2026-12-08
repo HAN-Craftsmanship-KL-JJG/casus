@@ -1,5 +1,7 @@
 #include "Rubric.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <map>
 #include <memory>
 #include <string>
@@ -12,10 +14,9 @@
 
 namespace icde::domein {
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
+// Unfinished instance operation from the class diagram.
 std::shared_ptr<Beoordelingsdimensie>
+// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 Rubric::toevoegenDimensie(const std::string& /*naam*/, const std::string& /*criteriumCode*/,
                           const std::string& /*criteriumNaam*/, int /*weging*/,
                           int /*minimumscore*/, const std::string& /*uitleg*/,
@@ -23,57 +24,45 @@ Rubric::toevoegenDimensie(const std::string& /*naam*/, const std::string& /*crit
                           const std::vector<std::shared_ptr<Leeruitkomst>>& /*leeruitkomsten*/) {
     return {};
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
 void Rubric::hergebruik(const std::shared_ptr<Beoordelingsdimensie>& /*dimensie*/) {}
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
-bool Rubric::verwijder(const OWEOnderdeel& /*onderdeel*/) {
-    return {};
+bool Rubric::verwijder(const OWEOnderdeel& onderdeel) {
+    const auto match = [&onderdeel](const auto& item) { return item.get() == &onderdeel; };
+    std::size_t verwijderd = 0;
+    verwijderd += std::erase_if(dimensies_, match);
+    verwijderd += std::erase_if(hergebruikt_, match);
+    return verwijderd != 0;
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
-bool Rubric::bevat(const OWEOnderdeel& /*onderdeel*/) const {
-    return {};
+bool Rubric::bevat(const OWEOnderdeel& onderdeel) const {
+    const auto match = [&onderdeel](const auto& item) { return item.get() == &onderdeel; };
+    return std::ranges::any_of(dimensies_, match) || std::ranges::any_of(hergebruikt_, match);
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
+// Unfinished instance operation from the class diagram.
+// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 std::shared_ptr<OWEOnderdeel> Rubric::zoekOnderdeel(const std::string& /*onderdeelId*/) const {
     return {};
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
+// Unfinished instance operation from the class diagram.
+// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 std::shared_ptr<Beoordelingsdimensie> Rubric::zoekDimensie(const std::string& /*naam*/) const {
     return {};
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
+// Unfinished instance operation from the class diagram.
 std::vector<std::shared_ptr<Beoordelingscriterium>>
+// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 Rubric::zoekCriteria(const std::vector<std::string>& /*codes*/) const {
     return {};
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
+// Unfinished instance operation from the class diagram.
+// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 std::vector<std::shared_ptr<Beoordelingscriterium>> Rubric::geefCriteria() const {
     return {};
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
 } // namespace icde::domein

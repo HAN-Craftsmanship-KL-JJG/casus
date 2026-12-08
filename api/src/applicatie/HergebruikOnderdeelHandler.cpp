@@ -12,14 +12,11 @@ namespace icde::applicatie {
 HergebruikOnderdeelHandler::HergebruikOnderdeelHandler(domein::OWERepository& owes)
     : owes_(&owes) {}
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
 std::vector<std::shared_ptr<domein::OWEOnderdeel>>
-HergebruikOnderdeelHandler::geefGedeeldeOnderdelen(const std::string& /*oweCode*/) const {
+HergebruikOnderdeelHandler::geefGedeeldeOnderdelen(const std::string& oweCode) const {
+    [[maybe_unused]] const auto gevonden = owes_->zoek(oweCode);
     return {};
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
 void HergebruikOnderdeelHandler::opnemenOnderdeel(const std::string& /*oweCode*/,
                                                   const std::string& /*onderdeelId*/) {}

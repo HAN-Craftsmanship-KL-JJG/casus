@@ -1,5 +1,7 @@
 #include "Toetsmoment.hpp"
 
+#include <algorithm>
+
 #include <memory>
 
 #include "Beoordelingscriterium.hpp"
@@ -15,20 +17,13 @@ std::shared_ptr<OWEOnderdeel> Toetsmoment::kopieerNaar(Planning& /*planning*/) {
 
 void Toetsmoment::hergebruikIn(OWE& /*owe*/) {}
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
-bool Toetsmoment::beoordeelt(const Beoordelingscriterium& /*criterium*/) const {
-    return {};
+bool Toetsmoment::beoordeelt(const Beoordelingscriterium& criterium) const {
+    return std::ranges::any_of(criteria_,
+                               [&criterium](const auto& item) { return item.get() == &criterium; });
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
-bool Toetsmoment::omvat(int /*week*/) const {
-    return {};
+bool Toetsmoment::omvat(int week) const {
+    return startweek_ <= week && week <= deadlineweek_;
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
 } // namespace icde::domein

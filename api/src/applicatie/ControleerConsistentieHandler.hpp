@@ -1,6 +1,5 @@
 #pragma once
 
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -12,14 +11,13 @@ namespace icde::applicatie {
 
 class ControleerConsistentieHandler {
 public:
-    explicit ControleerConsistentieHandler(
-        domein::OWERepository& owes,
-        std::vector<std::shared_ptr<const domein::Consistentieregel>> regels);
+    explicit ControleerConsistentieHandler(domein::OWERepository& owes,
+                                           std::vector<const domein::Consistentieregel*> regels);
     [[nodiscard]] std::vector<domein::Overtreding> controleer(const std::string& oweCode) const;
 
 private:
     domein::OWERepository* owes_;
-    std::vector<std::shared_ptr<const domein::Consistentieregel>> regels_;
+    std::vector<const domein::Consistentieregel*> regels_;
 };
 
 } // namespace icde::applicatie

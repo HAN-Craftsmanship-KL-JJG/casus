@@ -2,13 +2,9 @@
 
 namespace icde::domein {
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
 bool Dekking::isVolledig() const {
-    return {};
+    return leeruitkomst_ && !criteria_.empty() && !toetsmomenten_.empty() && !lessen_.empty();
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
 void Dekking::voegToe(const Dekking& /*andere*/) {}
 

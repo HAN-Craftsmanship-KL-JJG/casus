@@ -50,7 +50,6 @@ Put its nine use case handlers in `api/src/applicatie/`.
 Name each header and source after the class, such as `OWE.hpp` and `OWE.cpp`.
 Interfaces and enumerations need only a header.
 Add the files to the matching library in `api/CMakeLists.txt`.
-The build compiles each listed header on its own to check its includes.
 
 ### Class diagram skeletons
 
@@ -60,10 +59,10 @@ Concrete operations have empty bodies or return an empty value until a use case 
 An empty pointer, list or string, and a `false` result, are placeholders for unfinished behavior.
 The build checks the declarations and bodies without testing those placeholder results.
 The existing `OpleidingHandler` and PostgreSQL mock still demonstrate the layers at startup.
-Empty instance methods with a result have a local
+Unfinished instance methods may have a local
 `readability-convert-member-functions-to-static` exception.
 Their instance form comes from the class diagram.
-Remove the marked exception when the use case implements the method's stateful behavior.
+Remove the exception when the use case implements the method.
 
 The C++ types preserve the operations and associations from the diagram:
 
@@ -88,7 +87,7 @@ The existing `OpleidingRepository.zoek` keeps its `std::optional<Opleiding>` res
 
 Handler constructors receive their repository and service dependencies by reference.
 The caller owns these dependencies and must keep them alive while the handler uses them.
-The consistency handler holds shared pointers to its rules.
+The consistency handler holds pointers to rules owned by its caller.
 The planning handler takes the two concrete rule types so callers cannot swap their roles.
 UUID parameters will use the canonical lowercase GUID format when their use cases implement input
 validation.

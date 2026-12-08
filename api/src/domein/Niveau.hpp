@@ -5,7 +5,6 @@
 namespace icde::domein {
 
 class Niveau {
-public:
 private:
     int score_{};
     std::string beschrijving_;

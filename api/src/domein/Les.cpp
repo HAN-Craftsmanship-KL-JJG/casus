@@ -1,5 +1,7 @@
 #include "Les.hpp"
 
+#include <algorithm>
+
 #include <memory>
 
 #include "Beoordelingscriterium.hpp"
@@ -15,20 +17,13 @@ std::shared_ptr<OWEOnderdeel> Les::kopieerNaar(Planning& /*planning*/) {
 
 void Les::hergebruikIn(OWE& /*owe*/) {}
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
 bool Les::heeftCriteria() const {
-    return {};
+    return !criteria_.empty();
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
-// Instance operation from the class diagram.
-// Remove this guard when its use case adds stateful behavior.
-// NOLINTBEGIN(readability-convert-member-functions-to-static)
-bool Les::dekt(const Beoordelingscriterium& /*criterium*/) const {
-    return {};
+bool Les::dekt(const Beoordelingscriterium& criterium) const {
+    return std::ranges::any_of(criteria_,
+                               [&criterium](const auto& item) { return item.get() == &criterium; });
 }
-// NOLINTEND(readability-convert-member-functions-to-static)
 
 } // namespace icde::domein
