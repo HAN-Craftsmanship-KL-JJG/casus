@@ -71,6 +71,9 @@ Swagger UI toont het contract, en kan met "Try it out" de API aanroepen.
 `npm run dev` stuurt de aanroepen naar `/api` door naar poort 8080.
 Daar moet de API dus draaien.
 Een laptop heeft geen login: `npm run dev` stuurt een vaste ontwikkelaar mee.
+Met `docker compose up` gebeurt dat niet: `/api/gebruiker` geeft dan `401`, en de pagina meldt
+dat je niet bent ingelogd.
+In Swagger UI is de knop Authorize niet nodig, want de browser stuurt de login zelf mee.
 [docs/login.md](docs/login.md) legt de login uit.
 
 De frontend maakt van het contract zijn TypeScript-client.

@@ -129,6 +129,7 @@ components:
       description: |
         The login through Pocket ID, see docs/login.md.
         The browser gets the cookie at the login, and sends it with every call.
+        You do not need the button Authorize in Swagger UI: the browser sends the cookie.
       type: apiKey
       in: cookie
       name: __Host-icde

@@ -54,13 +54,19 @@ export function App() {
   );
 }
 
-// Status 401 shows as failed: the login has expired, and a reload logs in again.
+// Status 401 shows as failed. On the server the login has expired, and a reload logs in again.
+// `docker compose up` on a laptop has no login, so there it always fails. See docs/login.md.
 function Login({ state }: { state: State<Gebruiker> }) {
   if (state.kind === "loading") {
     return null;
   }
   if (state.kind === "failed") {
-    return <p>Je bent niet ingelogd. Laad de pagina opnieuw om in te loggen.</p>;
+    return (
+      <p>
+        Niet ingelogd. Laad de pagina opnieuw om in te loggen. Met docker compose op een laptop is
+        er geen login.
+      </p>
+    );
   }
   return (
     <p>
