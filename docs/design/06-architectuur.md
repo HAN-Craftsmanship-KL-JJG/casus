@@ -15,6 +15,13 @@ Het component diagram toont de programma's en de interfaces ertussen.
 
 ![Component diagram van ICDE](diagrams/componentdiagram.svg)
 
+Motivatie: ICDE is verdeeld naar taak.
+Elk programma heeft één taak uit de tabel, en praat met de andere alleen via de getekende
+interfaces.
+Twee grenzen zijn een keuze: de regels op een eigen applicatieserver (A1), en het maken van
+bestanden op een eigen documentserver (A2).
+Die keuzes geven de alternatieven.
+
 | Programma | Taak | Interface die het aanbiedt |
 | --- | --- | --- |
 | Gebruikersinterface | Toont de schermen en stuurt de systeemoperaties | Geen |
