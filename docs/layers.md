@@ -57,7 +57,7 @@ The skeletons declare all 38 types in the six class diagrams.
 `OngeldigeInvoerException` comes from the validation flows described in the same chapter.
 Concrete operations have empty bodies or return an empty value until a use case implements them.
 An empty pointer, list or string, and a `false` result, are placeholders for unfinished behavior.
-The build checks the declarations and bodies without testing those placeholder results.
+The build compiles them, but no test covers the placeholder results yet.
 The existing `OpleidingHandler` and PostgreSQL mock still demonstrate the layers at startup.
 Unfinished instance methods may have a local
 `readability-convert-member-functions-to-static` exception.

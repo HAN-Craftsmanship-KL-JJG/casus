@@ -12,6 +12,7 @@
 namespace icde::domein {
 
 Opleiding::Opleiding(std::string naam) : naam_(std::move(naam)) {
+    // Mock output: shows that the layers build together. Remove it with the first use case.
     std::cout << "domein: Opleiding " << naam_ << " is created" << '\n' << std::flush;
 }
 
