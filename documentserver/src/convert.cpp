@@ -3,9 +3,11 @@
 #include <spawn.h>
 // POSIX mkdtemp and WIFEXITED, which <cstdlib> does not promise.
 #include <stdlib.h> // NOLINT(modernize-deprecated-headers)
-#include <sys/types.h>
+// musl, the C library of Alpine, declares pid_t and environ in internal headers that
+// misc-include-cleaner cannot map, so it reports these two headers and pid_t by mistake.
+#include <sys/types.h> // NOLINT(misc-include-cleaner)
 #include <sys/wait.h>
-#include <unistd.h>
+#include <unistd.h> // NOLINT(misc-include-cleaner)
 
 #include <filesystem>
 #include <fstream>
@@ -29,7 +31,7 @@ bool run(std::vector<std::string> command) {
     }
     arguments.push_back(nullptr);
 
-    pid_t process = 0;
+    pid_t process = 0; // NOLINT(misc-include-cleaner): musl, see the includes.
     if (posix_spawnp(&process, arguments[0], nullptr, nullptr, arguments.data(), environ) != 0) {
         return false;
     }
