@@ -95,9 +95,15 @@ Een fout uit een lagere laag lekt niet door naar boven.
 - Het domein gooit een OngeldigeInvoerException als invoer een validatieregel overtreedt.
 - De datalaag zet een fout van Drogon om in een `std::runtime_error`.
   Zo komt geen Drogon-type boven de datalaag.
-- `rest` zet een OngeldigeInvoerException om in HTTP 400.
-  Geeft OWERepository.wijzigVeld false terug, dan antwoordt `rest` met HTTP 409 (K8).
-  Elke andere fout wordt HTTP 500.
+- `rest` zet de fouten om in een HTTP-statuscode:
+
+| Fout | Statuscode |
+| --- | --- |
+| Het JSON-bericht is ongeldig | 400 |
+| De OWE of het onderdeel bestaat niet | 404 |
+| OWERepository.wijzigVeld geeft false terug (K8) | 409 |
+| Een OngeldigeInvoerException, met de melding in het antwoord | 422 |
+| Elke andere fout | 500 |
 
 ### Hoe de build de regels controleert
 
