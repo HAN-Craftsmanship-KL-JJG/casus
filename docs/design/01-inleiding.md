@@ -17,7 +17,7 @@ ICDE heeft veel interactie tussen objecten, dus het ontwerp toont ook dynamische
 | SRS | [Use cases](03-use-cases.md#use-cases) | Use case diagram, 11 use cases | 1 |
 | SRS | [Use case beschrijvingen](04-use-case-beschrijvingen.md#use-case-beschrijvingen) | Fully dressed, BR1-BR14 | 1 |
 | SRS | [Domeinmodel](05-domeinmodel.md#domeinmodel) | 11 concepten, validatie tegen de use cases | 2 |
-| SDD | [Architectuur](06-architectuur.md#architectuur) | Component diagram, lagen en servers | 3.2 |
+| SDD | [Architectuur](06-architectuur.md#architectuur) | Modulestructuur, communicatieregels, patterns | 3.2 |
 | SDD | [Klassendiagram](07-klassendiagram.md#klassendiagram) | Statisch ontwerp, traceerbaarheid | 3.1, 3.2 |
 | SDD | [Sequence diagrams](08-sequencediagrammen.md#sequence-diagrams) | Dynamisch ontwerp | 3.1, 3.2 |
 | SDD | [Ontwerpkeuzes](09-ontwerpkeuzes.md#ontwerpkeuzes) | Keuzes met alternatieven, D, A, K, S | 3.2 |

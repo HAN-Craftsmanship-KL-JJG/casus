@@ -1,0 +1,40 @@
+@startuml pakketdiagram
+' Niveau 2 van de modulestructuur: de lagen van de applicatieserver.
+' Toelichting: docs/design/06-architectuur.md
+' Elke laag is een library in api/CMakeLists.txt, dus de build controleert de pijlen.
+' Een stippelpijl is een afhankelijkheid, een pijl met een open driehoek een realisatie.
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+
+package main {
+}
+package rest {
+}
+package applicatie {
+}
+package domein {
+  interface OpleidingRepository <<interface>>
+  interface Documentomzetter <<interface>>
+}
+package datalaag {
+  class PostgresOpleidingRepository
+  class HttpDocumentomzetter
+}
+package Drogon <<library>> {
+}
+package JsonCpp <<library>> {
+}
+
+main .down.> rest
+main .down.> applicatie
+main .down.> datalaag
+rest .down.> applicatie
+rest .down.> domein
+rest .left.> JsonCpp
+rest .right.> Drogon
+applicatie .down.> domein
+PostgresOpleidingRepository .down.|> OpleidingRepository
+HttpDocumentomzetter .down.|> Documentomzetter
+datalaag .left.> Drogon
+@enduml

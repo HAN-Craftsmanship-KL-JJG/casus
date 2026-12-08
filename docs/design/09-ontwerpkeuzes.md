@@ -107,6 +107,47 @@ Is de documentserver niet bereikbaar, dan is er geen document gemaakt, zoals de 
 falen van UC06 zegt.
 Dat is een technische fout, geen flow van de use case.
 
+### A4 Modules per laag of per functie?
+
+Probleem: de code van de applicatieserver moet in modules.
+De build moet de communicatieregels kunnen controleren.
+
+Alternatieven:
+
+- Een module per functie, met het endpoint, de handler en de repository van één use case.
+  Alle use cases gebruiken OWE en haar delen.
+  Elke module hangt dan af van een gedeelde module met het domein, en binnen een module kan een
+  endpoint toch SQL sturen.
+- Eén module, met een map per laag als afspraak.
+  De build ziet dan geen verboden include, en alleen een review vindt een fout.
+
+Keuze: een module per laag, als eigen CMake-library.
+Elke library mag alleen de lagen van de
+[communicatieregels](06-architectuur.md#communicatieregels) gebruiken.
+Een verboden include stopt de build.
+
+Gevolg: een nieuwe use case raakt vier mappen: `rest`, `applicatie`, `domein` en `datalaag`.
+
+### A5 Wat geeft een handler terug aan de rest-laag?
+
+Probleem: een endpoint heeft de gegevens van de handler nodig om JSON te maken.
+
+Alternatieven:
+
+- Een Data Transfer Object per resultaat, in de applicatielaag.
+  Dan kent `rest` alleen de applicatielaag.
+  Maar elke systeemoperatie krijgt een extra klasse met dezelfde velden als een domeinklasse, en
+  een wijziging in het domein raakt twee klassen.
+- JSON in de handler.
+  Dan hangt de applicatielaag af van JsonCpp, en leest elke test van een handler JSON.
+
+Keuze: de handler geeft domeinobjecten terug, en `rest` zet ze om in JSON.
+`rest` leest de domeinobjecten alleen.
+
+Gevolg: `rest` ziet de headers van het domein.
+De build kan dus niet voorkomen dat een endpoint een repository aanroept.
+Een review controleert dat.
+
 ## Klassendiagram
 
 ### K1 Een handler per use case
