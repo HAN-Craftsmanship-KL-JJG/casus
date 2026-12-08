@@ -3,6 +3,7 @@
 ' Getters en setters staan er niet in, zoals bij Larman (7.6).
 ' Een klasse zonder attributen en operaties staat volledig in een ander klassendiagram.
 ' De kleur van een klasse is de kleur van het diagram waarin ze volledig staat.
+' Twee pijlen naar dezelfde klasse: eigen en hergebruikte onderdelen (K6).
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica

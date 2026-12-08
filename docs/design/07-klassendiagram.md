@@ -30,6 +30,16 @@ Een klasse heeft in elk diagram dezelfde kleur.
 | Paars | Consistentieregels en dekking |
 | Grijs | Handlers en repositories |
 
+Soms lopen twee pijlen van dezelfde klasse naar dezelfde klasse, zoals van Planning naar Les.
+Dat zijn twee associaties, elk met een eigen rolnaam.
+De ene pijl wijst naar de eigen onderdelen van de OWE, zoals `lessen`.
+De andere pijl wijst naar de onderdelen die de OWE hergebruikt van een andere OWE, zoals
+`hergebruikteLessen` (K6).
+Een hergebruikt onderdeel is hetzelfde object als bij de OWE van herkomst, geen kopie (BR6).
+Alleen de OWE van herkomst wijzigt het (BR7), dus het ontwerp houdt de twee lijsten apart.
+Dit geldt voor OWE en Leeruitkomst, Rubric en Beoordelingsdimensie, en Planning met Les en
+Toetsmoment.
+
 ### OWE en documentsjabloon
 
 OWE heeft de EVL's en leeruitkomsten, en één Rubric en één Planning (K9).
