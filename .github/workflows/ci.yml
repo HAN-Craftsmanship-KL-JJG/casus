@@ -1,16 +1,22 @@
 name: CI
 
-# Checks the C++ formatting and the Compose files here, then builds the images.
-# Each Dockerfile runs the linters and unit tests of its program.
-# A push to main or develop also pushes the images and deploys them, see docs/deployment.md.
+# Every pull request:
+#   1. check: checks the C++ formatting and the Compose files.
+#   2. build: builds the three images.
+#      Each Dockerfile runs the linters and the unit tests of its program.
+#
+# A push to main or develop also:
+#   3. pushes the images to ghcr.io.
+#   4. notify: tells doco-cd on the server to deploy them, see docs/deployment.md.
+
 on:
   pull_request:
     paths: &paths
       - .clang-format
       - .doco-cd.*.yml
       - .github/workflows/ci.yml
-      - compose.server.yaml
       - compose.yaml
+      - compose.server.yaml
       - api/**
       - db/**
       - documentserver/**
@@ -18,14 +24,17 @@ on:
       - web/**
       # Must come last: a change to Markdown files alone starts no run.
       - "!**.md"
+
   push:
     branches: [main, develop]
     paths: *paths
+
   workflow_dispatch:
 
 permissions: {}
 
-# A new push to a pull request stops the run of the older push. A deploy always finishes.
+# A new push to a pull request stops the run of the older push.
+# A deploy always finishes.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -35,16 +44,23 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+
     steps:
-      - uses: actions/checkout@v7
-      # The version of Alpine 3.23, the base of the C++ images.
-      - run: >-
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # 21.1.2 is the version of Alpine 3.23, the base of the C++ images.
+      - name: Check the C++ formatting
+        run: >-
           find api documentserver \( -name '*.cpp' -o -name '*.hpp' \)
           -exec pipx run clang-format==21.1.2 --dry-run --Werror {} +
-      # Without the variables, which only the server has.
-      - run: >-
-          for file in compose.yaml compose.server.yaml infra/compose.yaml;
-          do docker compose -f "$file" config --no-interpolate --quiet; done
+
+      # Without the variables, because only the server has them.
+      - name: Check the Compose files
+        run: |
+          for file in compose.yaml compose.server.yaml infra/compose.yaml; do
+            docker compose -f "$file" config --no-interpolate --quiet
+          done
 
   build:
     needs: check
@@ -52,9 +68,11 @@ jobs:
     permissions:
       contents: read
       packages: write
+
     strategy:
       matrix:
         app: [api, documentserver, web]
+
     env:
       # Only main and develop push, also when someone starts the workflow by hand.
       PUSH: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' }}
@@ -62,27 +80,37 @@ jobs:
       # develop, or main for every other branch.
       TAG: ${{ github.ref_name == 'develop' && 'develop' || 'main' }}
       CACHE_TO: type=gha,mode=max,scope=${{ matrix.app }}
+
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - if: env.PUSH == 'true'
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to ghcr.io
+        if: env.PUSH == 'true'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v7
+
+      - name: Build the image, and push it from main or develop
+        uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.app }}
           push: ${{ env.PUSH }}
+
           # The commit tag allows a rollback, see docs/deployment.md.
           tags: |
             ${{ env.IMAGE }}:${{ env.TAG }}
             ${{ env.IMAGE }}:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
-          cache-from: type=gha,scope=${{ matrix.app }}
+
           # Only main and develop write the cache: other branches cannot read the cache of a
           # pull request, and it would push the cache of develop out of the 10 GB limit.
+          cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: ${{ env.PUSH == 'true' && env.CACHE_TO || '' }}
 
   notify:
@@ -91,14 +119,16 @@ jobs:
     runs-on: ubuntu-latest
     # The environment holds the secret.
     environment: ${{ github.ref_name == 'develop' && 'development' || 'production' }}
+
     steps:
-      - name: Send signed push event to doco-cd
+      - name: Send a signed push event to doco-cd
         env:
           # The last part selects the file: .doco-cd.prd.yml or .doco-cd.dev.yml.
           WEBHOOK_URL: >-
             https://deploy.icde.nl/v1/webhook/${{ github.ref_name == 'develop' && 'dev' || 'prd' }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
         run: |
+          # The fields of a GitHub push event that doco-cd reads.
           payload=$(jq -n \
             --arg ref "$GITHUB_REF" \
             --arg sha "$GITHUB_SHA" \
@@ -113,8 +143,12 @@ jobs:
               repository: {name: $name, full_name: $full_name, clone_url: $clone_url},
               pusher: {name: $actor, email: "noreply@github.com"}
             }')
+
+          # doco-cd checks this signature with the same secret.
           signature=$(printf '%s' "$payload" \
-            | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" | sed 's/^.* //')
+            | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" \
+            | sed 's/^.* //')
+
           curl --fail-with-body --silent --show-error --max-time 30 \
             -X POST "$WEBHOOK_URL" \
             -H "X-GitHub-Event: push" \
