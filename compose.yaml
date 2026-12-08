@@ -30,9 +30,9 @@ services:
   api:
     build: ./api
     restart: unless-stopped
-    # Checks that the port answers. The image has no HTTP client.
+    # Checks that the port answers, with nc from BusyBox. The Alpine image has no bash.
     healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
       interval: 30s
       timeout: 5s
     read_only: true
