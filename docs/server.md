@@ -165,6 +165,52 @@ pgAdmin reads `infra/pgadmin-servers.json` only at its first start.
 After a change to that file, delete the volume `infra_pgadmin-data`.
 Users then lose their saved passwords and settings.
 
+## Change a shared network
+
+Docker cannot change an existing network, such as `proxy` or `database` from `infra`.
+doco-cd makes such a network again by itself, but only when no container of another project is
+attached to it.
+The web and database containers of `icde-prd` and `icde-dev` are attached, so the deploy of
+`infra` fails and the old containers keep running.
+doco-cd may then skip that commit (`self-update poisoned`), so a new attempt of the deploy does not help.
+
+Make the network again by hand, with the copy of the commit that doco-cd fetched.
+All sites are down for about a minute.
+
+1. Merge the change to `main`, and wait until doco-cd logs that the deploy of `infra` failed.
+2. Disconnect the containers of the ICDE stacks from the network.
+   For `proxy` these are `icde-prd-web-1` and `icde-dev-web-1`.
+   For `database` these are `icde-prd-db-1` and `icde-dev-db-1`.
+
+   ```sh
+   docker network disconnect proxy icde-prd-web-1
+   docker network disconnect proxy icde-dev-web-1
+   ```
+
+3. Remove the containers of `infra` and the network, and start `infra` again.
+   Replace `<commit>` with the full hash of the merge commit.
+   The data stays in the named volumes.
+
+   ```sh
+   A=/var/lib/docker/volumes/infra_doco-cd-data/_data/github.com/HAN-Craftsmanship-KL-JJG/casus
+   D=$A/artifacts/<commit>/infra
+   C="docker compose -p infra --project-directory $D -f $D/compose.yaml --env-file /srv/infra/.env"
+   $C rm -s -f
+   docker network rm proxy
+   $C up -d
+   ```
+
+4. Connect the containers again, with the aliases that Compose gave them.
+   For `database` the aliases are `db` and `icde-prd-db` or `icde-dev-db`.
+
+   ```sh
+   docker network connect --alias web --alias icde-prd-web proxy icde-prd-web-1
+   docker network connect --alias web --alias icde-dev-web proxy icde-dev-web-1
+   ```
+
+5. At its start, the new doco-cd deploys `infra` once more with its own labels.
+   Wait until all containers are healthy: `docker ps`.
+
 ## Set up a new server
 
 Only the first start is by hand.
