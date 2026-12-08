@@ -1,9 +1,9 @@
 # Ontwerpkeuzes
 
-Dit hoofdstuk bevat alle ontwerpkeuzes.
+Dit hoofdstuk bevat alle ontwerpkeuzes, de architectuurbeslissingen van arc42.
 Elke keuze noemt het probleem, de alternatieven met hun nadeel, en de keuze.
-De code van een keuze toont het hoofdstuk waar ze bij hoort: D voor het domeinmodel, A voor de
-architectuur, K voor het klassendiagram en S voor de sequence diagrams.
+De code van een keuze toont het onderwerp: D voor het domeinmodel, A voor de architectuur, K voor
+het klassendiagram en S voor de sequence diagrams.
 
 ## Domeinmodel
 
@@ -47,7 +47,7 @@ Het attribuut gedeeld legt dat vast, en een gedeeld onderdeel is zichtbaar voor 
 
 ### D4 Les en Toetsmoment hangen aan de OWE, niet aan een EVL
 
-Probleem: [Begrippen](02-systeemgrenzen.md#begrippen) zegt dat een EVL leeruitkomsten groepeert
+Probleem: de [begrippen](12-woordenlijst.md#begrippen) zeggen dat een EVL leeruitkomsten groepeert
 en de toetsen die ze beoordelen.
 In de lesplanning van OOSE-DT staat ook per les een EVL.
 
@@ -123,7 +123,7 @@ Alternatieven:
 
 Keuze: een module per laag, als eigen CMake-library.
 Elke library mag alleen de lagen van de
-[communicatieregels](06-architectuur.md#communicatieregels) gebruiken.
+[communicatieregels](05-bouwstenen.md#communicatieregels) gebruiken.
 Een verboden include stopt de build.
 
 Gevolg: een nieuwe use case raakt vier mappen: `rest`, `applicatie`, `domein` en `datalaag`.

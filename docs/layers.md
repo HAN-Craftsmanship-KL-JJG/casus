@@ -1,7 +1,7 @@
 # Layers of the API
 
 The API in `api/` has four layers.
-The chapter Architectuur in the design document gives these layers.
+The chapter Bouwstenen in the design document gives these layers.
 A layer can use only the layers below it.
 
 Example: the domein does not know about the database.

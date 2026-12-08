@@ -1,6 +1,6 @@
 @startuml pakketdiagram
 ' Niveau 2 van de modulestructuur: de lagen van de applicatieserver.
-' Toelichting: docs/design/06-architectuur.md
+' Toelichting: docs/design/05-bouwstenen.md
 ' Elke laag is een library in api/CMakeLists.txt, dus de build controleert de pijlen.
 ' Een stippelpijl is een afhankelijkheid, een pijl met een open driehoek een realisatie.
 skinparam style strictuml

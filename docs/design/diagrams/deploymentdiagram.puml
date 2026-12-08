@@ -1,5 +1,6 @@
-@startuml overzicht
-' Deployment diagram van ICDE: de containers en de server eromheen. Toelichting: README.md
+@startuml deploymentdiagram
+' Deployment diagram van ICDE: de containers en de server eromheen.
+' Toelichting: docs/design/07-deployment.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica

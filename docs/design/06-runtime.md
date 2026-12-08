@@ -1,6 +1,7 @@
-# Sequence diagrams
+# Runtime
 
-Dit hoofdstuk toont hoe de klassen samenwerken, en controleert zo het klassendiagram.
+Dit hoofdstuk toont hoe de klassen samenwerken tijdens een use case, en controleert zo het
+klassendiagram van [niveau 3](05-bouwstenen.md#niveau-3-klassen-van-applicatie-en-domein).
 
 ## Aanpak
 

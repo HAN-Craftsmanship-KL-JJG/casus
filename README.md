@@ -10,7 +10,7 @@ Dit is de casus van ons team voor de HAN-module OOSE Deeltijd 2026/2027.
 
 ICDE bestaat uit vier containers, die op één server in twee omgevingen draaien.
 
-![De containers van ICDE en de server eromheen](docs/diagrams/overzicht.svg)
+![De containers van ICDE en de server eromheen](docs/design/diagrams/deploymentdiagram.svg)
 
 | Onderdeel                 | Map               | Techniek                   |
 | ------------------------- | ----------------- | -------------------------- |

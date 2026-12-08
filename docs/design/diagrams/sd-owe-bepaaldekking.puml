@@ -1,6 +1,6 @@
 @startuml sd-owe-bepaaldekking
 ' Sequence diagram van OWE.bepaalDekking (UC08, stap 3).
-' Toelichting: docs/design/08-sequencediagrammen.md
+' Toelichting: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica

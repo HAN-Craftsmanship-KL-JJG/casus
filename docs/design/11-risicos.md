@@ -1,45 +1,18 @@
-# Verantwoording
+# Risico's en technische schuld
 
-Dit hoofdstuk koppelt de eisen uit de casus aan het ontwerp, en controleert of het ontwerp
-consistent is met de requirements.
-
-## Eisen uit de casus
-
-De [traceerbaarheid](07-klassendiagram.md#traceerbaarheid) koppelt de use cases en
-bedrijfsregels aan het ontwerp.
-Deze tabel doet dat voor de eisen uit de casus en de wensen van de opdrachtgever.
-
-| Eis | Ontwerp | Status |
-| --- | --- | --- |
-| Samenwerken zonder versieconflicten | Veldwaardecontrole in PostgreSQL (K8) | Ontworpen |
-| Scheiding van inhoud en vorm | Documentsjabloon, Documentomzetter (K5), UC10 | Ontworpen |
-| Document als PDF of Word, geheel of deels | Bestandstype, onderdelen (UC06), A2 | Ontworpen |
-| EVL-beschrijving en toetsplanning | SoortDocument, zie onder | Ontworpen |
-| Gegevensvalidatie van een OWE | Validatie in de domeinklassen (S1), UC05 | Ontworpen |
-| Inconsistenties detecteren | Consistentieregel en vijf regels (K4) | Ontworpen |
-| Lessen sluiten aan op toetsen | CriteriumHeeftLesRegel, CriteriumBeoordeeldRegel | Ontworpen |
-| Meer dan 3 toetsen in een week | ToetsdrukRegel (BR5), ook in UC11 | Ontworpen |
-| Onderdelen delen binnen HBO-ICT | OWEOnderdeel.deel, OWEOnderdeel.hergebruikIn (K6) | Ontworpen |
-| Overzicht van de dekking | Opleiding.bepaalDekking, Dekking.voegToe | Ontworpen |
-| Uitbreidbaar | Nieuwe regel is een nieuwe klasse, nieuw sjabloon is data | Ontworpen |
-| Inloggen door ICDE zelf | Geen, zie C1 | Open, blok 2 |
-| Iterative Grading | Geen, ICDE legt geen beoordelingen vast | Buiten het prototype |
-| Koppeling Brightspace, Osiris | Geen, het prototype heeft geen koppeling | Buiten het prototype |
-
-De toetsplanning als tabel en als overzicht per week zijn twee documentsjablonen van de soort
-TOETSPLANNING.
-Een latere koppeling roept dezelfde systeemoperaties aan als de gebruikersinterface.
+Dit hoofdstuk controleert of het ontwerp consistent is met de requirements, en noemt de risico's
+die het ontwerp bewust neemt.
 
 ## Consistentie met de requirements
 
 De controle gaat in twee richtingen, zoals bij de
-[validatie van het domeinmodel](05-domeinmodel.md#validatie).
+[validatie van het domeinmodel](08-concepten.md#validatie).
 Elke use case, bedrijfsregel en eis heeft een klasse en een operatie.
 Elke klasse en operatie dient een use case, regel of eis.
 
 ### Wat klopt
 
-- Elke use case heeft een handler, zie de traceerbaarheid in het klassendiagram.
+- Elke use case heeft een handler, zie de [traceerbaarheid](05-bouwstenen.md#traceerbaarheid).
 - Elke bedrijfsregel heeft een klasse die haar controleert.
   Acht regels staan ook in een sequence diagram.
 - Elke systeemoperatie uit de SSD's is een operatie van een handler, met dezelfde naam en
@@ -79,3 +52,11 @@ Alternatief: de kopie krijgt de laatste week van de eigen OWE.
 Dan wijzigt het systeem gegevens zonder dat de ontwikkelaar het weet.
 
 Verbetering: UC07 krijgt flow 3A2A, die de ongeldige week meldt.
+
+## Risico's
+
+| Risico | Gevolg | Maatregel |
+| --- | --- | --- |
+| Een endpoint roept toch een repository aan of stuurt SQL | De lagen lopen door elkaar | Een review controleert de twee regels die de build niet ziet (A5) |
+| Een veld krijgt eerst een andere waarde en daarna weer de oude | K8 ziet die wijziging niet | Geaccepteerd: de gebruiker ziet de waarde die nu geldt |
+| Productie en ontwikkeling delen één server en één doco-cd | Een fout op `develop` kan productie raken | Geaccepteerd voor een prototype |

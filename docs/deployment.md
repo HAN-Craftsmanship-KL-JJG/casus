@@ -10,7 +10,7 @@ How a change reaches the server.
 | Production | `https://icde.nl`, also `https://prd.icde.nl` | `main` |
 | Development | `https://dev.icde.nl` | `develop` |
 
-![Deployment diagram of ICDE](diagrams/overzicht.svg)
+![Deployment diagram of ICDE](design/diagrams/deploymentdiagram.svg)
 
 The server runs three Compose projects.
 doco-cd deploys all three.
