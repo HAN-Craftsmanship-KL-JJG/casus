@@ -52,8 +52,10 @@ Buiten ICDE:
 ## Contextdiagram
 
 Primary actors staan links, supporting actors rechts.
+Een pijl wijst in de richting waarin de gegevens gaan.
+Een pijl met twee punten betekent dat de gegevens beide kanten op gaan.
+Het label noemt dan eerst wat de actor levert, en na de schuine streep wat ICDE teruggeeft.
 Een stippellijn is een koppeling voor later, buiten het prototype.
-Bij een label met een schuine streep staat eerst wat de actor levert, daarna wat ICDE teruggeeft.
 
 ![Contextdiagram van ICDE](diagrams/contextdiagram.svg)
 
