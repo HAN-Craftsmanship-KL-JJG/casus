@@ -20,6 +20,8 @@ Eén server draait twee omgevingen, elk met de vier containers en een eigen data
 - De applicatieserver, de documentserver en de database zijn alleen bereikbaar binnen hun eigen
   omgeving.
   pgAdmin is de enige uitzondering: het beheerprogramma voor de database, achter een login.
-- doco-cd rolt een nieuwe versie uit zodra een pull request naar `main` of `develop` is gemerged.
-  Het rolt ook het vaste deel `infra` uit: de proxy, het inloggen en doco-cd zelf.
+- Na een merge naar `main` of `develop` bouwt de workflow CI de images en zet ze op `ghcr.io`.
+  Daarna meldt de workflow de nieuwe versie aan doco-cd, dat de images ophaalt en uitrolt.
+- Vanaf `main` rolt doco-cd ook het vaste deel `infra` uit: de proxy, het inloggen en doco-cd
+  zelf.
 - Een ontwikkelaar start dezelfde vier containers op een laptop met `compose.yaml`.

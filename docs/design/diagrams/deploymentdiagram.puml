@@ -12,6 +12,8 @@ node "Apparaat van de gebruiker" as client {
 
 node GitHub as github {
   artifact "Repository casus" as repo
+  artifact "Workflow CI" as ci
+  artifact "Images\nghcr.io" as images
 }
 
 node Server as server {
@@ -34,8 +36,12 @@ proxy --> web
 web --> api : /api
 api --> db : SQL
 api --> documents : inhoud
-repo --> dococd : meldt een push
+repo --> ci : push naar main of develop
+ci --> images : bouwt
+ci --> dococd : meldt een nieuwe versie
+dococd --> repo : haalt de commit
+dococd --> images : haalt de images
 dococd ..> env : rolt uit
-dococd ..> proxy : rolt uit
-dococd ..> login : rolt uit
+dococd ..> proxy : rolt uit vanaf main
+dococd ..> login : rolt uit vanaf main
 @enduml
