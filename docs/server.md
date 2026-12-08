@@ -16,7 +16,7 @@ The server that runs ICDE, and the files that belong to it.
 | `infra/Caddyfile` | Which name the proxy passes to which container |
 | `infra/setup.sh` | Connects Beszel and pgAdmin to Pocket ID |
 | `infra/pgadmin-servers.json` | The two databases that pgAdmin shows |
-| `.github/workflows/deploy.yml` | Builds the images and tells doco-cd |
+| `.github/workflows/ci.yml` | Builds the images and tells doco-cd |
 
 Three things to know:
 
@@ -138,4 +138,4 @@ After that, doco-cd keeps the application and `infra` up to date.
    `development`.
 
 For another domain, replace `icde.nl` in `infra/Caddyfile`, `infra/compose.yaml`,
-`infra/setup.sh` and `.github/workflows/deploy.yml`.
+`infra/setup.sh` and `.github/workflows/ci.yml`.
