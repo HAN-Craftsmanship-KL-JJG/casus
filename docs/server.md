@@ -43,7 +43,7 @@ Three things to know:
 | Firewall | From the internet only SSH, HTTP and HTTPS | `/etc/nftables.conf` |
 | Docker | Engine and Compose from Docker's repository | `/etc/apt/sources.list.d/` |
 | Container logs | At most 3 files of 10 MB per container | `/etc/docker/daemon.json` |
-| IPv6 | On for containers | `/etc/docker/daemon.json` |
+| IPv6 | On for containers and the network `proxy` | `/etc/docker/daemon.json` |
 | Updates | Daily, for Debian and Docker | `/etc/apt/apt.conf.d/52unattended-upgrades-icde` |
 | Restart | At 04:00 UTC when an update needs it | The same file |
 | Secrets | Readable by root only | `/srv/infra/.env` |
