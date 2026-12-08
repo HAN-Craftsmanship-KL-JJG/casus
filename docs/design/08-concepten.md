@@ -16,8 +16,7 @@ tegen de use cases.
 De concepten komen uit Noun Phrase Identification: de zelfstandige naamwoorden in de casus, de
 Modulebeschrijving en de use case beschrijvingen.
 Synoniemen, rollen en dingen buiten het systeem vallen af.
-De casus eist minimaal 10 concepten.
-Het model heeft er 11: alleen de concepten die een use case nodig heeft.
+Het model heeft 11 concepten: alleen de concepten die een use case nodig heeft.
 
 | Zelfstandig naamwoord | Besluit | Betekenis of reden |
 | --- | --- | --- |
@@ -49,7 +48,6 @@ Toelichting bij enkele attributen:
 
 - aantalWeken van OWE is de looptijd in onderwijsweken, zie BR8.
 - weging en minimumscore komen uit de rubric.
-  In de rubric van OOSE-DT heeft criterium B_Casus1-2 weging 10 en minimum 4.
 - soort van Toetsmoment is toets of opdracht.
 - soortDocument is OWE-beschrijving, EVL-beschrijving, toetsplanning of beoordelingsformulier.
 - gedeeld zegt of andere OWE's het onderdeel kunnen hergebruiken (UC09).
@@ -122,7 +120,6 @@ Elke flow past bij de multipliciteiten:
 - UC05 en UC08 flow 2A melden een OWE zonder leeruitkomsten, dat kan door
   groepeert 0..*.
 - Een rubric is een Beoordelingsdimensie met haar criteria en niveaus.
-- Een kopie in UC07 is een nieuwe les of een nieuw toetsmoment van de eigen OWE.
 
 ## API-conventies
 
@@ -196,7 +193,5 @@ Een fout uit een lagere laag lekt niet door naar boven.
 ## Gelijktijdig werken
 
 Meerdere ontwikkelaars wijzigen tegelijk dezelfde OWE.
-Een wijziging gaat altijd over één veld, en bevat de oorspronkelijke waarde.
-De datalaag bewaart de wijziging alleen als het veld nog die waarde heeft (K8).
-Anders antwoordt `rest` met HTTP 409, en toont de gebruikersinterface de nieuwste gegevens.
-Wijzigingen aan verschillende velden hinderen elkaar niet.
+Een wijziging gaat over één veld, en de datalaag weigert haar als iemand anders dat veld al
+wijzigde (K8).

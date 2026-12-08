@@ -22,5 +22,3 @@ Eén server draait twee omgevingen, elk met de vier containers en een eigen data
   pgAdmin is de enige uitzondering: het beheerprogramma voor de database, achter een login.
 - doco-cd rolt een nieuwe versie uit zodra een pull request naar `main` of `develop` is gemerged.
 - Een ontwikkelaar start dezelfde vier containers op een laptop met `compose.yaml`.
-
-De keuze voor een eigen documentserver staat in A2.

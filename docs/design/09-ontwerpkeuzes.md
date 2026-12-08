@@ -207,7 +207,6 @@ Keuze: een repository-interface per ingang: OWERepository, OpleidingRepository e
 DocumentsjabloonRepository.
 De interface hoort bij het domein, de implementatie bij de datalaag.
 Zo hangt het domein niet af van de database (Dependency Inversion Principle).
-Het data source pattern volgt in blok 2.
 
 ### K3 De delen van OWE geven alle gegevens
 
@@ -250,8 +249,7 @@ Deze opzet lijkt op het Strategy pattern.
 
 Probleem: ICDE scheidt inhoud en vorm (UC06).
 De functioneel beheerder wil sjablonen aanpassen zonder programmeur (UC10).
-Het bestand zelf maakt de documentserver
-(A2).
+Het bestand zelf maakt de documentserver (A2).
 
 Alternatieven:
 
@@ -273,12 +271,7 @@ De interface Documentomzetter maakt van de inhoud een bestand.
 - GenereerDocumentHandler geeft de inhoud, de opmaak van het sjabloon en het bestandstype aan
   zetOm.
 - zetOm geeft de inhoud van een PDF- of Word-bestand terug, daarom byte[].
-- Documentomzetter hoort bij het domein, de implementatie niet.
-  Zo hangt het domein niet af van de documentserver (Dependency Inversion Principle), net als bij
-  de repositories (K2).
 - Documentsjabloon kent OWE alleen als parameter: een dependency, geen associatie.
-
-Welke programma's de documentserver gebruikt, is een technologiekeuze voor blok 2.
 
 ### K6 Hergebruik: verwijzing of kopie
 
@@ -308,11 +301,8 @@ hun eigen manier uitwerken (Polymorphism).
   de lijst hergebruikt van zijn soort, dus de OWE ziet elke wijziging meteen.
   Een leeruitkomst gaat naar OWE, een dimensie naar Rubric, een les of toetsmoment naar Planning.
   Zo test de handler de soort niet (Polymorphism).
-- Flow 3A: HergebruikOnderdeelHandler.opnemenKopie controleert dat het onderdeel Kopieerbaar is.
-  Les.kopieerNaar roept planning.toevoegenLes aan, Toetsmoment.kopieerNaar
-  planning.toevoegenToetsmoment.
-  Zo controleert Planning BR11 en BR14 net als bij toevoegen, zonder de soort te testen
-  (S3).
+- Flow 3A: HergebruikOnderdeelHandler.opnemenKopie controleert dat het onderdeel Kopieerbaar is,
+  en roept kopieerNaar aan (S3).
 - De kopie heeft geen criteria, want die horen bij de andere OWE.
   UC05 meldt dat (BR2, BR4), en de ontwikkelaar koppelt daarna eigen criteria.
 - Flow 4A: OWERepository.zoekGedeeldOnderdeel vindt een verwijderd origineel niet, en de handler
@@ -366,27 +356,18 @@ Alternatieven:
 - Een versienummer op de hele OWE.
   Dit weigert ook wijzigingen aan verschillende velden.
 
-PostgreSQL gebruikt Multi-Version Concurrency Control (MVCC).
-Bij het standaardisolatieniveau READ COMMITTED ziet elke leesopdracht een momentopname van de
-vastgelegde gegevens bij het begin van die opdracht.
-MVCC herkent niet automatisch dat invoer uit de gebruikersinterface op oudere gegevens berust.
-Daarom controleert de UPDATE-opdracht ook de oorspronkelijke veldwaarde.
+Keuze: de datalaag bewaart een wijziging alleen als het veld nog de oorspronkelijke waarde heeft.
 
-Keuze: controleer bij elke veldwijziging de oorspronkelijke waarde in PostgreSQL.
-De applicatie stuurt alleen het gewijzigde veld met de oorspronkelijke en nieuwe waarde mee.
-De datalaag voert de controle en de wijziging uit in één UPDATE-opdracht.
-De WHERE-voorwaarde vergelijkt de opgeslagen waarde met de oorspronkelijke waarde via
-IS NOT DISTINCT FROM, zodat de vergelijking ook werkt bij NULL.
+- De applicatie stuurt het veld, de oorspronkelijke en de nieuwe waarde (OWERepository.wijzigVeld).
+- De datalaag controleert en wijzigt in één UPDATE-opdracht.
+  De WHERE-voorwaarde vergelijkt met IS NOT DISTINCT FROM, zodat de vergelijking ook werkt bij NULL.
+- PostgreSQL voert elke UPDATE-opdracht op de nieuwste versie van de rij uit (MVCC).
+  Van twee gelijktijdige wijzigingen aan hetzelfde veld slaagt dus alleen de eerste.
+- Wijkt de waarde af, dan geeft wijzigVeld false terug.
+  De gebruiker krijgt de nieuwste gegevens, en houdt de eigen invoer om te vergelijken.
 
-- Als één rij wordt bijgewerkt, is de wijziging opgeslagen.
-- Als geen rij wordt bijgewerkt, kan het veld inmiddels gewijzigd of het record verwijderd zijn.
-  De applicatie meldt dit en bewaart de eigen invoer voor vergelijking met de nieuwste gegevens.
-- Wijzigingen aan andere velden blijven mogelijk, omdat alleen het gewijzigde veld wordt bewaard.
-- De controle vergelijkt waarden en detecteert geen wijziging die daarna is teruggedraaid naar
-  de oorspronkelijke waarde.
-
-De repository-implementatie voert deze controle uit, zonder aparte vergrendelingsklassen.
-OWERepository.wijzigVeld geeft false terug als geen rij is bijgewerkt.
+Gevolg: een wijziging die daarna is teruggedraaid naar de oorspronkelijke waarde, ziet de controle
+niet.
 
 ### K9 OWE splitsen in Rubric en Planning
 

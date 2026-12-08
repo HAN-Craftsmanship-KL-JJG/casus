@@ -1,6 +1,5 @@
 # Bouwstenen
 
-Met de requirements uit de vorige hoofdstukken begint het ontwerp.
 Dit hoofdstuk beschrijft de modulestructuur van ICDE in drie niveaus.
 Niveau 1 verdeelt ICDE in programma's, elk op een eigen server.
 Niveau 2 verdeelt de applicatieserver in lagen.
@@ -33,11 +32,9 @@ Hij stuurt elk verzoek naar `/api` door naar de applicatieserver, en voegt zelf 
 
 Communicatieregels:
 
-- De gebruikersinterface praat alleen met de REST API.
-  Zo staat elke regel op de applicatieserver, voor alle gebruikers (A1).
+- De gebruikersinterface praat alleen met de REST API (A1).
 - Alleen de applicatieserver praat met de database en de documentserver.
-- De documentserver bewaart niets en roept niemand aan.
-  Een fout in een sjabloon raakt dus geen gegevens (A2).
+- De documentserver bewaart niets en roept niemand aan (A2).
 - Elke aanroep gaat van links naar rechts in het diagram.
   Geen programma roept een programma links van zich aan.
 
@@ -289,5 +286,5 @@ De regels zonder SD horen bij CRUD use cases, zie de
   Het objectId is de UUID waaronder de datalaag het object bewaart.
 - Foutmeldingen: een validatieregel of exceptional flow gooit een OngeldigeInvoerException,
   zoals flow 2A van UC05 en flow 4A van UC04, UC06, UC07 en UC11.
-- De gebruikersinterface en de implementatie van de repositories en van Documentomzetter, die bij
-  blok 2 horen.
+- De gebruikersinterface en de implementatie van de repositories en van Documentomzetter.
+  Die staan in [niveau 2](05-bouwstenen.md#niveau-2-lagen-van-de-applicatieserver).

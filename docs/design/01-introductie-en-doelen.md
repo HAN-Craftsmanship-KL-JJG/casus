@@ -10,7 +10,6 @@ docenten.
 ## Opbouw
 
 Het document volgt de twaalf secties van arc42: hoofdstuk 1 is sectie 1, en zo verder.
-ICDE heeft veel interactie tussen objecten, dus het ontwerp toont ook dynamische modellen.
 De laatste kolom noemt het criterium van de rubric waar het hoofdstuk bij hoort.
 
 | Hoofdstuk | Inhoud | Criterium |
@@ -43,14 +42,7 @@ Het hoofdstuk [Kwaliteitseisen](10-kwaliteitseisen.md#kwaliteitseisen) werkt dez
 
 ## Stakeholders
 
-De actoren en hun doelen staan in [Actoren](03-context-en-scope.md#actoren).
-Voor het ontwerp zelf zijn dit de stakeholders:
-
-| Stakeholder | Verwachting |
-| --- | --- |
-| Opdrachtgevers | Een prototype dat aantoont dat de belangrijkste requirements te realiseren zijn |
-| Docenten en reviewers | Een ontwerp dat ze kunnen toetsen aan de rubric |
-| Ontwikkelteam | Een ontwerp waaruit het team in blok 2 het prototype bouwt |
+De stakeholders en hun doelen staan in [Actoren](03-context-en-scope.md#actoren).
 
 ## Use cases
 
@@ -89,7 +81,6 @@ Het doel van elke use case:
 - UC04: lessen vastleggen, met de beoordelingscriteria waaraan elke les bijdraagt.
 - UC05: het systeem meldt inconsistenties, zoals een criterium zonder les.
 - UC06: het systeem maakt met een sjabloon een document uit de gegevens van een OWE.
-  De gebruiker kiest alle gegevens of een selectie, en PDF of Word.
 - UC07: een ontwikkelaar neemt een gedeeld onderdeel op in de eigen OWE.
 - UC08: het systeem toont per leeruitkomst van een opleiding hoeveel criteria, toetsmomenten en
   lessen eraan bijdragen.
@@ -99,19 +90,12 @@ Het doel van elke use case:
 - UC11: toetsmomenten vastleggen, met startweek, deadlineweek en de criteria die ze beoordelen.
   Het systeem waarschuwt bij meer dan 3 toetsen in een week.
 
-### Eis: maximaal 65% CRUD
-
-De casus eist minimaal 10 use cases, waarvan maximaal 65% CRUD.
-Van de 11 use cases zijn er 6 CRUD: UC01, UC02, UC03, UC04, UC10 en UC11.
-Dat is 55%.
-
 ### Keuzes
 
 #### Stereotype «CRUD»
 
 Het beheren van een item is één use case met «CRUD»: toevoegen, bekijken, wijzigen en
 verwijderen.
-Het telt als één use case bij de 65% CRUD.
 Zie [CRUD use cases](01-introductie-en-doelen.md#crud-use-cases).
 
 #### Geen «include» of «extend»
@@ -122,15 +106,12 @@ Die geven in dit diagram geen meerwaarde.
 
 Inloggen levert de gebruiker zelf geen waarde, en is dus geen elementair bedrijfsproces.
 Een ingelogde gebruiker is een preconditie van elke use case.
-ICDE regelt het inloggen voorlopig zelf.
-Een koppeling met SURFconext kan later.
 
 #### Geen use case voor samenwerken
 
 Samenwerken zonder versieconflicten is een eigenschap van elke wijzig-use case, geen doel van een
 actor.
-Het is een niet-functionele requirement: een invoerveld is geblokkeerd zolang iemand het wijzigt,
-en de rest van de OWE blijft bewerkbaar.
+Het is een niet-functionele requirement, zie [Wat ICDE doet](03-context-en-scope.md#wat-icde-doet).
 
 #### Prioriteit
 
@@ -357,10 +338,6 @@ De stap "Systeem controleert of gegevens valide zijn" gebruikt deze regels:
 
 Bij UC04 en UC11 controleert het systeem na het opslaan een consistentieregel.
 Wijzigen doet dezelfde controle als toevoegen.
-
-Niet-functionele eis voor alle wijzig-acties: een invoerveld is geblokkeerd voor anderen zolang
-een ontwikkelaar het wijzigt.
-De rest van de OWE blijft bewerkbaar.
 
 #### UC04 Toevoegen les
 

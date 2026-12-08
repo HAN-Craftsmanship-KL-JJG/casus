@@ -58,5 +58,4 @@ Verbetering: UC07 krijgt flow 3A2A, die de ongeldige week meldt.
 | Risico | Gevolg | Maatregel |
 | --- | --- | --- |
 | Een endpoint roept toch een repository aan of stuurt SQL | De lagen lopen door elkaar | Een review controleert de twee regels die de build niet ziet (A5) |
-| Een veld krijgt eerst een andere waarde en daarna weer de oude | K8 ziet die wijziging niet | Geaccepteerd: de gebruiker ziet de waarde die nu geldt |
 | Productie en ontwikkeling delen één server en één doco-cd | Een fout op `develop` kan productie raken | Geaccepteerd voor een prototype |

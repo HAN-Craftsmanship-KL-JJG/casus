@@ -32,13 +32,11 @@ Een latere koppeling roept dezelfde systeemoperaties aan als de gebruikersinterf
 
 ## Kwaliteitsscenario's
 
-Elk scenario beschrijft een situatie en het gedrag dat ICDE dan toont.
+De eisen in de tabel hierboven dekken uitbreidbaarheid en samenwerken.
+Deze scenario's dekken de andere kwaliteiten.
 
 | Kwaliteit | Scenario | Hoe het ontwerp het haalt |
 | --- | --- | --- |
 | Correctheid | Een ontwikkelaar laat een OWE controleren | Elke regel is een eigen klasse, apart te testen zonder database (K4, A1) |
-| Uitbreidbaarheid | De opdrachtgever wil een nieuwe consistentieregel | Een nieuwe klasse, geen wijziging in bestaande klassen (K4) |
-| Uitbreidbaarheid | Een opleiding wil een ander documentformaat | De functioneel beheerder past een sjabloon aan, zonder nieuwe code (K5, UC10) |
-| Samenwerken | Twee ontwikkelaars wijzigen hetzelfde veld | De tweede wijziging krijgt HTTP 409 en ziet de nieuwste waarde (K8) |
 | Vervangbaarheid | Het team vervangt PostgreSQL of het dataformaat | Alleen de datalaag of `rest` wijzigt (A4) |
 | Beschikbaarheid | Een documentsjabloon loopt vast | Alleen de documentserver hangt, de andere use cases werken door (A2) |
