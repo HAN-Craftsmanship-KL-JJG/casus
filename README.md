@@ -48,18 +48,9 @@ Naast ICDE zelf gebruikt de hosting deze programma's:
 ## Start development
 
 Bouw en test native.
-Installeer eenmalig CMake, Ninja en [vcpkg](https://vcpkg.io), op macOS zo:
-
-```sh
-xcode-select --install
-brew install cmake ninja
-git clone https://github.com/microsoft/vcpkg ~/vcpkg
-~/vcpkg/bootstrap-vcpkg.sh -disableMetrics
-echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.zshrc
-```
-
-Op Linux of WSL installeer je de pakketten uit [api/Dockerfile](api/Dockerfile).
-Draai daarna in `api/` of `documentserver/`:
+Development is afhankelijk van Clang, CMake, Ninja en [vcpkg](https://vcpkg.io).
+`VCPKG_ROOT` wijst naar de map van vcpkg.
+Draai in `api/` of `documentserver/`:
 
 ```sh
 cmake --preset release -DCMAKE_CXX_CLANG_TIDY=
