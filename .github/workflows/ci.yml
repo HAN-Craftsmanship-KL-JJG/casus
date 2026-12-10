@@ -63,6 +63,7 @@ jobs:
           done
 
   image:
+    name: ${{ matrix.app }}
     needs: check
     permissions:
       contents: read
