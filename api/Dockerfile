@@ -1,6 +1,6 @@
 # Builds the application server with Clang, CMake and vcpkg.
 # The stage build compiles the program and runs the unit tests.
-# The stage lint runs clang-tidy, see the job lint in .github/workflows/ci.yml.
+# The stage lint runs clang-tidy, see .github/workflows/image.yml.
 # Keep this file in step with documentserver/Dockerfile.
 
 # The tools and the libraries, shared by the stages build and lint.
@@ -25,6 +25,7 @@ WORKDIR /src
 
 # vcpkg and the libraries.
 # These layers only rebuild when vcpkg.json changes, so a code change skips them.
+# api/ and documentserver/ have the same vcpkg.json, so they share these layers in the CI cache.
 COPY vcpkg.json ./
 
 # vcpkg itself, at the commit that `builtin-baseline` in vcpkg.json names.
@@ -40,7 +41,7 @@ RUN "${VCPKG_ROOT}/vcpkg" install --x-install-root=/opt/vcpkg_installed --clean-
 
 
 # The program itself, built without clang-tidy, because clang-tidy makes a build about 10
-# times slower. The job lint in CI runs it instead.
+# times slower. The stage lint runs it instead.
 FROM deps AS build
 
 COPY .clang-tidy CMakeLists.txt CMakePresets.json ./

@@ -1,0 +1,124 @@
+name: Image
+
+# Builds the image of one program for ci.yml, and pushes it with the tag src-<hash>.
+# The hash covers the source files of the image, so an image is built once per source.
+# A pull request builds the image, and its merge to develop finds it and only adds tags.
+# Only a C++ program runs clang-tidy, in the same job, so it reuses the vcpkg libraries.
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: The directory of the program, also the last part of the image name.
+        type: string
+        required: true
+      source:
+        description: The files and directories the image is built from, separated by spaces.
+        type: string
+        required: true
+      cache-key:
+        description: The file whose content names the build cache.
+        type: string
+        required: true
+      lint:
+        description: Whether to run clang-tidy.
+        type: boolean
+        required: true
+
+permissions: {}
+
+env:
+  REGISTRY: ghcr.io/han-craftsmanship-kl-jjg
+  IMAGE: ghcr.io/han-craftsmanship-kl-jjg/icde-${{ inputs.app }}
+  # A pull request from a fork cannot push to ghcr.io.
+  PUSH: >-
+    ${{ github.event_name != 'pull_request'
+    || github.event.pull_request.head.repo.full_name == github.repository }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # Depth 2 holds the parent of the commit, for the files to lint.
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Hash the source files and the cache key
+        id: hash
+        env:
+          SOURCE: ${{ inputs.source }}
+          CACHE_KEY: ${{ inputs.cache-key }}
+        run: |
+          echo "source=$(echo "$SOURCE" | xargs git ls-tree HEAD -- | git hash-object --stdin)" \
+            >> "$GITHUB_OUTPUT"
+          echo "cache=type=registry,ref=$REGISTRY/icde-cache:$(git hash-object "$CACHE_KEY")" \
+            >> "$GITHUB_OUTPUT"
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Look for an image of the same source files
+        id: found
+        env:
+          HASH: ${{ steps.hash.outputs.source }}
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:src-$HASH" > /dev/null; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.found.outputs.found != 'true'
+        uses: docker/setup-buildx-action@v4
+
+      - name: Choose the files to lint
+        id: files
+        if: inputs.lint && steps.found.outputs.found != 'true'
+        uses: ./.github/actions/lint-files
+        with:
+          app: ${{ inputs.app }}
+
+      - name: Run clang-tidy
+        if: steps.files.outputs.files != ''
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ inputs.app }}
+          target: lint
+          build-args: LINT_FILES=${{ steps.files.outputs.files }}
+          cache-from: ${{ steps.hash.outputs.cache }}
+
+      # The Dockerfile runs the unit tests, and for web also its linters.
+      # mode=max also keeps the layers of the stage deps, with the vcpkg libraries.
+      - name: Build the image and push it
+        if: steps.found.outputs.found != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ inputs.app }}
+          # The web image needs the contract of the REST API, api/openapi.yaml.
+          build-contexts: api=api
+          push: ${{ env.PUSH }}
+          tags: ${{ env.IMAGE }}:src-${{ steps.hash.outputs.source }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: ${{ steps.hash.outputs.cache }}
+          cache-to: >-
+            ${{ env.PUSH == 'true' && format('{0},mode=max,image-manifest=true,oci-mediatypes=true',
+            steps.hash.outputs.cache) || '' }}
+
+      # doco-cd deploys the tag of the branch.
+      # The commit tag allows a rollback, see docs/deployment.md.
+      - name: Tag the image with the branch and the commit
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+        env:
+          HASH: ${{ steps.hash.outputs.source }}
+        run: >-
+          docker buildx imagetools create "$IMAGE:src-$HASH"
+          --tag "$IMAGE:$GITHUB_REF_NAME" --tag "$IMAGE:$GITHUB_SHA"
