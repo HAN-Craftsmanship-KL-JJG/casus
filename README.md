@@ -47,14 +47,20 @@ Naast ICDE zelf gebruikt de hosting deze programma's:
 
 ## Start development
 
-Installeer Docker Desktop, draai dit commando en open <http://localhost:8080>:
+Bouw en test native.
+Development is afhankelijk van Clang, CMake, Ninja en [vcpkg](https://vcpkg.io).
+`VCPKG_ROOT` wijst naar de map van vcpkg.
+Draai in `api/` of `documentserver/`:
 
 ```sh
-docker compose up -d --build
+cmake --preset release -DCMAKE_CXX_CLANG_TIDY=
+cmake --build --preset release
+ctest --preset release
 ```
 
-De eerste keer duurt het bouwen enkele minuten.
-Draai hetzelfde commando opnieuw na een wijziging in de code.
+De eerste build duurt lang, want vcpkg bouwt dan de bibliotheken.
+Daarna duurt een build enkele seconden.
+Clang-tidy staat uit: CI draait het op elke pull request.
 
 ## API-contract en Swagger UI
 
@@ -65,14 +71,11 @@ Swagger UI toont het contract, en kan met "Try it out" de API aanroepen.
 | ----------------------------------- | -------------------------------- |
 | Productie                           | <https://icde.nl/swagger/>       |
 | Ontwikkeling                        | <https://dev.icde.nl/swagger/>   |
-| Lokaal, met `docker compose up`     | <http://localhost:8080/swagger/> |
 | Lokaal, met `npm run dev` in `web/` | <http://localhost:5173/swagger/> |
 
 `npm run dev` stuurt de aanroepen naar `/api` door naar poort 8080.
 Daar moet de API dus draaien.
 Een laptop heeft geen login: `npm run dev` stuurt een vaste ontwikkelaar mee.
-Met `docker compose up` gebeurt dat niet: `/api/gebruiker` geeft dan `401`, en de pagina meldt
-dat je niet bent ingelogd.
 In Swagger UI is de knop Authorize niet nodig, want de browser stuurt de login zelf mee.
 [docs/login.md](docs/login.md) legt de login uit.
 
