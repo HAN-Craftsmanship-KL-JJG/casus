@@ -19,3 +19,7 @@ HeaderFilterRegex: ".*"
 CheckOptions:
   # An interface declares only a virtual destructor (docs/werkafspraken.md).
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
+  # Json::Value is safe like std::map: operator[] on a missing key or index gives a null value.
+  # The first three are the default list of the check.
+  cppcoreguidelines-pro-bounds-avoid-unchecked-container-access.ExcludeClasses: >-
+    ::std::map;::std::unordered_map;::std::flat_map;::Json::Value

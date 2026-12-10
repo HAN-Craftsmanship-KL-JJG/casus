@@ -9,7 +9,7 @@ enum class SoortDocument : std::uint8_t {
     OWE_BESCHRIJVING,
     EVL_BESCHRIJVING,
     TOETSPLANNING,
-    BEOORDELINGSFORMULIER
+    BEOORDELINGSFORMULIER,
 };
 
 } // namespace icde::domein

@@ -4,7 +4,7 @@
 # Keep this file in step with api/Dockerfile.
 
 # The tools and the libraries, shared by the stages build and lint.
-FROM alpine:3.23 AS deps
+FROM alpine:3.25 AS deps
 
 # One line each for: the compilers, the tools vcpkg uses to download, and the tools that
 # the libraries need to build.
@@ -75,7 +75,7 @@ RUN cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed \
 
 # The final image.
 # The official pandoc/typst image brings Pandoc and Typst.
-FROM pandoc/typst:3.8.3
+FROM pandoc/typst:3.14.0
 
 RUN apk add --no-cache libstdc++
 

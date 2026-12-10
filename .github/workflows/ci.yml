@@ -4,8 +4,9 @@ name: CI
 #   1. check: checks the C++ formatting and the Compose files.
 #   2. image: builds the three images with their unit tests and linters, see image.yml.
 #      An image of the same source files is reused, so a merge or a release builds nothing new.
+#   3. upgrade: starts the database of this commit on the data of main.
 # A push to main or develop also:
-#   3. deploy: tells doco-cd on the server to deploy the images, see docs/deployment.md.
+#   4. deploy: tells doco-cd on the server to deploy the images, see docs/deployment.md.
 
 on:
   pull_request:
@@ -95,9 +96,60 @@ jobs:
       cache-key: ${{ matrix.cache-key }}
       lint: ${{ matrix.lint }}
 
+  # The server keeps the data when a new version starts.
+  # This job does the same: it starts the database of main, the version in production,
+  # and then the database of this commit on the same data.
+  # It fails when the new version cannot read that data, such as after a wrong upgrade of
+  # PostgreSQL, or when db/schema.sql fails on tables that exist.
+  upgrade:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    env:
+      # Both Compose files then use the same volume.
+      COMPOSE_PROJECT_NAME: icde-ci
+      # Only the Compose file needs it: the job starts no image of ICDE.
+      ICDE_TAG: main
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Get the Compose file and the schema of main
+        run: |
+          git fetch --depth 1 origin main
+          mkdir "$RUNNER_TEMP/main"
+          git archive FETCH_HEAD compose.server.yaml db | tar -x -C "$RUNNER_TEMP/main"
+
+      # On the server, infra makes these networks.
+      - name: Make the networks of infra
+        run: |
+          docker network create proxy
+          docker network create database
+
+      - name: Start the database of main and fill it
+        run: docker compose -f "$RUNNER_TEMP/main/compose.server.yaml" run --rm -T schema
+
+      - name: Stop the database of main, and keep its data
+        run: docker compose -f "$RUNNER_TEMP/main/compose.server.yaml" down
+
+      - name: Start the database of this commit on the same data
+        run: docker compose -f compose.server.yaml run --rm -T schema
+
+      - name: Show the version and the tables
+        run: >-
+          docker compose -f compose.server.yaml exec -T db
+          psql --username icde --dbname icde --command 'SELECT version()' --command '\dt'
+
+      - name: Show the logs of the database
+        if: failure()
+        run: docker compose -f compose.server.yaml logs db-upgrade db
+
   deploy:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
-    needs: image
+    needs: [image, upgrade]
     runs-on: ubuntu-latest
     permissions:
       contents: read
