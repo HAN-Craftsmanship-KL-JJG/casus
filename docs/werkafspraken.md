@@ -29,16 +29,16 @@ Link an issue in the footer with `Fixes #123` or `Refs #123`.
 
 ## Branches
 
-We use [git flow](https://nvie.com/posts/a-successful-git-branching-model/).
+We use [git flow](https://nvie.com/posts/a-successful-git-branching-model/) without release
+branches: a release is a pull request from `develop` to `main`.
 
-![Git flow: feature, release and hotfix around main and develop](../.github/git-flow.svg)
+![Git flow: feature and hotfix around main and develop](../.github/git-flow.svg)
 
 | Branch | Starts from | Merges into | Purpose |
 | --- | --- | --- | --- |
 | `main` | | | Released versions only, each with a version tag |
 | `develop` | | | Work for the next release |
 | `feature/<topic>` | `develop` | `develop` | One change, through a pull request |
-| `release/<version>` | `develop` | `main` and `develop` | Last fixes before a release |
 | `hotfix/<topic>` | `main` | `main` and `develop` | An urgent fix |
 
 Pull requests to `main` and `develop` need one approval and merge with a merge commit.
@@ -48,12 +48,13 @@ Git flow needs the merge commits, so `main` and `develop` keep a shared history.
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-1. Start `release/<version>` from `develop`.
-2. Set the version in `api/CMakeLists.txt`, `api/tests/rest/status_test.cpp`, `api/openapi.yaml`,
-   `documentserver/CMakeLists.txt` and `web/package.json`.
+1. Set the version in `api/CMakeLists.txt`, `api/tests/rest/status_test.cpp`,
+   `api/openapi.yaml`, `documentserver/CMakeLists.txt` and `web/package.json`.
    Run `npm install` in `web/` to update `web/package-lock.json`.
-3. Open a pull request to `main` and one to `develop`.
-4. After the merge to `main`, tag the merge commit: `git tag v<version>` and
+   Merge the change to `develop` with a pull request.
+2. Open a pull request from `develop` to `main`.
+   CI reuses the images of `develop`, so a release builds nothing new.
+3. After the merge to `main`, tag the merge commit: `git tag v<version>` and
    `git push origin v<version>`.
    The tag publishes a GitHub release with the PDF of the design document.
 
