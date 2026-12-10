@@ -47,14 +47,62 @@ Naast ICDE zelf gebruikt de hosting deze programma's:
 
 ## Start development
 
+Bouw en test de C++-programma's native, op je eigen systeem.
+Na een wijziging duurt een native build enkele seconden.
+`docker compose up --build` duurt minuten, want Docker bouwt de bibliotheken vaak opnieuw.
+
+### Eenmalig installeren
+
+Op macOS:
+
+```sh
+xcode-select --install
+brew install cmake ninja
+```
+
+Op Linux: Clang, CMake, Ninja, en de bouwtools die [api/Dockerfile](api/Dockerfile) installeert.
+Op Windows: werk in WSL, en volg de stappen voor Linux.
+
+Installeer daarna [vcpkg](https://vcpkg.io), dat de bibliotheken zoals Drogon bouwt:
+
+```sh
+git clone https://github.com/microsoft/vcpkg ~/vcpkg
+~/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+```
+
+Zet deze regel in je shellprofiel, zoals `~/.zshrc`, en open een nieuwe terminal:
+
+```sh
+export VCPKG_ROOT="$HOME/vcpkg"
+```
+
+### Bouwen en testen
+
+Draai in `api/` of `documentserver/`:
+
+```sh
+cmake --preset release -DCMAKE_CXX_CLANG_TIDY=
+cmake --build --preset release
+ctest --preset release
+```
+
+De eerste keer bouwt vcpkg alle bibliotheken, en dat duurt lang.
+Daarna haalt vcpkg ze uit zijn cache in `~/.cache/vcpkg`.
+Na een wijziging is alleen `cmake --build` en `ctest` nodig.
+`-DCMAKE_CXX_CLANG_TIDY=` zet clang-tidy uit, want dat maakt de build ongeveer 10 keer trager.
+CI draait clang-tidy op elke pull request, zie [Lint en opmaak](#lint-en-opmaak).
+
+### Alles samen draaien
+
+Wil je de hele applicatie in de browser proberen?
 Installeer Docker Desktop, draai dit commando en open <http://localhost:8080>:
 
 ```sh
 docker compose up -d --build
 ```
 
-De eerste keer duurt het bouwen enkele minuten.
-Draai hetzelfde commando opnieuw na een wijziging in de code.
+Voor alleen de frontend is `npm run dev` in `web/` sneller, zie
+[API-contract en Swagger UI](#api-contract-en-swagger-ui).
 
 ## API-contract en Swagger UI
 
@@ -108,11 +156,16 @@ uvx clang-format@21.1.2 -i api/src/main.cpp
 ```
 
 De preset `release` draait clang-tidy op elk bestand, in `api/` of `documentserver/`.
-Lokaal heb je daarvoor clang-tidy nodig, op macOS via `brew install llvm`.
+Lokaal heb je daarvoor clang-tidy nodig.
+Op macOS installeer je die met `brew install llvm`.
+Homebrew zet clang-tidy niet in je `PATH`, dus voeg `$(brew --prefix llvm)/bin` daaraan toe.
 
 ```sh
 cmake --preset release && cmake --build --preset release
 ```
+
+Een andere versie van clang-tidy dan in CI kan andere meldingen geven.
+CI beslist.
 
 ## Documentatie
 
