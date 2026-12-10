@@ -111,16 +111,11 @@ uvx clang-format@21.1.2 -i api/src/main.cpp
 ```
 
 De preset `release` draait clang-tidy op elk bestand, in `api/` of `documentserver/`.
-Lokaal heb je daarvoor clang-tidy nodig.
-Op macOS installeer je die met `brew install llvm`.
-Homebrew zet clang-tidy niet in je `PATH`, dus voeg `$(brew --prefix llvm)/bin` daaraan toe.
+Lokaal heb je daarvoor clang-tidy nodig, op macOS via `brew install llvm`.
 
 ```sh
 cmake --preset release && cmake --build --preset release
 ```
-
-Een andere versie van clang-tidy dan in CI kan andere meldingen geven.
-CI beslist.
 
 ## Documentatie
 
