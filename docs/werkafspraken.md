@@ -49,9 +49,8 @@ Git flow needs the merge commits, so `main` and `develop` keep a shared history.
 Versions follow [Semantic Versioning](https://semver.org/).
 
 1. Start `release/<version>` from `develop`.
-2. Set the version in `api/CMakeLists.txt`, `api/vcpkg.json`, `api/tests/rest/status_test.cpp`,
-   `api/openapi.yaml`, `documentserver/CMakeLists.txt`, `documentserver/vcpkg.json` and
-   `web/package.json`.
+2. Set the version in `api/CMakeLists.txt`, `api/tests/rest/status_test.cpp`, `api/openapi.yaml`,
+   `documentserver/CMakeLists.txt` and `web/package.json`.
    Run `npm install` in `web/` to update `web/package-lock.json`.
 3. Open a pull request to `main` and one to `develop`.
 4. After the merge to `main`, tag the merge commit: `git tag v<version>` and
@@ -80,4 +79,4 @@ Its settings are in `.github/dependabot.yml`.
 | vcpkg packages | `builtin-baseline` in the two `vcpkg.json` files |
 
 Review these pull requests like any other: the build must pass.
-For a vcpkg pull request, set the vcpkg tag in the two Dockerfiles to the same version by hand.
+The two `vcpkg.json` files must stay equal, so both programs share the build cache of the libraries.
