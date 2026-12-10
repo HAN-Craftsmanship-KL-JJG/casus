@@ -20,6 +20,7 @@
 #include <iterator>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace icde {
@@ -45,9 +46,10 @@ bool run(std::vector<std::string> command) {
     }
     arguments.push_back(nullptr);
 
+    const char* const program = arguments.front();
     pid_t process = 0; // NOLINT(misc-include-cleaner): musl, see the includes.
     char* const* const variables = environment();
-    if (posix_spawnp(&process, arguments[0], nullptr, nullptr, arguments.data(), variables) != 0) {
+    if (posix_spawnp(&process, program, nullptr, nullptr, arguments.data(), variables) != 0) {
         return false;
     }
     int status = 0;
@@ -66,7 +68,7 @@ std::optional<Format> parseFormat(const std::string& name) {
     return std::nullopt;
 }
 
-std::string contentType(Format format) {
+std::string_view contentType(Format format) {
     return format == Format::Pdf
                ? "application/pdf"
                : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -74,8 +76,12 @@ std::string contentType(Format format) {
 
 std::vector<std::string> pandocCommand(Format format, const std::filesystem::path& input,
                                        const std::filesystem::path& output) {
-    std::vector<std::string> command{"pandoc", "--from=markdown", input.string(),
-                                     "--output=" + output.string()};
+    std::vector<std::string> command{
+        "pandoc",
+        "--from=markdown",
+        input.string(),
+        "--output=" + output.string(),
+    };
     if (format == Format::Pdf) {
         command.emplace_back("--pdf-engine=typst");
     }

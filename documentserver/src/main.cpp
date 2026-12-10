@@ -20,7 +20,7 @@ constexpr std::uint16_t port = 8080;
 constexpr std::size_t threads = 4;
 
 void fail(const Callback& callback, drogon::HttpStatusCode code, const std::string& reason) {
-    auto response = drogon::HttpResponse::newHttpResponse();
+    const auto response = drogon::HttpResponse::newHttpResponse();
     response->setStatusCode(code);
     response->setContentTypeCode(drogon::CT_TEXT_PLAIN);
     response->setBody(reason);
@@ -42,7 +42,7 @@ void convert(const drogon::HttpRequestPtr& request, Callback&& callback,
         fail(respond, drogon::k500InternalServerError, "The conversion failed");
         return;
     }
-    auto response = drogon::HttpResponse::newHttpResponse();
+    const auto response = drogon::HttpResponse::newHttpResponse();
     response->setContentTypeString(icde::contentType(*format));
     response->setBody(*file);
     respond(response);
