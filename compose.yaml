@@ -73,7 +73,7 @@ services:
       - /tmp
 
   db:
-    image: postgres:18.6-alpine
+    image: postgres:18.7-alpine
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "pg_isready", "--username", "icde", "--dbname", "icde"]
@@ -86,13 +86,29 @@ services:
       POSTGRES_DB: icde
       POSTGRES_USER: icde
       POSTGRES_PASSWORD: icde
+    # PostgreSQL 18 and later keep the data in a subdirectory per major version.
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
+    depends_on:
+      db-upgrade:
+        condition: service_completed_successfully
+
+  # Upgrades the data to the major version of the service db, with pg_upgrade, and then stops.
+  # See compose.server.yaml.
+  db-upgrade:
+    image: pgautoupgrade/pgautoupgrade:18.7-alpine
+    restart: "no"
+    environment:
+      PGAUTO_ONESHOT: "yes"
+      POSTGRES_USER: icde
+      POSTGRES_PASSWORD: icde
+    volumes:
+      - db-data:/var/lib/postgresql
 
   # Brings the tables up to date at every start, see db/schema.sql.
   # PostgreSQL itself runs a schema only in an empty database.
   schema:
-    image: postgres:18.6-alpine
+    image: postgres:18.7-alpine
     restart: "no"
     # No health check: the container stops when psql is done.
     command: ["psql", "--set", "ON_ERROR_STOP=1", "--single-transaction", "--file", "/schema.sql"]
