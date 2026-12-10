@@ -47,38 +47,19 @@ Naast ICDE zelf gebruikt de hosting deze programma's:
 
 ## Start development
 
-Bouw en test de C++-programma's native, op je eigen systeem.
-Na een wijziging duurt een native build enkele seconden.
-`docker compose up --build` duurt minuten, want Docker bouwt de bibliotheken vaak opnieuw.
-
-### Eenmalig installeren
-
-Op macOS:
+Bouw en test native.
+Installeer eenmalig CMake, Ninja en [vcpkg](https://vcpkg.io), op macOS zo:
 
 ```sh
 xcode-select --install
 brew install cmake ninja
-```
-
-Op Linux: Clang, CMake, Ninja, en de bouwtools die [api/Dockerfile](api/Dockerfile) installeert.
-Op Windows: werk in WSL, en volg de stappen voor Linux.
-
-Installeer daarna [vcpkg](https://vcpkg.io), dat de bibliotheken zoals Drogon bouwt:
-
-```sh
 git clone https://github.com/microsoft/vcpkg ~/vcpkg
 ~/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.zshrc
 ```
 
-Zet deze regel in je shellprofiel, zoals `~/.zshrc`, en open een nieuwe terminal:
-
-```sh
-export VCPKG_ROOT="$HOME/vcpkg"
-```
-
-### Bouwen en testen
-
-Draai in `api/` of `documentserver/`:
+Op Linux of WSL installeer je de pakketten uit [api/Dockerfile](api/Dockerfile).
+Draai daarna in `api/` of `documentserver/`:
 
 ```sh
 cmake --preset release -DCMAKE_CXX_CLANG_TIDY=
@@ -86,23 +67,9 @@ cmake --build --preset release
 ctest --preset release
 ```
 
-De eerste keer bouwt vcpkg alle bibliotheken, en dat duurt lang.
-Daarna haalt vcpkg ze uit zijn cache in `~/.cache/vcpkg`.
-Na een wijziging is alleen `cmake --build` en `ctest` nodig.
-`-DCMAKE_CXX_CLANG_TIDY=` zet clang-tidy uit, want dat maakt de build ongeveer 10 keer trager.
-CI draait clang-tidy op elke pull request, zie [Lint en opmaak](#lint-en-opmaak).
-
-### Alles samen draaien
-
-Wil je de hele applicatie in de browser proberen?
-Installeer Docker Desktop, draai dit commando en open <http://localhost:8080>:
-
-```sh
-docker compose up -d --build
-```
-
-Voor alleen de frontend is `npm run dev` in `web/` sneller, zie
-[API-contract en Swagger UI](#api-contract-en-swagger-ui).
+De eerste build duurt lang, want vcpkg bouwt dan de bibliotheken.
+Daarna duurt een build enkele seconden.
+Clang-tidy staat uit: CI draait het op elke pull request.
 
 ## API-contract en Swagger UI
 
@@ -113,14 +80,11 @@ Swagger UI toont het contract, en kan met "Try it out" de API aanroepen.
 | ----------------------------------- | -------------------------------- |
 | Productie                           | <https://icde.nl/swagger/>       |
 | Ontwikkeling                        | <https://dev.icde.nl/swagger/>   |
-| Lokaal, met `docker compose up`     | <http://localhost:8080/swagger/> |
 | Lokaal, met `npm run dev` in `web/` | <http://localhost:5173/swagger/> |
 
 `npm run dev` stuurt de aanroepen naar `/api` door naar poort 8080.
 Daar moet de API dus draaien.
 Een laptop heeft geen login: `npm run dev` stuurt een vaste ontwikkelaar mee.
-Met `docker compose up` gebeurt dat niet: `/api/gebruiker` geeft dan `401`, en de pagina meldt
-dat je niet bent ingelogd.
 In Swagger UI is de knop Authorize niet nodig, want de browser stuurt de login zelf mee.
 [docs/login.md](docs/login.md) legt de login uit.
 
