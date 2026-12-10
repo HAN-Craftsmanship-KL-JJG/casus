@@ -46,7 +46,7 @@ bool run(std::vector<std::string> command) {
     arguments.push_back(nullptr);
 
     pid_t process = 0; // NOLINT(misc-include-cleaner): musl, see the includes.
-    char** const variables = environment();
+    char* const* const variables = environment();
     if (posix_spawnp(&process, arguments[0], nullptr, nullptr, arguments.data(), variables) != 0) {
         return false;
     }
