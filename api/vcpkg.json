@@ -1,14 +1,4 @@
 {
-  "name": "icde-api",
-  "version": "0.2.0",
   "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
-  "dependencies": [
-    {
-      "name": "drogon",
-      "features": [
-        "postgres"
-      ]
-    },
-    "gtest"
-  ]
+  "dependencies": [{ "name": "drogon", "features": ["postgres"] }, "gtest"]
 }
