@@ -21,7 +21,7 @@ std::optional<domein::Opleiding> PostgresOpleidingRepository::zoek(const std::st
     if (rijen.empty()) {
         return std::nullopt;
     }
-    return domein::Opleiding{rijen[0]["naam"].as<std::string>()};
+    return domein::Opleiding{rijen.at(0).at("naam").as<std::string>()};
 }
 
 std::vector<domein::Opleiding> PostgresOpleidingRepository::zoekAlle() const {
@@ -30,7 +30,7 @@ std::vector<domein::Opleiding> PostgresOpleidingRepository::zoekAlle() const {
     std::vector<domein::Opleiding> opleidingen;
     opleidingen.reserve(rijen.size());
     for (const auto& rij : rijen) {
-        opleidingen.emplace_back(rij["naam"].as<std::string>());
+        opleidingen.emplace_back(rij.at("naam").as<std::string>());
     }
     return opleidingen;
 }
