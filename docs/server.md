@@ -18,8 +18,13 @@ The server that runs ICDE, and the files that belong to it.
 | `infra/pgadmin-servers.json` | The two databases that pgAdmin shows |
 | `.github/workflows/ci.yml` | Builds the images and tells doco-cd |
 
-Three things to know:
+Four things to know:
 
+- The service `db-upgrade` runs before the database starts.
+  After a new major version of PostgreSQL, it upgrades the data with `pg_upgrade`.
+  Give it the same version as the service `db`, also when Dependabot raises only one of them.
+  The job `upgrade` in `CI` starts the database of `main` and then the new version on the same
+  data, so a pull request shows a failing upgrade before the deploy.
 - The service `schema` runs `db/schema.sql` at every start, before the api starts.
   So every statement in it must be safe to run again, see the comment at the top of the file.
   A failing statement stops the deploy: the api does not start.
