@@ -9,6 +9,11 @@
 #include <sys/wait.h>
 #include <unistd.h> // NOLINT(misc-include-cleaner)
 
+#ifdef __APPLE__
+// macOS does not declare environ in a header, see environment() below.
+#include <crt_externs.h>
+#endif
+
 #include <filesystem>
 #include <fstream>
 #include <ios>
@@ -21,6 +26,15 @@ namespace icde {
 
 namespace {
 
+// The environment of this process, for the program it starts.
+char** environment() {
+#ifdef __APPLE__
+    return *_NSGetEnviron();
+#else
+    return environ;
+#endif
+}
+
 // No shell, so text from a request never becomes a command.
 // A copy of the command, because posix_spawnp wants text it may change.
 bool run(std::vector<std::string> command) {
@@ -32,7 +46,8 @@ bool run(std::vector<std::string> command) {
     arguments.push_back(nullptr);
 
     pid_t process = 0; // NOLINT(misc-include-cleaner): musl, see the includes.
-    if (posix_spawnp(&process, arguments[0], nullptr, nullptr, arguments.data(), environ) != 0) {
+    char** const variables = environment();
+    if (posix_spawnp(&process, arguments[0], nullptr, nullptr, arguments.data(), variables) != 0) {
         return false;
     }
     int status = 0;
