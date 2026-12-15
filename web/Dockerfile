@@ -1,7 +1,7 @@
 # Lints and builds the React frontend, and serves it with Caddy.
 
 # The build stage.
-FROM node:26.14.0-alpine AS build
+FROM node:26.15.0-alpine AS build
 
 WORKDIR /src
 
