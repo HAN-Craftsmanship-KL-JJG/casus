@@ -87,7 +87,7 @@ services:
           memory: 512m
 
   db:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "pg_isready", "--username", "icde", "--dbname", "icde"]
@@ -143,7 +143,7 @@ services:
   # Brings the tables up to date at every start, see db/schema.sql.
   # PostgreSQL itself runs a schema only in an empty database.
   schema:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     restart: "no"
     # No health check: the container stops when psql is done.
     command: ["psql", "--set", "ON_ERROR_STOP=1", "--single-transaction", "--file", "/schema.sql"]
