@@ -203,6 +203,47 @@ The repository therefore deletes from the bottom up, in one transaction: levels,
 outcome units, and then the course unit.
 A mistake in the code then gives an error, and does not silently delete a whole rubric.
 
+### Tables per endpoint
+
+An endpoint does not read or write a table itself.
+It calls a handler, the handler works with objects, and the repository turns those into rows.
+The table below shows which rows change.
+Each path starts with `/api/course-units/{code}`, except the last row.
+
+| Path | POST or PUT adds rows to | PATCH changes one column of | DELETE removes rows from |
+| --- | --- | --- | --- |
+| The course unit itself | `course_unit`, `outcome_unit` | `course_unit` | All tables with its own rows |
+| `/outcome-units` | `outcome_unit` | - | `outcome_unit` |
+| `/learning-outcomes` | `part`, `learning_outcome` | `learning_outcome` | See `/parts` |
+| `/dimensions` | `part`, `dimension`, and the tables of `/criteria` | - | See `/parts` |
+| `/dimensions/{dimensionName}/criteria` | `criterion`, `level`, `criterion_learning_outcome` | `criterion` | `level`, `criterion` |
+| `/lessons` | `part`, `lesson`, `lesson_criterion` | `lesson` | See `/parts` |
+| `/assessments` | `part`, `assessment`, `assessment_criterion` | `assessment` | See `/parts` |
+| `/lessons/{partId}/criteria` | `lesson_criterion` | - | `lesson_criterion` |
+| `/assessments/{partId}/criteria` | `assessment_criterion` | - | `assessment_criterion` |
+| `/parts/{partId}` | - | - | `level`, `criterion`, `part` |
+| `/parts/{partId}/shared` | Sets the column `shared` of `part` | - | - |
+| `/reused-parts` | `reused_part` | - | `reused_part`, and links to criteria of the part |
+| `/copies` | `part`, and `lesson` or `assessment` | - | - |
+| `/api/document-templates` | `document_template` | `document_template` | `document_template` |
+
+A path in the first column also covers the paths of one row, such as `/lessons/{partId}`.
+
+GET changes nothing.
+A GET of a course unit, its criteria or its violations reads all tables except
+`document_template`, also for the parts that the course unit reuses.
+The other endpoints of a course unit read the same before they change a row, because the domain
+checks the rules on the objects.
+
+An example, `POST /api/course-units/OOSE-DT/lessons`:
+
+1. The repository reads the course unit with its rubric and planning.
+2. Planning checks the week (BR11) and Rubric finds the criteria.
+   A mistake gives status 422, and no row changes.
+3. The repository adds a row to `part`, a row to `lesson` with the same id, and a row to
+   `lesson_criterion` per criterion, in one transaction.
+4. The answer has status 201, with the violations of BR2.
+
 ### Rules that the database does not check
 
 The domain checks the business rules (A1).
