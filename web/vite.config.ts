@@ -6,6 +6,10 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react()],
   build: {
+    // The first versions that know light-dark() in style.css.
+    // For older browsers, Vite rewrites it to a media query that only follows the device,
+    // and then DarkModeButton changes nothing.
+    cssTarget: ["chrome123", "edge123", "firefox120", "safari17.5"],
     // Swagger UI comes as one bundle of 1.8 MB that cannot be split.
     // Only the page /swagger/ loads it.
     chunkSizeWarningLimit: 2000,
