@@ -2,6 +2,7 @@
 
 #include "Programme.hpp"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <utility>
@@ -13,7 +14,8 @@
 
 namespace icde::domain {
 
-Programme::Programme(std::string name) : name_(std::move(name)) {}
+Programme::Programme(std::string name, std::vector<CourseUnitPtr> courseUnits)
+    : name_(std::move(name)), courseUnits_(std::move(courseUnits)) {}
 
 const std::string& Programme::name() const {
     return name_;
@@ -52,10 +54,26 @@ CourseUnitPtr Programme::createCourseUnit(
     return courseUnit;
 }
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+// Programme merges, because a reused learning outcome is in more than one
+// course unit, and only Programme knows them all (Information Expert).
 std::vector<Coverage> Programme::determineCoverage() const {
-    return {};
+    std::vector<Coverage> all;
+    for (const auto& courseUnit : courseUnits_) {
+        for (const auto& coverage : courseUnit->determineCoverage()) {
+            const auto existing =
+                std::ranges::find_if(all, [&coverage](const Coverage& item) {
+                    return item.learningOutcome().isSameAs(
+                        coverage.learningOutcome()
+                    );
+                });
+            if (existing == all.end()) {
+                all.push_back(coverage);
+            } else {
+                existing->merge(coverage);
+            }
+        }
+    }
+    return all;
 }
 
 } // namespace icde::domain

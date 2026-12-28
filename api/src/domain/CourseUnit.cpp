@@ -35,6 +35,14 @@ NotFoundException unknownOutcomeUnit(const std::string& name) {
     };
 }
 
+// The items for which the test gives true, in the same order.
+template <typename T, typename Test>
+std::vector<T> keepIf(const std::vector<T>& items, const Test& test) {
+    std::vector<T> kept;
+    std::ranges::copy_if(items, std::back_inserter(kept), test);
+    return kept;
+}
+
 } // namespace
 
 CourseUnit::CourseUnit(
@@ -229,10 +237,36 @@ std::vector<LearningOutcomePtr> CourseUnit::getLearningOutcomes() const {
     return all;
 }
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+// CourseUnit makes the coverages, because through its rubric and planning it
+// knows everything that a coverage needs (Information Expert, Creator).
 std::vector<Coverage> CourseUnit::determineCoverage() const {
-    return {};
+    const auto learningOutcomes = getLearningOutcomes();
+    const auto criteria = rubric_->getCriteria();
+    const auto assessments = planning_->getAssessments();
+    const auto lessons = planning_->getLessons();
+
+    std::vector<Coverage> coverages;
+    coverages.reserve(learningOutcomes.size());
+    for (const auto& learningOutcome : learningOutcomes) {
+        const auto testing =
+            keepIf(criteria, [&learningOutcome](const auto& criterion) {
+                return criterion->tests(*learningOutcome);
+            });
+        // any_of, so an assessment with two of the criteria counts once.
+        const auto assessing =
+            keepIf(assessments, [&testing](const auto& assessment) {
+                return std::ranges::any_of(testing, [&](const auto& criterion) {
+                    return assessment->assesses(*criterion);
+                });
+            });
+        const auto covering = keepIf(lessons, [&testing](const auto& lesson) {
+            return std::ranges::any_of(testing, [&](const auto& criterion) {
+                return lesson->covers(*criterion);
+            });
+        });
+        coverages.emplace_back(learningOutcome, testing, assessing, covering);
+    }
+    return coverages;
 }
 
 void CourseUnit::changeName(const std::string& name) {

@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "Coverage.hpp"
+#include "InvalidInputException.hpp"
+#include "NotFoundException.hpp"
 #include "Programme.hpp"
 #include "ProgrammeRepository.hpp"
 
@@ -23,8 +25,19 @@ std::vector<domain::Programme> ViewCoverageHandler::getProgrammes() const {
 std::vector<domain::Coverage> ViewCoverageHandler::getCoverage(
     const std::string& programmeName
 ) const {
-    [[maybe_unused]] const auto found = programmes_->find(programmeName);
-    return {};
+    const auto programme = programmes_->find(programmeName);
+    if (!programme) {
+        throw domain::NotFoundException{
+            "The programme " + programmeName + " does not exist."
+        };
+    }
+    auto coverage = programme->determineCoverage();
+    if (coverage.empty()) {
+        throw domain::InvalidInputException{
+            "The programme " + programmeName + " has no learning outcomes yet."
+        };
+    }
+    return coverage;
 }
 
 } // namespace icde::application

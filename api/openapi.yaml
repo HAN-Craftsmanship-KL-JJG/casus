@@ -1292,7 +1292,22 @@ components:
       required: [learningOutcome, criterionCount, assessmentCount, lessonCount, complete]
       properties:
         learningOutcome:
-          $ref: "#/components/schemas/LearningOutcome"
+          description: |
+            Without the fields shared, reused and outcomeUnitName.
+            Those differ per course unit, and a coverage is of the whole programme.
+          type: object
+          required: [id, number, description]
+          properties:
+            id:
+              type: string
+              format: uuid
+              examples: [944b38b5-9d44-48ca-b9cb-643ff72b0151]
+            number:
+              type: integer
+              examples: [1]
+            description:
+              type: string
+              examples: [The student designs an application.]
         criterionCount:
           type: integer
           examples: [2]

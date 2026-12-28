@@ -6,6 +6,7 @@
 #include <drogon/orm/DbClient.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <memory>
 #include <string>
@@ -156,6 +157,9 @@ protected:
     [[nodiscard]] icde::data::PostgresCourseUnitRepository&
     courseUnits() const {
         return *courseUnits_;
+    }
+    [[nodiscard]] icde::data::PostgresProgrammeRepository& programmes() const {
+        return *programmes_;
     }
     [[nodiscard]] icde::application::ManageCourseUnitHandler& handler() const {
         return *handler_;
@@ -455,4 +459,28 @@ TEST_F(PostgresCourseUnitRepositoryTest, KeepsTheWeeksOfAnAssessmentInOrder) {
     EXPECT_FALSE(
         courseUnits().changeField(partId, "Assessment.deadlineWeek", "4", "3")
     );
+}
+
+// Two course units have the learning outcome, so this also tests that the
+// programme comes with all its course units.
+TEST_F(PostgresCourseUnitRepositoryTest, GivesTheCoverageOfAProgramme) {
+    addDimension();
+    const auto own =
+        courseUnits().find("TEST-A")->getLearningOutcomes().front();
+    const auto reusing = courseUnits().find("TEST-B");
+    own->reuseIn(*reusing);
+    courseUnits().save(*reusing);
+
+    const auto programme = programmes().find("HBO-ICT");
+    if (!programme) {
+        FAIL() << "The programme HBO-ICT does not exist";
+    }
+    const auto all = programme->determineCoverage();
+
+    const auto isOwn = [&own](const auto& coverage) {
+        return coverage.learningOutcome().isSameAs(*own);
+    };
+    ASSERT_EQ(std::ranges::count_if(all, isOwn), 1);
+    EXPECT_EQ(std::ranges::find_if(all, isOwn)->criteria().size(), 1);
+    EXPECT_FALSE(programmes().find("Unknown").has_value());
 }

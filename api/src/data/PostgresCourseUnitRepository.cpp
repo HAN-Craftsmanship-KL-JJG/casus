@@ -365,12 +365,6 @@ void storeAssessment(
     }
 }
 
-// The query for course units, with the name of the programme from its own
-// table (Foreign Key Mapping).
-constexpr const char* selectCourseUnits =
-    R"(SELECT course_unit.*, programme.name AS programme_name
-       FROM course_unit JOIN programme USING (programme_id) )";
-
 // Deletes parts of any kind. The ids are one text, with commas between them.
 // Only a dimension has rows that do not go with it: its criteria and
 // their levels.
