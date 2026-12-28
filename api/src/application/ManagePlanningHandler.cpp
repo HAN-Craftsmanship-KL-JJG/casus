@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "Assessment.hpp"
 #include "AssessmentKind.hpp"
 #include "AssessmentLoadRule.hpp"
 #include "ConsistencyRule.hpp"
@@ -119,16 +120,74 @@ ManagePlanningHandler::changeLesson(
     return findViolations(*lessonRule_, *courseUnit, *lesson);
 }
 
+// The class diagram gives these parameters.
 std::vector<domain::Violation> ManagePlanningHandler::addAssessment(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     const std::string& courseUnitCode,
-    const std::string& /*name*/,
-    domain::AssessmentKind /*kind*/,
-    int /*startWeek*/,
-    int /*deadlineWeek*/,
-    const std::vector<std::string>& /*criterionCodes*/
+    const std::string& name,
+    domain::AssessmentKind kind,
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    int startWeek,
+    int deadlineWeek,
+    const std::vector<std::string>& criterionCodes
 ) {
-    [[maybe_unused]] const auto found = courseUnits_->find(courseUnitCode);
-    return {};
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const auto assessment = courseUnit->planning().addAssessment(
+        name,
+        kind,
+        startWeek,
+        deadlineWeek,
+        courseUnit->rubric().findCriteria(criterionCodes)
+    );
+    // Saves first, as addLesson does.
+    courseUnits_->save(*courseUnit);
+    return findViolations(*assessmentLoadRule_, *courseUnit, *assessment);
+}
+
+// The same steps as changeLesson.
+std::optional<std::vector<domain::Violation>>
+ManagePlanningHandler::changeAssessment(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& field,
+    const std::string& oldValue,
+    const std::string& newValue
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const domain::Planning& planning = courseUnit->planning();
+    const auto assessment = planning.findOwnAssessment(partId);
+    if (!assessment) {
+        throw domain::NotFoundException{
+            "This course unit has no assessment of its own with this id."
+        };
+    }
+    if (field == "name") {
+        assessment->changeName(newValue);
+    } else if (field == "startWeek") {
+        planning.changeAssessmentWeeks(
+            *assessment,
+            toNumber(newValue),
+            assessment->deadlineWeek()
+        );
+    } else if (field == "deadlineWeek") {
+        planning.changeAssessmentWeeks(
+            *assessment,
+            assessment->startWeek(),
+            toNumber(newValue)
+        );
+    } else {
+        throw unknownField(field);
+    }
+    if (!courseUnits_->changeField(
+            assessment->id(),
+            "Assessment." + field,
+            oldValue,
+            newValue
+        )) {
+        return std::nullopt;
+    }
+    return findViolations(*assessmentLoadRule_, *courseUnit, *assessment);
 }
 
 } // namespace icde::application
