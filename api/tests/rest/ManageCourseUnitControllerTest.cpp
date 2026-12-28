@@ -132,3 +132,45 @@ TEST_F(ManageCourseUnitControllerTest, ReportsAConflict) {
         icde::rest::ConflictException
     );
 }
+
+TEST_F(ManageCourseUnitControllerTest, AddsAndRemovesALearningOutcome) {
+    Json::Value message;
+    message["outcomeUnitName"] = "Software Design";
+    message["number"] = 2;
+    message["description"] = "Build";
+
+    controller.addLearningOutcome("A", message);
+    controller.removePart("A", "A-LESSON");
+
+    EXPECT_EQ(
+        controller.getCourseUnit("A")["learningOutcomes"][1]["description"]
+            .asString(),
+        "Build"
+    );
+    EXPECT_EQ(courseUnits.stored(), std::vector<std::string>{"A"});
+    EXPECT_EQ(courseUnits.deleted(), std::vector<std::string>{"A-LESSON"});
+    message["number"] = "two";
+    EXPECT_THROW(
+        controller.addLearningOutcome("A", message),
+        icde::rest::BadMessageException
+    );
+}
+
+TEST_F(ManageCourseUnitControllerTest, ReportsAConflictOnALearningOutcome) {
+    Json::Value message;
+    message["field"] = "number";
+    message["oldValue"] = "1";
+    message["newValue"] = "2";
+
+    controller.changeLearningOutcome("A", "A-LO", message);
+    EXPECT_EQ(
+        courseUnits.changes(),
+        std::vector<std::string>{"A-LO LearningOutcome.number 1 2"}
+    );
+
+    courseUnits.makeChangeFieldFail();
+    EXPECT_THROW(
+        controller.changeLearningOutcome("A", "A-LO", message),
+        icde::rest::ConflictException
+    );
+}

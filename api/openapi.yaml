@@ -310,6 +310,7 @@ paths:
       operationId: changeLearningOutcome
       summary: Change one field of a learning outcome.
       description: |
+        Calls ManageCourseUnitHandler.changeLearningOutcome.
         Refuses the change when another user changed the field (K8).
         The fields are number and description.
       tags: [Course units]
@@ -344,7 +345,8 @@ paths:
       summary: Remove a learning outcome, dimension, lesson or assessment.
       description: |
         Calls ManageCourseUnitHandler.removePart.
-        Status 422 when another course unit reuses it (BR13).
+        Status 422 when another course unit reuses it (BR13), when it belongs to another course unit
+        (BR7), or when it is the only learning outcome of a criterion.
       tags: [Course units]
       responses:
         "204":

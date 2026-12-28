@@ -108,6 +108,54 @@ void user(const Request& request, Callback&& callback) {
     answerJson(std::move(callback), [&user] { return makeUser(user); });
 }
 
+// The routes of UC02, apart from those of UC01 to keep each function short.
+void registerLearningOutcomeRoutes(ManageCourseUnitController& controller) {
+    addRoute(
+        drogon::Post,
+        "/api/course-units/{code}/learning-outcomes",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            change(std::move(callback), created, [&] {
+                controller.addLearningOutcome(code, readMessage(request));
+            });
+        }
+    );
+
+    addRoute(
+        drogon::Patch,
+        "/api/course-units/{code}/learning-outcomes/{partId}",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId
+        ) {
+            change(std::move(callback), succeeded, [&] {
+                controller
+                    .changeLearningOutcome(code, partId, readMessage(request));
+            });
+        }
+    );
+
+    addRoute(
+        drogon::Delete,
+        "/api/course-units/{code}/parts/{partId}",
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId
+        ) {
+            change(std::move(callback), deleted, [&] {
+                controller.removePart(code, partId);
+            });
+        }
+    );
+}
+
 } // namespace
 
 void registerGeneralRoutes() {
@@ -222,6 +270,8 @@ void registerRoutes(ManageCourseUnitController& controller) {
             });
         }
     );
+
+    registerLearningOutcomeRoutes(controller);
 }
 
 void registerRoutes(const CheckConsistencyController& controller) {
