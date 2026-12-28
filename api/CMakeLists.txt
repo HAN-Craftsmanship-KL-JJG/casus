@@ -132,6 +132,8 @@ add_library(rest
     src/rest/GenerateDocumentController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
+    src/rest/ManageRubricController.cpp
+    src/rest/ManageRubricController.hpp
     src/rest/ReusePartController.cpp
     src/rest/ReusePartController.hpp
     src/rest/SharePartController.cpp
@@ -176,6 +178,7 @@ add_executable(icde_tests
     tests/rest/CheckConsistencyControllerTest.cpp
     tests/rest/GenerateDocumentControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
+    tests/rest/ManageRubricControllerTest.cpp
     tests/rest/ReusePartControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
     tests/rest/answerTest.cpp
