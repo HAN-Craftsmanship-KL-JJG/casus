@@ -118,8 +118,12 @@ function CourseUnitHeading({
 
   return (
     <>
+      <p className="label">
+        {t("Programme")}:{" "}
+        <Link to={programmeUrl(programmeName, "course-units")}>{programmeName}</Link>
+      </p>
       <div className="heading">
-        <PageHeading part={tabTitle}>{courseUnit.code}</PageHeading>
+        <PageHeading part={tabTitle}>{`${courseUnit.code} · ${courseUnit.name}`}</PageHeading>
         <ActionButton
           subject={courseUnit.code}
           confirm={t("Remove {{code}} with all its parts?", { code: courseUnit.code })}
