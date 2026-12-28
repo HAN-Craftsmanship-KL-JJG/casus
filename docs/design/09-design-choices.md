@@ -295,7 +295,8 @@ Choice: an interface ConsistencyRule, with a class per rule.
   of UC04 and UC11.
 - AssessmentLoadRule has the maximum as an attribute, so another limit needs no new class.
 
-This structure is similar to the Strategy pattern.
+This is the Strategy pattern, with one difference:
+the handler runs all rules instead of choosing one.
 
 ### K5 DocumentTemplate makes the content of the document
 
@@ -457,7 +458,7 @@ CourseUnit now has 10 operations, Rubric 8 and Planning 10.
 
 Consequence: the domain model has one association reuses to CourseUnitPart.
 The design splits it into a list per kind, in the class that manages that kind.
-CourseUnitPart.reuseIn chooses the list, so no class tests the kind (K6).
+CourseUnitPart.reuseIn chooses the list, so the handler does not test the kind (K6).
 
 ## Choices for the sequence diagrams
 

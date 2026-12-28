@@ -198,3 +198,24 @@ An error from a lower layer does not leak to the layers above.
 Several developers change the same course unit at the same time.
 A change is about one field, and the data layer refuses it when someone else has already changed
 that field (K8).
+
+## Principles
+
+The [patterns](05-building-blocks.md#patterns-per-layer) give the structure.
+These principles decide which class gets a task.
+The first six are GRASP patterns of Larman, the next five are the SOLID principles.
+
+| Principle | Where | Why | Requirement |
+| --- | --- | --- | --- |
+| Information Expert | Assessment checks its own weeks, DocumentTemplate makes the content (S1, K5) | The rule is next to the data, so it is in one place | Correctness |
+| Creator | Programme makes a course unit, Planning a lesson or assessment (K7) | The owner checks the rules before the new part exists | Correctness |
+| Controller | A handler per use case (K1) | The user interface and a later connection call the same operations | A later connection |
+| Polymorphism | `CourseUnitPart.reuseIn` and `Copyable.copyTo` (K6) | The handler has no choice per kind of part | Extensible |
+| Pure Fabrication | Rubric and Planning (K9) | CourseUnit keeps one task | Correctness |
+| Low Coupling, High Cohesion | DocumentTemplate makes the content, DocumentConverter the file (K5) | Each of the two can change without the other | Separation of content and form |
+| Single Responsibility Principle | SharePartHandler, apart from the other handlers (K1) | Another actor uses it, so it changes for another reason | Share parts |
+| Open/Closed Principle | ConsistencyRule (K4) | A new rule is a new class and one line in `main` | Extensible |
+| Liskov Substitution Principle | Only Lesson and Assessment are Copyable (K6) | No kind of part has an operation that always fails | Correctness |
+| Interface Segregation Principle | Copyable, apart from CourseUnitPart (K6) | A class has only the operations that it can perform | Correctness |
+| Dependency Inversion Principle | The interfaces of the repositories are in the domain (K2) | The domain does not depend on the database | Replaceability |
+| Don't Repeat Yourself | `validation.hpp` and `findCourseUnit.hpp` | A check that several classes need is in one place | Correctness |
