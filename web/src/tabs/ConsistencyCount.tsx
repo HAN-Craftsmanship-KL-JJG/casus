@@ -19,6 +19,10 @@ export function ConsistencyCount({ courseUnit }: { courseUnit: CourseUnit }) {
   );
   const { state } = useApi(load);
 
+  // Keeps the space free, so the tabs do not move when the number comes.
+  if (state.kind === "loading") {
+    return <span className="count loading" />;
+  }
   // The tab shows the error when the check fails.
   if (state.kind !== "loaded" || state.data.length === 0) {
     return null;

@@ -137,6 +137,14 @@ nav a.active {
   font-size: 13px;
 }
 
+.count.loading {
+  visibility: hidden;
+}
+
+.count.loading::before {
+  content: "0";
+}
+
 .heading {
   display: flex;
   flex-wrap: wrap;
@@ -456,5 +464,36 @@ fieldset {
 
   h1 {
     font-size: 28px;
+  }
+
+  .heading {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .heading h1 {
+    margin-bottom: 0;
+  }
+
+  /* Lets a long word in the heading break, instead of making the page wider. */
+  .heading > :first-child {
+    min-width: 0;
+  }
+
+  /* The text of this button lines up with the edge, because it has no border. */
+  .heading > .danger {
+    margin-right: -12px;
+  }
+
+  /* The name on the first line, and the two numbers next to each other. */
+  .summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+  }
+
+  .summary > :first-child {
+    grid-column: 1 / -1;
   }
 }
