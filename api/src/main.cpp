@@ -17,6 +17,8 @@
 #include "ManageCourseUnitHandler.hpp"
 #include "PostgresCourseUnitRepository.hpp"
 #include "PostgresProgrammeRepository.hpp"
+#include "SharePartController.hpp"
+#include "SharePartHandler.hpp"
 #include "ViewCoverageController.hpp"
 #include "ViewCoverageHandler.hpp"
 #include "routes.hpp"
@@ -86,6 +88,10 @@ int main() {
             checkConsistency
         };
         icde::rest::registerRoutes(checkConsistencyController);
+
+        icde::application::SharePartHandler sharePart{courseUnits};
+        icde::rest::SharePartController sharePartController{sharePart};
+        icde::rest::registerRoutes(sharePartController);
 
         icde::rest::registerGeneralRoutes();
 
