@@ -548,6 +548,7 @@ fieldset {
   }
 
   /* Each row of a table becomes a card. Table.tsx gives the headings of the columns. */
+  colgroup,
   thead {
     display: none;
   }

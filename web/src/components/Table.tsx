@@ -11,9 +11,12 @@ interface TableProps {
   // Adds a last column for the buttons of a row.
   // It is at the right edge, so the buttons of all tables on a page line up.
   hasActions?: boolean;
+  // The width of each column in CSS, for tables below each other that have to line up.
+  // Without it, the browser chooses the widths from the texts.
+  widths?: string[];
 }
 
-export function Table({ columns, rows, empty, hasActions = false }: TableProps) {
+export function Table({ columns, rows, empty, hasActions = false, widths }: TableProps) {
   const { t } = useTranslation();
   const headings = hasActions ? [...columns, t("Actions")] : columns;
 
@@ -29,6 +32,11 @@ export function Table({ columns, rows, empty, hasActions = false }: TableProps) 
   return (
     <div className={hasActions ? "table-box has-actions" : "table-box"}>
       <table style={labels}>
+        <colgroup>
+          {widths?.map((width, index) => (
+            <col key={columns[index]} style={{ width }} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
             {headings.map((column) => (

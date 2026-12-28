@@ -18,6 +18,7 @@ import { PartStatus } from "./PartStatus";
 import type { CourseUnitProps, TabProps } from "./tab";
 
 const columns: Text[] = ["Code", "Name", "Weight", "Minimum", "Explanation", "Learning outcomes"];
+const widths = ["11%", "20%", "10%", "10%", "auto", "14%"];
 
 export function RubricTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
@@ -83,6 +84,7 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
       <PartStatus part={dimension} />
       <Table
         columns={columns.map((column) => t(column))}
+        widths={widths}
         hasActions={isEditing}
         empty={t("There are no criteria yet.")}
         rows={dimension.criteria.map((criterion) => (
