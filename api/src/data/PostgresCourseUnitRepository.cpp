@@ -17,6 +17,7 @@
 #include "CourseUnitLoader.hpp"
 #include "CourseUnitPart.hpp"
 #include "Criterion.hpp"
+#include "LearningOutcome.hpp"
 #include "Lesson.hpp"
 #include "OutcomeUnit.hpp"
 #include "Planning.hpp"
@@ -55,6 +56,18 @@ const std::map<std::string, std::string>& updates() {
             "DISTINCT FROM $2",
         },
         {
+            "LearningOutcome.number",
+            "UPDATE learning_outcome SET number = $3::text::integer "
+            "WHERE part_id::text = $1 "
+            "AND number::text IS NOT DISTINCT FROM $2",
+        },
+        {
+            "LearningOutcome.description",
+            "UPDATE learning_outcome SET description = $3 "
+            "WHERE part_id::text = $1 "
+            "AND description IS NOT DISTINCT FROM $2",
+        },
+        {
             "CourseUnitPart.shared",
             "UPDATE part SET shared = $3::text::boolean "
             "WHERE part_id::text = $1 "
@@ -85,9 +98,47 @@ std::string storeCourseUnitRow(
     return rows.at(0).at("course_unit_id").as<std::string>();
 }
 
+// Gives the id, because a new learning outcome needs the id of its outcome
+// unit (Foreign Key Mapping).
+std::string storeOutcomeUnitRow(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::OutcomeUnit& outcomeUnit
+) {
+    if (!outcomeUnit.id().empty()) {
+        return outcomeUnit.id();
+    }
+    const auto rows = database.execSqlSync(
+        "INSERT INTO outcome_unit (name, credits, course_unit_id) "
+        "VALUES ($1, $2, $3) RETURNING outcome_unit_id",
+        outcomeUnit.name(),
+        outcomeUnit.credits(),
+        courseUnitId
+    );
+    return rows.at(0).at("outcome_unit_id").as<std::string>();
+}
+
 // One statement for both tables of a part (Class Table Inheritance).
 // The WITH part makes the row in part, and its new id goes into
 // the row of the kind.
+void storeLearningOutcome(
+    drogon::orm::DbClient& database,
+    const std::string& outcomeUnitId,
+    const domain::LearningOutcome& learningOutcome
+) {
+    database.execSqlSync(
+        R"(WITH added AS (INSERT INTO part DEFAULT VALUES RETURNING part_id)
+           INSERT INTO learning_outcome
+               (part_id, number, description, outcome_unit_id)
+           SELECT part_id, $1::integer, $2::text, $3::text::uuid
+           FROM added)",
+        learningOutcome.number(),
+        learningOutcome.description(),
+        outcomeUnitId
+    );
+}
+
+// Two tables in one statement, as in storeLearningOutcome.
 void storeLesson(
     drogon::orm::DbClient& database,
     const std::string& courseUnitId,
@@ -249,14 +300,20 @@ void PostgresCourseUnitRepository::save(const domain::CourseUnit& courseUnit) {
             const std::string courseUnitId =
                 storeCourseUnitRow(transaction, courseUnit);
             for (const auto& outcomeUnit : courseUnit.outcomeUnits()) {
-                if (outcomeUnit->id().empty()) {
-                    transaction.execSqlSync(
-                        "INSERT INTO outcome_unit (name, credits, "
-                        "course_unit_id) VALUES ($1, $2, $3)",
-                        outcomeUnit->name(),
-                        outcomeUnit->credits(),
-                        courseUnitId
-                    );
+                const std::string outcomeUnitId = storeOutcomeUnitRow(
+                    transaction,
+                    courseUnitId,
+                    *outcomeUnit
+                );
+                for (const auto& learningOutcome :
+                     outcomeUnit->learningOutcomes()) {
+                    if (learningOutcome->id().empty()) {
+                        storeLearningOutcome(
+                            transaction,
+                            outcomeUnitId,
+                            *learningOutcome
+                        );
+                    }
                 }
             }
             for (const auto& lesson : courseUnit.planning().ownLessons()) {
@@ -327,6 +384,15 @@ void PostgresCourseUnitRepository::remove(
             );
         }
     );
+}
+
+// The table part has a row for each kind of part, and the row of the kind
+// goes with it (Class Table Inheritance).
+// The database refuses a part that another course unit reuses (BR13).
+void PostgresCourseUnitRepository::removePart(
+    const domain::CourseUnitPart& part
+) {
+    database_->execSqlSync("DELETE FROM part WHERE part_id = $1", part.id());
 }
 
 void PostgresCourseUnitRepository::removeOutcomeUnit(

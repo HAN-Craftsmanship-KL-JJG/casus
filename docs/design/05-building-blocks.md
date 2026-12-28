@@ -277,10 +277,12 @@ The names of the use cases are in the
 
 Removing works like this:
 
-- A learning outcome, dimension, lesson or assessment: ManageCourseUnitHandler.removePart and
-  CourseUnit.remove.
+- A learning outcome, dimension, lesson or assessment: ManageCourseUnitHandler.removePart,
+  CourseUnit.remove and CourseUnitRepository.removePart.
   One operation is enough, because each of them is a CourseUnitPart.
-  CourseUnit passes the question on to Rubric and Planning (K9).
+  CourseUnit passes the question on to OutcomeUnit, Rubric and Planning (K9).
+  It refuses to remove the only learning outcome of a criterion, because a criterion tests at least
+  one ([Associations](08-concepts.md#associations)).
 - A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion and
   Dimension.removeCriterion.
 - An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit,

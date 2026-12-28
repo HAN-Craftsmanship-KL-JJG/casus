@@ -95,6 +95,10 @@ public:
         deleted_.push_back(courseUnit.code());
     }
 
+    void removePart(const domain::CourseUnitPart& part) override {
+        deleted_.push_back(part.id());
+    }
+
     void removeOutcomeUnit(const domain::OutcomeUnit& outcomeUnit) override {
         deleted_.push_back(outcomeUnit.name());
     }
