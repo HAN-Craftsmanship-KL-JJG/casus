@@ -21,6 +21,8 @@ tags:
     description: UC01 and UC02, course units and their learning outcomes.
   - name: Rubric
     description: UC03, dimensions and criteria.
+  - name: Planning
+    description: UC04 and UC11, lessons and assessments.
   - name: Login
     description: The logged-in user.
 
@@ -427,6 +429,184 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /api/course-units/{code}/criteria:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    get:
+      operationId: getCriteria
+      summary: The own and reused criteria of a course unit.
+      description: Calls ManagePlanningHandler.getCriteria.
+      tags: [Planning]
+      responses:
+        "200":
+          description: The criteria to choose from.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Criterion"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/lessons:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    post:
+      operationId: addLesson
+      summary: Add a lesson.
+      description: Calls ManagePlanningHandler.addLesson.
+      tags: [Planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewLesson"
+      responses:
+        "201":
+          description: |
+            Violations of the saved part.
+            An empty list means none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/lessons/{partId}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/partId"
+    patch:
+      operationId: changeLesson
+      summary: Change one field of a lesson.
+      description: |
+        Refuses the change when another user changed the field (K8).
+        The fields are name, week and description.
+      tags: [Planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Change"
+      responses:
+        "200":
+          description: |
+            Violations of the saved part.
+            An empty list means none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/assessments:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    post:
+      operationId: addAssessment
+      summary: Add an assessment.
+      description: Calls ManagePlanningHandler.addAssessment.
+      tags: [Planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewAssessment"
+      responses:
+        "201":
+          description: |
+            Violations of the saved part.
+            An empty list means none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/assessments/{partId}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/partId"
+    patch:
+      operationId: changeAssessment
+      summary: Change one field of an assessment.
+      description: |
+        Refuses the change when another user changed the field (K8).
+        The fields are name, startWeek and deadlineWeek.
+      tags: [Planning]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Change"
+      responses:
+        "200":
+          description: |
+            Violations of the saved part.
+            An empty list means none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
   /api/user:
     get:
       operationId: getUser
@@ -806,6 +986,18 @@ components:
         newValue:
           type: string
           examples: [Sequence diagrams in UML]
+
+    Violation:
+      description: A violation of a consistency rule.
+      type: object
+      required: [rule, message]
+      properties:
+        rule:
+          type: string
+          examples: [BR2]
+        message:
+          type: string
+          examples: [The lesson does not contribute to a criterion.]
 
     Error:
       type: object
