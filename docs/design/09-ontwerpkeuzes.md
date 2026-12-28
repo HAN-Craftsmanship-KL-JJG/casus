@@ -345,8 +345,8 @@ Alternatieven:
   Een gekopieerde leeruitkomst heeft een EVL en een nieuw nummer nodig (BR9).
   Een gekopieerd criterium verliest zijn leeruitkomsten, terwijl het er minstens één toetst.
 
-Keuze: een interface Kopieerbaar met de operatie kopieerNaar(owe), die Les en Toetsmoment elk op
-hun eigen manier uitwerken (Polymorphism).
+Keuze: een interface Kopieerbaar met de operatie kopieerNaar(planning), die Les en Toetsmoment
+elk op hun eigen manier uitwerken (Polymorphism).
 
 - Stap 2: HergebruikOnderdeelHandler.geefGedeeldeOnderdelen haalt de gedeelde onderdelen op die
   de OWE nog niet bevat (OWE.bevat).
