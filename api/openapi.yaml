@@ -27,6 +27,10 @@ tags:
     description: UC05, the consistency rules.
   - name: Documents
     description: UC06, PDF and Word documents.
+  - name: Reuse
+    description: UC07, reuse of shared parts.
+  - name: Sharing
+    description: UC09, parts for other course units.
   - name: Login
     description: The logged-in user.
 
@@ -321,6 +325,25 @@ paths:
           $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/parts/{partId}/shared:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/partId"
+    put:
+      operationId: sharePart
+      summary: Share a part with the other course units.
+      description: Calls SharePartHandler.share.
+      tags: [Sharing]
+      responses:
+        "200":
+          description: The part is shared.
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "500":
           $ref: "#/components/responses/ServerError"
 
@@ -671,6 +694,81 @@ paths:
               schema:
                 type: string
                 format: binary
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/shared-parts:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    get:
+      operationId: getSharedParts
+      summary: The shared parts that the course unit does not have yet.
+      description: Calls ReusePartHandler.getSharedParts.
+      tags: [Reuse]
+      responses:
+        "200":
+          description: The shared parts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SharedPart"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/reused-parts/{partId}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/partId"
+    put:
+      operationId: reusePart
+      summary: Reuse a shared part as a reference.
+      description: |
+        Calls ReusePartHandler.reusePart.
+        Status 404 when the original is removed (UC07, 4A).
+      tags: [Reuse]
+      responses:
+        "200":
+          description: The course unit has the part.
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/copies:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    post:
+      operationId: copyPart
+      summary: Add a copy of a shared lesson or assessment.
+      description: |
+        Calls ReusePartHandler.copyPart.
+        Status 422 when the week does not fit (UC07, 3A2A).
+      tags: [Reuse]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewCopy"
+      responses:
+        "201":
+          description: The copy is added, without criteria.
         "400":
           $ref: "#/components/responses/InvalidMessage"
         "401":
@@ -1132,6 +1230,38 @@ components:
           items:
             type: string
           examples: [[learning outcomes]]
+
+    PartKind:
+      description: The kinds of part.
+      type: string
+      enum: [LEARNING_OUTCOME, DIMENSION, LESSON, ASSESSMENT]
+
+    SharedPart:
+      type: object
+      required: [id, kind, name, copyable]
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples: [944b38b5-9d44-48ca-b9cb-643ff72b0151]
+        kind:
+          $ref: "#/components/schemas/PartKind"
+        name:
+          description: The name, or the description of a learning outcome.
+          type: string
+          examples: [Sequence diagrams]
+        copyable:
+          description: Only a lesson or assessment can be copied (K6).
+          type: boolean
+
+    NewCopy:
+      type: object
+      required: [partId]
+      properties:
+        partId:
+          type: string
+          format: uuid
+          examples: [944b38b5-9d44-48ca-b9cb-643ff72b0151]
 
     Error:
       type: object
