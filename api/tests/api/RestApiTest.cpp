@@ -17,6 +17,7 @@ constexpr int succeeded = 200;
 constexpr int created = 201;
 constexpr int deleted = 204;
 constexpr int badMessage = 400;
+constexpr int notAllowed = 403;
 constexpr int notFound = 404;
 constexpr int conflict = 409;
 constexpr int invalidInput = 422;
@@ -45,7 +46,12 @@ protected:
         if (url == nullptr) {
             GTEST_SKIP() << "API_URL is not set, so there is no API to test";
         }
-        api_ = std::make_unique<icde::tests::ApiClient>(url);
+        url_ = url;
+        // One account can have several roles.
+        api_ = std::make_unique<icde::tests::ApiClient>(
+            url_,
+            "course-developer,programme-coordinator,functional-administrator"
+        );
         cleanUp();
         ASSERT_EQ(createCourseUnit("API-A"), created);
         ASSERT_EQ(createCourseUnit("API-B"), created);
@@ -59,6 +65,13 @@ protected:
 
     [[nodiscard]] const icde::tests::ApiClient& api() const {
         return *api_;
+    }
+
+    // The API for a user with only this group.
+    [[nodiscard]] icde::tests::ApiClient apiFor(
+        const std::string& group
+    ) const {
+        return {url_, group};
     }
 
     [[nodiscard]] int createCourseUnit(const std::string& code) const {
@@ -108,6 +121,7 @@ private:
         (void)api_->remove(unitA());
     }
 
+    std::string url_;
     std::unique_ptr<icde::tests::ApiClient> api_;
 };
 
@@ -310,4 +324,47 @@ TEST_F(RestApiTest, ManagesADocumentTemplate) {
     EXPECT_EQ(second.status, invalidInput);
     EXPECT_EQ(changed.status, succeeded);
     EXPECT_GE(documentTemplates.size(), 2);
+}
+
+// The roles of the actors (C1).
+TEST_F(RestApiTest, LetsAGuestReadAndChangeNothing) {
+    addRubric();
+    const auto guest = apiFor("guest");
+
+    EXPECT_EQ(guest.get(unitA()).status, succeeded);
+    EXPECT_EQ(guest.get(unitA("/violations")).status, succeeded);
+    EXPECT_EQ(guest.get("/api/programmes/HBO-ICT/coverage").status, succeeded);
+
+    const auto refused = guest.remove(unitA());
+    EXPECT_EQ(refused.status, notAllowed);
+    EXPECT_FALSE(refused.json["message"].asString().empty());
+    EXPECT_EQ(api().get(unitA()).status, succeeded);
+}
+
+TEST_F(RestApiTest, LetsEachRoleDoOnlyItsOwnUseCases) {
+    const auto lessonId = addLesson();
+    const auto share = unitA("/parts/" + lessonId + "/shared");
+    const auto developer = apiFor("course-developer");
+    const auto coordinator = apiFor("programme-coordinator");
+    const auto administrator = apiFor("functional-administrator");
+
+    EXPECT_EQ(developer.put(share).status, notAllowed);
+    EXPECT_EQ(administrator.put(share).status, notAllowed);
+    EXPECT_EQ(coordinator.put(share).status, succeeded);
+
+    // An empty message is refused after the check of the role.
+    const std::string documentTemplates = "/api/document-templates";
+    EXPECT_EQ(developer.post(documentTemplates, "{}").status, notAllowed);
+    EXPECT_EQ(coordinator.post(documentTemplates, "{}").status, notAllowed);
+    EXPECT_EQ(administrator.post(documentTemplates, "{}").status, badMessage);
+
+    EXPECT_EQ(coordinator.remove(unitA()).status, notAllowed);
+    EXPECT_EQ(administrator.remove(unitA()).status, notAllowed);
+    EXPECT_EQ(developer.remove(unitA()).status, deleted);
+}
+
+TEST_F(RestApiTest, RefusesAnAccountWithoutARole) {
+    // The team group is no role.
+    EXPECT_EQ(apiFor("developers").get(unitA()).status, notAllowed);
+    EXPECT_EQ(apiFor("").get(unitA()).status, notAllowed);
 }

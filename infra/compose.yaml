@@ -225,7 +225,7 @@ services:
       OAUTH2_PROXY_CLIENT_ID: icde
       OAUTH2_PROXY_CLIENT_SECRET: ${ICDE_OIDC_SECRET:?Set ICDE_OIDC_SECRET in .env}
       OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
-      # Pocket ID lets only the groups icde and developers log in, see setup.sh.
+      # Pocket ID lets only the role groups and developers log in, see setup.sh.
       OAUTH2_PROXY_SCOPE: openid email profile groups
       OAUTH2_PROXY_EMAIL_DOMAINS: "*"
       # Go straight to Pocket ID, without a page with a login button.

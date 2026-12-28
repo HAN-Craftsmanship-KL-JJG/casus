@@ -9,6 +9,7 @@
 #include <json/value.h>
 
 #include <functional>
+#include <map>
 #include <string>
 #include <utility>
 
@@ -21,6 +22,7 @@
 #include "ReusePartController.hpp"
 #include "SharePartController.hpp"
 #include "ViewCoverageController.hpp"
+#include "access.hpp"
 #include "answer.hpp"
 #include "status.hpp"
 #include "user.hpp"
@@ -35,7 +37,6 @@ using Callback = std::function<void(const drogon::HttpResponsePtr&)>;
 constexpr int succeeded = 200;
 constexpr int created = 201;
 constexpr int deleted = 204;
-constexpr int notLoggedIn = 401;
 
 // An Answer as a response of Drogon.
 drogon::HttpResponsePtr makeResponse(const Answer& answer) {
@@ -79,37 +80,46 @@ const Json::Value& readMessage(const Request& request) {
     return *message;
 }
 
-// Tells Drogon which action answers the method and the path.
+// The roles of each operation. addRoute fills it before the server starts,
+// and after that nothing changes it, so the threads can share it.
+std::map<std::pair<drogon::HttpMethod, std::string>, Roles>& allowedRoles() {
+    static std::map<std::pair<drogon::HttpMethod, std::string>, Roles> roles;
+    return roles;
+}
+
+// Tells Drogon which action answers the method and the path, and which roles
+// may call it. The roles are a parameter, so no operation can forget them.
 // Drogon gives the action the text at each {name} of the
 // path, in the same order.
 template <typename Action>
 void addRoute(
     drogon::HttpMethod method,
     const std::string& path,
+    const Roles& roles,
     Action&& action
 ) {
+    allowedRoles()[{method, path}] = roles;
     drogon::app().registerHandler(path, std::forward<Action>(action), {method});
+}
+
+// The user that the proxy has logged in, from its headers. See docs/login.md.
+LoggedInUser readUser(const Request& request) {
+    return {
+        .id = request->getHeader("X-Auth-Request-User"),
+        .email = request->getHeader("X-Auth-Request-Email"),
+        .name = request->getHeader("X-Auth-Request-Preferred-Username"),
+        .groups = request->getHeader("X-Auth-Request-Groups"),
+    };
 }
 
 void status(const Request& /*request*/, Callback&& callback) {
     answerJson(std::move(callback), &makeStatus);
 }
 
-// The user that the proxy has logged in, from its headers. See docs/login.md.
 void user(const Request& request, Callback&& callback) {
-    const LoggedInUser user{
-        .id = request->getHeader("X-Auth-Request-User"),
-        .email = request->getHeader("X-Auth-Request-Email"),
-        .name = request->getHeader("X-Auth-Request-Preferred-Username"),
-        .groups = request->getHeader("X-Auth-Request-Groups"),
-    };
-    // No header: the request did not pass the login.
-    if (user.id.empty()) {
-        const Callback respond = std::move(callback);
-        respond(makeResponse({.status = notLoggedIn, .body = {}}));
-        return;
-    }
-    answerJson(std::move(callback), [&user] { return makeUser(user); });
+    answerJson(std::move(callback), [&request] {
+        return makeUser(readUser(request));
+    });
 }
 
 // The routes of UC02, apart from those of UC01 to keep each function short.
@@ -117,6 +127,7 @@ void registerLearningOutcomeRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units/{code}/learning-outcomes",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -131,6 +142,7 @@ void registerLearningOutcomeRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Patch,
         "/api/course-units/{code}/learning-outcomes/{partId}",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -147,6 +159,7 @@ void registerLearningOutcomeRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Delete,
         "/api/course-units/{code}/parts/{partId}",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -162,15 +175,41 @@ void registerLearningOutcomeRoutes(ManageCourseUnitController& controller) {
 
 } // namespace
 
+void registerAccessCheck() {
+    drogon::app().registerPreHandlingAdvice(
+        [](const Request& request,
+           Callback&& callback,
+           std::function<void()>&& callNext) {
+            const Callback respond = std::move(callback);
+            const auto next = std::move(callNext);
+            const auto operation = allowedRoles().find(
+                {request->method(), std::string{request->matchedPathPattern()}}
+            );
+            // Refuses an operation that is not in the list, so a mistake
+            // closes the API and does not open it.
+            const auto refusal = refuse(
+                readUser(request),
+                operation == allowedRoles().end() ? Roles{} : operation->second
+            );
+            if (refusal) {
+                respond(makeResponse(*refusal));
+            } else {
+                next();
+            }
+        }
+    );
+}
+
 void registerGeneralRoutes() {
-    addRoute(drogon::Get, "/api/status", &status);
-    addRoute(drogon::Get, "/api/user", &user);
+    addRoute(drogon::Get, "/api/status", everyRole(), &status);
+    addRoute(drogon::Get, "/api/user", everyRole(), &user);
 }
 
 void registerRoutes(const ViewCoverageController& controller) {
     addRoute(
         drogon::Get,
         "/api/programmes",
+        everyRole(),
         [&controller](const Request& /*request*/, Callback&& callback) {
             answerJson(std::move(callback), [&] {
                 return controller.getProgrammes();
@@ -181,6 +220,7 @@ void registerRoutes(const ViewCoverageController& controller) {
     addRoute(
         drogon::Get,
         "/api/programmes/{programmeName}/coverage",
+        {Role::PROGRAMME_COORDINATOR, Role::GUEST},
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -197,6 +237,7 @@ void registerRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Get,
         "/api/programmes/{programmeName}/course-units",
+        everyRole(),
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -211,6 +252,7 @@ void registerRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units",
+        {Role::COURSE_DEVELOPER},
         [&controller](const Request& request, Callback&& callback) {
             change(std::move(callback), created, [&] {
                 controller.createCourseUnit(readMessage(request));
@@ -221,6 +263,7 @@ void registerRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Get,
         "/api/course-units/{code}",
+        everyRole(),
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -235,6 +278,7 @@ void registerRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Patch,
         "/api/course-units/{code}",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -249,6 +293,7 @@ void registerRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Delete,
         "/api/course-units/{code}",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -263,6 +308,7 @@ void registerRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units/{code}/outcome-units",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -277,6 +323,7 @@ void registerRoutes(ManageCourseUnitController& controller) {
     addRoute(
         drogon::Delete,
         "/api/course-units/{code}/outcome-units/{outcomeUnitName}",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -296,6 +343,7 @@ void registerRoutes(ManageRubricController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units/{code}/dimensions",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -310,6 +358,7 @@ void registerRoutes(ManageRubricController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units/{code}/dimensions/{dimensionName}/criteria",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -330,6 +379,7 @@ void registerRoutes(ManageRubricController& controller) {
     addRoute(
         drogon::Patch,
         criterionPath,
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -350,6 +400,7 @@ void registerRoutes(ManageRubricController& controller) {
     addRoute(
         drogon::Delete,
         criterionPath,
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -368,6 +419,7 @@ void registerRoutes(ManagePlanningController& controller) {
     addRoute(
         drogon::Get,
         "/api/course-units/{code}/criteria",
+        everyRole(),
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -382,6 +434,7 @@ void registerRoutes(ManagePlanningController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units/{code}/lessons",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -400,6 +453,7 @@ void registerRoutes(ManagePlanningController& controller) {
     addRoute(
         drogon::Patch,
         "/api/course-units/{code}/lessons/{partId}",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -416,6 +470,7 @@ void registerRoutes(ManagePlanningController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units/{code}/assessments",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -434,6 +489,7 @@ void registerRoutes(ManagePlanningController& controller) {
     addRoute(
         drogon::Patch,
         "/api/course-units/{code}/assessments/{partId}",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -452,6 +508,7 @@ void registerRoutes(const CheckConsistencyController& controller) {
     addRoute(
         drogon::Get,
         "/api/course-units/{code}/violations",
+        {Role::COURSE_DEVELOPER, Role::GUEST},
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -469,6 +526,7 @@ void registerRoutes(SharePartController& controller) {
     addRoute(
         drogon::Put,
         "/api/course-units/{code}/parts/{partId}/shared",
+        {Role::PROGRAMME_COORDINATOR},
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -486,6 +544,7 @@ void registerRoutes(ReusePartController& controller) {
     addRoute(
         drogon::Get,
         "/api/course-units/{code}/shared-parts",
+        everyRole(),
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -502,6 +561,7 @@ void registerRoutes(ReusePartController& controller) {
     addRoute(
         drogon::Put,
         "/api/course-units/{code}/reused-parts/{partId}",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& /*request*/,
             Callback&& callback,
@@ -518,6 +578,7 @@ void registerRoutes(ReusePartController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units/{code}/copies",
+        {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -534,6 +595,7 @@ void registerRoutes(GenerateDocumentController& controller) {
     addRoute(
         drogon::Get,
         "/api/document-templates",
+        everyRole(),
         [&controller](const Request& /*request*/, Callback&& callback) {
             answerJson(std::move(callback), [&] {
                 return controller.getTemplates();
@@ -544,6 +606,7 @@ void registerRoutes(GenerateDocumentController& controller) {
     addRoute(
         drogon::Post,
         "/api/course-units/{code}/documents",
+        {Role::COURSE_DEVELOPER, Role::GUEST},
         [&controller](
             const Request& request,
             Callback&& callback,
@@ -571,6 +634,7 @@ void registerRoutes(ManageDocumentTemplateController& controller) {
     addRoute(
         drogon::Post,
         "/api/document-templates",
+        {Role::FUNCTIONAL_ADMINISTRATOR},
         [&controller](const Request& request, Callback&& callback) {
             change(std::move(callback), created, [&] {
                 controller.addTemplate(readMessage(request));
@@ -581,6 +645,7 @@ void registerRoutes(ManageDocumentTemplateController& controller) {
     addRoute(
         drogon::Patch,
         "/api/document-templates/{templateName}",
+        {Role::FUNCTIONAL_ADMINISTRATOR},
         [&controller](
             const Request& request,
             Callback&& callback,

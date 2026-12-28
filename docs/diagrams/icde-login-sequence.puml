@@ -22,7 +22,7 @@ proxy -> o2p : /oauth2/start
 o2p --> browser : redirect to Pocket ID, with a PKCE challenge
 browser -> pocket : /authorize
 user -> pocket : passkey
-pocket -> pocket : user in the group icde or developers?
+pocket -> pocket : user in a role group or developers?
 pocket --> browser : redirect to /oauth2/callback, with a code
 browser -> proxy : /oauth2/callback, with the code
 proxy -> o2p : /oauth2/callback
@@ -36,10 +36,11 @@ proxy -> proxy : remove X-Auth-Request-* headers
 proxy -> o2p : /oauth2/auth, with the cookie
 opt cookie older than 5 minutes
   o2p -> pocket : renew with the refresh token
-  pocket -> pocket : account active, user still in icde or developers?
+  pocket -> pocket : account active, user still in a role group or developers?
   pocket --> o2p : new tokens, or refused
 end
 o2p --> proxy : 202, with X-Auth-Request-User, -Email,\n-Preferred-Username and -Groups
 proxy -> icde : the request, with these headers
-icde --> browser : the user as JSON
+icde -> icde : does a group give a role\nthat may call this operation?
+icde --> browser : the user as JSON, or 403
 @enduml

@@ -30,6 +30,10 @@ void registerRoutes(ReusePartController& controller);
 void registerRoutes(GenerateDocumentController& controller);
 void registerRoutes(ManageDocumentTemplateController& controller);
 
+// Lets Drogon check the roles of the user before each action (C1).
+// In one place in front of all actions, so a controller needs no check.
+void registerAccessCheck();
+
 // The routes that belong to no use case: the version and the logged-in user.
 void registerGeneralRoutes();
 

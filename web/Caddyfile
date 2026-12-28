@@ -14,7 +14,11 @@
 		}
 		respond @other_site 403
 
-		reverse_proxy api:8080
+		reverse_proxy api:8080 {
+			# Only on a laptop: the fixed user of laptop-user.caddy.
+			# On the server this folder does not exist, and the proxy sets the user.
+			import /etc/caddy/laptop/*
+		}
 	}
 	handle {
 		root * /srv

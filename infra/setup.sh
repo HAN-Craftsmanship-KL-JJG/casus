@@ -88,7 +88,12 @@ group() {
 }
 
 # Who may log in to what. docs/server.md explains the groups.
-group icde ICDE "icde"
+# The first four are the roles in ICDE, see docs/login.md.
+# Their names are also in api/src/rest/access.cpp.
+group course-developer "Course developer" "icde"
+group programme-coordinator "Programme coordinator" "icde"
+group functional-administrator "Functional administrator" "icde"
+group guest Guest "icde"
 group developers Developers "icde beszel pgadmin"
 
 # Pocket ID: mark every email address as verified.

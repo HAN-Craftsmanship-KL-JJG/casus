@@ -7,8 +7,25 @@
 #include <cstddef>
 #include <iostream>
 #include <string>
+#include <vector>
 
 namespace icde::rest {
+
+std::vector<std::string> splitGroups(const std::string& groups) {
+    std::vector<std::string> names;
+    std::size_t begin = 0;
+    while (begin < groups.size()) {
+        std::size_t end = groups.find(',', begin);
+        if (end == std::string::npos) {
+            end = groups.size();
+        }
+        if (end > begin) {
+            names.push_back(groups.substr(begin, end - begin));
+        }
+        begin = end + 1;
+    }
+    return names;
+}
 
 Json::Value makeUser(const LoggedInUser& user) {
     std::cout << "rest: makeUser answers GET /api/user" << '\n' << std::flush;
@@ -16,19 +33,9 @@ Json::Value makeUser(const LoggedInUser& user) {
     answer["id"] = user.id;
     answer["email"] = user.email;
     answer["name"] = user.name;
-
-    // "icde,admins" becomes ["icde", "admins"].
     answer["groups"] = Json::Value{Json::arrayValue};
-    std::size_t begin = 0;
-    while (begin < user.groups.size()) {
-        std::size_t end = user.groups.find(',', begin);
-        if (end == std::string::npos) {
-            end = user.groups.size();
-        }
-        if (end > begin) {
-            answer["groups"].append(user.groups.substr(begin, end - begin));
-        }
-        begin = end + 1;
+    for (const auto& name : splitGroups(user.groups)) {
+        answer["groups"].append(name);
     }
     return answer;
 }

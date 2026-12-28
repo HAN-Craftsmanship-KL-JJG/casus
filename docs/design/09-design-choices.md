@@ -210,7 +210,7 @@ Choice: Pocket ID and OAuth2 Proxy handle the login, in front of the web server.
 - Pocket ID stores the accounts, and users log in with a passkey.
 - The proxy asks OAuth2 Proxy at each request if the user is logged in.
   Then the proxy passes on the user and their groups in headers.
-- The rest layer reads the user from those headers.
+- The rest layer reads the user from those headers, and checks the role per system operation (C1).
   Application and domain get a normal value, without Drogon (A1).
 - ICDE contains no login code, and the token does not reach the browser.
 
@@ -268,6 +268,9 @@ operations.
 
 Use cases of different actors change for different reasons, so they share no handler
 (Single Responsibility Principle).
+The guest is the exception: it has no use case of its own, and shares UC05, UC06 and UC08 with
+another actor.
+So the check of the role is per system operation and not per handler (C1).
 
 ### K2 Repositories find the objects
 

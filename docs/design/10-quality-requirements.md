@@ -22,7 +22,7 @@ This table does the same for the requirements from the case and the wishes of th
 | Share parts within HBO-ICT | CourseUnitPart.share, CourseUnitPart.reuseIn (K6) | Designed |
 | Overview of the coverage | Programme.determineCoverage, Coverage.merge | Designed |
 | Extensible | A new rule is a new class, a new template is data | Designed |
-| Login by ICDE itself | Pocket ID and OAuth2 Proxy (A7), roles: see C1 | Built, roles open |
+| Login by ICDE itself | Pocket ID and OAuth2 Proxy (A7), a role per system operation (C1) | Built |
 | Iterative Grading | None, ICDE records no grades | Outside the prototype |
 | Connection with Brightspace, Osiris | None, the prototype has no connection | Outside the prototype |
 

@@ -8,6 +8,7 @@ skinparam defaultFontName Helvetica
 actor "Course developer" as developer
 actor "Programme\ncoordinator" as coordinator
 actor "Functional\nadministrator" as administrator
+actor "Guest" as guest
 
 rectangle ICDE {
   usecase "Manage course unit" as UC01 <<CRUD>>
@@ -36,4 +37,8 @@ coordinator -- UC08
 coordinator -- UC09
 
 administrator -- UC10
+
+guest -- UC05
+guest -- UC06
+guest -- UC08
 @enduml

@@ -6,6 +6,7 @@
 #include <json/value.h>
 
 #include <string>
+#include <vector>
 
 namespace icde::rest {
 
@@ -20,6 +21,9 @@ struct LoggedInUser {
     // X-Auth-Request-Groups: group names, separated by commas.
     std::string groups;
 };
+
+// "guest,developers" becomes "guest" and "developers".
+[[nodiscard]] std::vector<std::string> splitGroups(const std::string& groups);
 
 // The answer of GET /api/user.
 Json::Value makeUser(const LoggedInUser& user);
