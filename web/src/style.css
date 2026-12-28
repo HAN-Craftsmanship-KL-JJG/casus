@@ -364,6 +364,26 @@ button:not(.icon-button) .icon {
   height: 16px;
 }
 
+/* Over the page, so nothing moves when it appears. */
+.status {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 2;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--background);
+  transform: translateX(-50%);
+  /* The user can click what is below it. */
+  pointer-events: none;
+}
+
+/* Not "display: none", because a screen reader only follows an element that is on the page. */
+.status:empty {
+  opacity: 0;
+}
+
 /* For a screen reader only. "display: none" would hide it there too. */
 .visually-hidden {
   position: absolute;
