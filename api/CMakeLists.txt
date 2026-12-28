@@ -118,6 +118,8 @@ target_link_libraries(data PUBLIC domain Drogon::Drogon)
 add_library(rest
     src/rest/ViewCoverageController.cpp
     src/rest/ViewCoverageController.hpp
+    src/rest/answer.cpp
+    src/rest/answer.hpp
     src/rest/status.cpp
     src/rest/status.hpp
     src/rest/user.cpp
@@ -140,6 +142,7 @@ add_executable(icde_tests
     tests/domain/ProgrammeTest.cpp
     tests/exampleCourseUnit.hpp
     tests/rest/ViewCoverageControllerTest.cpp
+    tests/rest/answerTest.cpp
     tests/rest/statusTest.cpp
     tests/rest/userTest.cpp)
 # The unit tests need no database, so they do not link data.
