@@ -73,8 +73,10 @@ public:
     const char* field
 );
 
-// Throws a ConflictException when the handler gives false: another user
-// changed the field first (K8).
+// The refusal of a change to a field that another user changed first (K8).
+[[nodiscard]] ConflictException changedByAnotherUser();
+
+// Throws that ConflictException when the handler gives false.
 void requireChanged(bool changed);
 
 } // namespace icde::rest

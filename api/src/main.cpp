@@ -22,6 +22,8 @@
 #include "LessonContributesRule.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ManageCourseUnitHandler.hpp"
+#include "ManagePlanningController.hpp"
+#include "ManagePlanningHandler.hpp"
 #include "ManageRubricController.hpp"
 #include "ManageRubricHandler.hpp"
 #include "PostgresCourseUnitRepository.hpp"
@@ -117,6 +119,18 @@ int main() {
             checkConsistency
         };
         icde::rest::registerRoutes(checkConsistencyController);
+
+        // The same rule objects as above, so a warning while planning and the
+        // check of the whole course unit cannot differ.
+        icde::application::ManagePlanningHandler managePlanning{
+            courseUnits,
+            lessonContributes,
+            assessmentLoad
+        };
+        icde::rest::ManagePlanningController managePlanningController{
+            managePlanning
+        };
+        icde::rest::registerRoutes(managePlanningController);
 
         icde::application::SharePartHandler sharePart{courseUnits};
         icde::rest::SharePartController sharePartController{sharePart};

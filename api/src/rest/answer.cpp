@@ -137,11 +137,15 @@ std::string readKey(const Json::Value& message, const char* field) {
     return key;
 }
 
+ConflictException changedByAnotherUser() {
+    return ConflictException{
+        "Someone else has changed this field in the meantime."
+    };
+}
+
 void requireChanged(bool changed) {
     if (!changed) {
-        throw ConflictException{
-            "Someone else has changed this field in the meantime."
-        };
+        throw changedByAnotherUser();
     }
 }
 

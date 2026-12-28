@@ -127,10 +127,7 @@ Json::Value makeDimensions(const domain::CourseUnit& courseUnit) {
          courseUnit.rubric().listDimensions()) {
         Json::Value json = makePart(courseUnit, *dimension);
         json["name"] = dimension->name();
-        json["criteria"] = Json::Value{Json::arrayValue};
-        for (const auto& criterion : dimension->criteria()) {
-            json["criteria"].append(makeCriterion(*criterion));
-        }
+        json["criteria"] = makeCriteria(dimension->criteria());
         list.append(json);
     }
     return list;
@@ -185,6 +182,14 @@ Json::Value makeCourseUnit(const domain::CourseUnit& courseUnit) {
     json["lessons"] = makeLessons(courseUnit);
     json["assessments"] = makeAssessments(courseUnit);
     return json;
+}
+
+Json::Value makeCriteria(const std::vector<domain::CriterionPtr>& criteria) {
+    Json::Value list{Json::arrayValue};
+    for (const auto& criterion : criteria) {
+        list.append(makeCriterion(*criterion));
+    }
+    return list;
 }
 
 Json::Value makeSharedPart(const domain::CourseUnitPart& part) {

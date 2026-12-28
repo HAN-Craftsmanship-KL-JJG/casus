@@ -6,6 +6,7 @@
 #include "CheckConsistencyController.hpp"
 #include "GenerateDocumentController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "ManagePlanningController.hpp"
 #include "ManageRubricController.hpp"
 #include "ReusePartController.hpp"
 #include "SharePartController.hpp"
@@ -21,6 +22,7 @@ namespace icde::rest {
 void registerRoutes(const ViewCoverageController& controller);
 void registerRoutes(ManageCourseUnitController& controller);
 void registerRoutes(ManageRubricController& controller);
+void registerRoutes(ManagePlanningController& controller);
 void registerRoutes(const CheckConsistencyController& controller);
 void registerRoutes(SharePartController& controller);
 void registerRoutes(ReusePartController& controller);
