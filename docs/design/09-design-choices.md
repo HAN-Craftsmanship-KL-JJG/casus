@@ -598,6 +598,23 @@ Choice: an operation to add one criterion, and an operation to remove one.
 - The handler returns the violations of the part, as when adding.
   Removing the last criterion of a lesson is possible, and gives a violation of BR2.
 
+### K13 The domain checks the length of a code and a name
+
+Problem: the database allows at most 50 characters for a code and 255 for a name.
+A longer text gives status 500, without a message that helps the user.
+
+Alternative: columns of the type `text`, without a maximum.
+Then no check is needed, but a name of any length breaks the screens and the documents.
+
+Choice: the domain checks the length in `domain/validation`, next to `requireNotEmpty`.
+A text that is too long gives an InvalidInputException, so status 422 with a message.
+
+The check counts characters and not bytes, as PostgreSQL does.
+In UTF-8, a letter such as é takes two bytes.
+
+Consequence: the maximum is in the domain and in the database.
+A change of one needs a change of the other.
+
 ## Choices for the sequence diagrams
 
 ### S1 Check next to the data

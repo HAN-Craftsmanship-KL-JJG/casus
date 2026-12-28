@@ -183,6 +183,8 @@ Each rule is a pattern of the data layer, see
 - The code of a course unit is unique (BR8), and so are the number of a learning outcome within its
   outcome unit and the code of a criterion within its dimension.
 - A foreign key in the table of a class has an index, and so has `part_id` in `reused_part`.
+- A code has at most 50 characters and a name at most 255.
+  The domain checks the same maximum, so the user gets a message (K13).
 - `weight`, `minimum_score` and `score` have two decimals.
   The domain uses whole numbers.
 - `parts` of `document_template` is a JSON list, because the order counts and nothing refers to
