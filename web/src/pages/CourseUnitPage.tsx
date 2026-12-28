@@ -96,11 +96,6 @@ function CourseUnitHeading({ courseUnit, reload, tabTitle }: TabProps & { tabTit
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = { path: { code: courseUnit.code } };
-  const editing = {
-    save: (body: Change) => api.PATCH("/api/course-units/{code}", { params, body }),
-    onSaved: reload,
-    onConflict: reload,
-  };
 
   return (
     <>
@@ -115,36 +110,50 @@ function CourseUnitHeading({ courseUnit, reload, tabTitle }: TabProps & { tabTit
           {t("Remove")}
         </ActionButton>
       </div>
-      <dl className="summary">
-        <div>
-          <dt>{t("Name")}</dt>
-          <dd>
-            <EditableField label={t("Name")} field="name" value={courseUnit.name} {...editing} />
-          </dd>
-        </div>
-        <div>
-          <dt>{t("Credits")}</dt>
-          <dd>
-            <EditableField
-              label={t("Credits")}
-              field="credits"
-              value={courseUnit.credits}
-              {...editing}
-            />
-          </dd>
-        </div>
-        <div>
-          <dt>{t("Number of weeks")}</dt>
-          <dd>
-            <EditableField
-              label={t("Number of weeks")}
-              field="numberOfWeeks"
-              value={courseUnit.numberOfWeeks}
-              {...editing}
-            />
-          </dd>
-        </div>
-      </dl>
+      <CourseUnitFields courseUnit={courseUnit} reload={reload} />
     </>
+  );
+}
+
+function CourseUnitFields({ courseUnit, reload }: TabProps) {
+  const { t } = useTranslation();
+  const params = { path: { code: courseUnit.code } };
+  const editing = {
+    save: (body: Change) => api.PATCH("/api/course-units/{code}", { params, body }),
+    onSaved: reload,
+    onConflict: reload,
+  };
+
+  return (
+    <dl className="summary">
+      <div>
+        <dt>{t("Name")}</dt>
+        <dd>
+          <EditableField label={t("Name")} field="name" value={courseUnit.name} {...editing} />
+        </dd>
+      </div>
+      <div>
+        <dt>{t("Credits")}</dt>
+        <dd>
+          <EditableField
+            label={t("Credits")}
+            field="credits"
+            value={courseUnit.credits}
+            {...editing}
+          />
+        </dd>
+      </div>
+      <div>
+        <dt>{t("Number of weeks")}</dt>
+        <dd>
+          <EditableField
+            label={t("Number of weeks")}
+            field="numberOfWeeks"
+            value={courseUnit.numberOfWeeks}
+            {...editing}
+          />
+        </dd>
+      </div>
+    </dl>
   );
 }
