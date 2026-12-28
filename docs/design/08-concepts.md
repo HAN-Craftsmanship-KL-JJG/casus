@@ -186,7 +186,7 @@ Each rule is a pattern of the data layer, see
 - A code has at most 50 characters and a name at most 255.
   The domain checks the same maximum, so the user gets a message (K13).
 - `weight`, `minimum_score` and `score` have two decimals.
-  The domain uses whole numbers.
+  The domain uses whole numbers, from 1 to 999999.
 - `parts` of `document_template` is a JSON list, because the order counts and nothing refers to
   one part of a template.
 

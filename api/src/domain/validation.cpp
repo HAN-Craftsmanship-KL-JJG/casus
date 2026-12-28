@@ -15,6 +15,7 @@ namespace {
 // The same maximums as the columns in db/migrations.
 constexpr std::ptrdiff_t maximumCodeLength = 50;
 constexpr std::ptrdiff_t maximumNameLength = 255;
+constexpr int maximumNumber = 999'999;
 
 // Counts characters, as PostgreSQL does.
 // In UTF-8 a letter such as é has two bytes, and each byte after the
@@ -64,6 +65,12 @@ void requirePositive(const char* field, int value) {
     if (value < 1) {
         throw InvalidInputException{
             std::string{field} + " must be at least 1."
+        };
+    }
+    if (value > maximumNumber) {
+        throw InvalidInputException{
+            std::string{field} + " must be at most " +
+            std::to_string(maximumNumber) + "."
         };
     }
 }

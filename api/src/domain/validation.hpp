@@ -17,6 +17,7 @@ void requireNotEmpty(const char* field, const std::string& value);
 // (design choice K13).
 void requireCode(const char* field, const std::string& value);
 void requireName(const char* field, const std::string& value);
+// At least 1, and not more than a column for a weight or score can hold.
 void requirePositive(const char* field, int value);
 
 } // namespace icde::domain
