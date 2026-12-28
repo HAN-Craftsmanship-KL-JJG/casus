@@ -26,6 +26,9 @@ export function App() {
 
   return (
     <>
+      <a href="#main" className="skip-link">
+        {t("Skip the menu")}
+      </a>
       <header>
         <strong>ICDE</strong>
         <nav>
@@ -38,7 +41,7 @@ export function App() {
         <Login />
         <LanguageChoice />
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<CourseUnitsPage />} />
           <Route path="/course-units/:code/:tab?" element={<CourseUnitPage />} />
