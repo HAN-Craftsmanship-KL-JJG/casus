@@ -48,7 +48,7 @@ function AddDimension({ courseUnit, reload }: CourseUnitProps) {
     });
 
   return (
-    <AddForm secondary title={t("Add a dimension")} send={add} onSaved={reload}>
+    <AddForm title={t("Add a dimension")} send={add} onSaved={reload}>
       <TextField label={t("Name of the dimension")} name="dimensionName" />
       <p>{t("A dimension has at least one criterion. Fill in the first one here.")}</p>
       <CriterionFields courseUnit={courseUnit} />

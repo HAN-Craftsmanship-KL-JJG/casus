@@ -364,32 +364,6 @@ summary {
   cursor: pointer;
 }
 
-/* Opens a form, and looks like a button. The plus replaces the triangle of the browser.
-   The empty text after the slash keeps a screen reader from reading the plus. */
-summary.add {
-  display: inline-block;
-  padding: 6px 10px;
-  border: var(--border);
-  list-style: none;
-}
-
-summary.add::before {
-  content: "+ " / "";
-}
-
-[open] > summary.add::before {
-  content: "− " / "";
-}
-
-summary.add::-webkit-details-marker {
-  display: none;
-}
-
-summary.add:hover {
-  background: var(--text);
-  color: var(--background);
-}
-
 form {
   display: grid;
   /* Without the 0, a list with a long text makes the form wider than a phone. */
