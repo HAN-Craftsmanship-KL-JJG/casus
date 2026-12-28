@@ -207,8 +207,12 @@ gtest_discover_tests(icde_tests)
 # The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
 # A program of their own, because only they link data.
 add_executable(icde_integration_tests
+    tests/FakeDocumentserver.cpp
+    tests/FakeDocumentserver.hpp
+    tests/data/HttpDocumentConverterTest.cpp
     tests/data/PostgresCourseUnitRepositoryTest.cpp
     tests/data/PostgresDocumentTemplateRepositoryTest.cpp)
+target_include_directories(icde_integration_tests PRIVATE tests)
 target_link_libraries(icde_integration_tests PRIVATE application data GTest::gtest_main)
 # One test at a time, because they use the same rows.
 gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)

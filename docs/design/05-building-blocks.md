@@ -128,7 +128,7 @@ The other patterns come from Patterns of Enterprise Application Architecture (Po
 | `data` | Adapter | HttpDocumentConverter | It gives the document server the interface that the domain expects | Replaceability |
 | `data` | Gateway | HttpDocumentConverter | One class knows the HTTP request to the document server | Replaceability |
 | `data` | Optimistic Offline Lock | changeField of CourseUnitRepository | Two users can work at the same time without locking (K8) | Working together |
-| tests | Service Stub | The fake repositories | A test of a handler needs no database | Correctness |
+| tests | Service Stub | The fake repositories and FakeDocumentserver | A test needs no database, or no Pandoc and Typst | Correctness |
 
 According to Larman, a handler also belongs to the GRASP pattern Controller (K1).
 The [Principles](08-concepts.md#principles) give the other GRASP patterns.
