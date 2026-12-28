@@ -14,6 +14,7 @@
 #include "Criterion.hpp"
 #include "InvalidInputException.hpp"
 #include "Planning.hpp"
+#include "Rubric.hpp"
 #include "validation.hpp"
 
 namespace icde::domain {
@@ -37,6 +38,8 @@ CourseUnitPartPtr Assessment::copyTo(Planning& planning) {
 }
 
 void Assessment::reuseIn(CourseUnit& courseUnit) {
+    // The same checks as Lesson::reuseIn, for BR14.
+    courseUnit.rubric().requireCriteria(criteria_);
     courseUnit.planning().reuse(
         std::static_pointer_cast<Assessment>(shared_from_this())
     );

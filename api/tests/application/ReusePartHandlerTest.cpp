@@ -18,6 +18,22 @@ using icde::tests::FakeCourseUnitRepository;
 using icde::tests::makeEmptyCourseUnit;
 using icde::tests::makeExampleCourseUnit;
 
+namespace {
+
+// As many weeks as the example course unit, so its assessment fits.
+constexpr int exampleWeeks = 8;
+
+bool refusesReuse(ReusePartHandler& handler, const std::string& partId) {
+    try {
+        handler.reusePart("B", partId);
+        return false;
+    } catch (const InvalidInputException&) {
+        return true;
+    }
+}
+
+} // namespace
+
 TEST(ReusePartHandlerTest, ShowsOnlyPartsThatTheCourseUnitDoesNotHave) {
     FakeCourseUnitRepository courseUnits{
         {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B")}
@@ -26,13 +42,13 @@ TEST(ReusePartHandlerTest, ShowsOnlyPartsThatTheCourseUnitDoesNotHave) {
 
     EXPECT_TRUE(handler.getSharedParts("A").empty());
     EXPECT_EQ(handler.getSharedParts("B").size(), 4);
-    handler.reusePart("B", "A-LESSON");
+    handler.reusePart("B", "A-LO");
     EXPECT_EQ(handler.getSharedParts("B").size(), 3);
 }
 
 TEST(ReusePartHandlerTest, ReusesEveryKindAsTheSameObject) {
     FakeCourseUnitRepository courseUnits{
-        {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B")}
+        {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B", exampleWeeks)}
     };
     ReusePartHandler handler{courseUnits};
 
@@ -61,6 +77,21 @@ TEST(ReusePartHandlerTest, RefusesAnUnknownPart) {
     // The course unit has this one already, so nothing has to change.
     EXPECT_NO_THROW(handler.reusePart("A", "A-LESSON"));
     EXPECT_THROW(handler.reusePart("X", "A-LESSON"), NotFoundException);
+    EXPECT_TRUE(courseUnits.stored().empty());
+}
+
+// Flow 4B: nothing is stored.
+TEST(ReusePartHandlerTest, RefusesAPartThatBreaksARule) {
+    FakeCourseUnitRepository courseUnits{
+        {makeExampleCourseUnit("A"), makeExampleCourseUnit("B")}
+    };
+    ReusePartHandler handler{courseUnits};
+
+    for (const auto* const partId :
+         {"A-LO", "A-DIM", "A-LESSON", "A-ASSESSMENT"}) {
+        EXPECT_TRUE(refusesReuse(handler, partId)) << partId;
+    }
+    EXPECT_TRUE(courseUnits.find("B")->listReusedParts().empty());
     EXPECT_TRUE(courseUnits.stored().empty());
 }
 

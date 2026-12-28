@@ -144,6 +144,7 @@ void CourseUnit::requireFreeNumber(int number) const {
 }
 
 void CourseUnit::reuse(const LearningOutcomePtr& learningOutcome) {
+    requireFreeNumber(learningOutcome->number());
     reused_.push_back(learningOutcome);
 }
 

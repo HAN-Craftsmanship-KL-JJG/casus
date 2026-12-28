@@ -41,6 +41,7 @@ public:
     // only once.
     void requireFreeCriterionCode(const std::string& code) const;
 
+    // Throws when a criterion of the dimension has a code that is in use (K10).
     void reuse(const DimensionPtr& dimension);
 
     [[nodiscard]] bool remove(const CourseUnitPart& part);
@@ -58,6 +59,12 @@ public:
     [[nodiscard]] std::vector<CriterionPtr> findCriteria(
         const std::vector<std::string>& codes
     ) const;
+
+    // Throws when the course unit does not have one of these criteria, own or
+    // reused (BR11, BR14).
+    // The rubric knows all criteria, so it checks this for a reused lesson or
+    // assessment (Information Expert, K10).
+    void requireCriteria(const std::vector<CriterionPtr>& criteria) const;
 
     [[nodiscard]] std::vector<CriterionPtr> getCriteria() const;
 

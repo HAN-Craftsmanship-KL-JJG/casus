@@ -266,6 +266,29 @@ TEST_F(RestApiTest, SharesAndReusesALesson) {
     EXPECT_EQ(api().remove(unitA(part)).status, invalidInput);
 }
 
+// UC07, 4B. The lesson of course unit A uses a criterion that B does not have.
+TEST_F(RestApiTest, RefusesToReuseALessonWithoutItsDimension) {
+    addRubric();
+    const auto lesson = api().post(
+        unitA("/lessons"),
+        R"({"name": "UML", "week": 2, "description": "Classes",
+            "criterionCodes": ["C1"]})"
+    );
+    ASSERT_EQ(lesson.status, created);
+    const auto courseUnit = api().get(unitA()).json;
+    const auto lessonId = courseUnit["lessons"][0]["id"].asString();
+    const auto dimensionId = courseUnit["dimensions"][0]["id"].asString();
+    for (const auto& partId : {lessonId, dimensionId}) {
+        const auto shared = api().put(unitA("/parts/" + partId + "/shared"));
+        ASSERT_EQ(shared.status, succeeded);
+    }
+
+    const std::string path = "/reused-parts/";
+    EXPECT_EQ(api().put(unitB(path + lessonId)).status, invalidInput);
+    EXPECT_EQ(api().put(unitB(path + dimensionId)).status, succeeded);
+    EXPECT_EQ(api().put(unitB(path + lessonId)).status, succeeded);
+}
+
 // UC08.
 TEST_F(RestApiTest, ShowsTheCoverageOfAProgramme) {
     addRubric();

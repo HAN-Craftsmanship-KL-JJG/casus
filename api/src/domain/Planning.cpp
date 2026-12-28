@@ -85,10 +85,13 @@ void Planning::changeAssessmentWeeks(
 }
 
 void Planning::reuse(const LessonPtr& lesson) {
+    checkWeek(lesson->week());
     reusedLessons_.push_back(lesson);
 }
 
 void Planning::reuse(const AssessmentPtr& assessment) {
+    checkWeek(assessment->startWeek());
+    checkWeek(assessment->deadlineWeek());
     reusedAssessments_.push_back(assessment);
 }
 

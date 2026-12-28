@@ -12,6 +12,7 @@
 #include "CourseUnitPart.hpp"
 #include "Criterion.hpp"
 #include "Planning.hpp"
+#include "Rubric.hpp"
 #include "validation.hpp"
 
 namespace icde::domain {
@@ -34,6 +35,9 @@ CourseUnitPartPtr Lesson::copyTo(Planning& planning) {
 }
 
 void Lesson::reuseIn(CourseUnit& courseUnit) {
+    // The lesson knows its criteria, and the rubric knows if the course unit
+    // has them. Planning checks the week (K10).
+    courseUnit.rubric().requireCriteria(criteria_);
     courseUnit.planning().reuse(
         std::static_pointer_cast<Lesson>(shared_from_this())
     );

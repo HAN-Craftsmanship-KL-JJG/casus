@@ -122,6 +122,8 @@ TEST_F(ManagePlanningHandlerTest, RefusesAnInvalidChangeOfALesson) {
 
 // Only the course unit of origin may change a lesson (BR7).
 TEST_F(ManagePlanningHandlerTest, ChangesOnlyALessonOfItsOwn) {
+    // The lesson needs the criterion of the dimension (K10).
+    courseUnits.findSharedPart("A-DIM")->reuseIn(*courseUnits.find("B"));
     courseUnits.findSharedPart("A-LESSON")->reuseIn(*courseUnits.find("B"));
 
     EXPECT_THROW(
