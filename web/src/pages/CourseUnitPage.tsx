@@ -13,6 +13,7 @@ import { EditButton, EditHint } from "../components/EditButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
 import { PageHeading } from "../components/PageHeading";
+import { type Role, useHasRole } from "../components/useHasRole";
 import { useScrollToActive } from "../components/useScrollToActive";
 import type { Text } from "../language/i18n";
 import { AssessmentsTab } from "../tabs/AssessmentsTab";
@@ -30,19 +31,44 @@ interface TabItem {
   path: string;
   title: Text;
   Tab: ComponentType<TabProps>;
+  // The roles that can use the tab.
+  roles: Role[];
   // Shown after the title.
   Badge?: ComponentType<{ courseUnit: CourseUnit }>;
 }
 
-// A new tab needs one line here and no change in the other tabs (Open/Closed Principle).
+const everyone: Role[] = [
+  "course-developer",
+  "programme-coordinator",
+  "functional-administrator",
+  "guest",
+];
+
+// A new tab needs one entry here and no change in the other tabs (Open/Closed Principle).
 const tabs: TabItem[] = [
-  { path: "learning-outcomes", title: "Learning outcomes", Tab: LearningOutcomesTab },
-  { path: "rubric", title: "Rubric", Tab: RubricTab },
-  { path: "assessments", title: "Assessments", Tab: AssessmentsTab },
-  { path: "lessons", title: "Lessons", Tab: LessonsTab },
-  { path: "reuse", title: "Reuse", Tab: ReusePartTab },
-  { path: "consistency", title: "Consistency", Tab: CheckConsistencyTab, Badge: ConsistencyCount },
-  { path: "document", title: "Document", Tab: GenerateDocumentTab },
+  {
+    path: "learning-outcomes",
+    title: "Learning outcomes",
+    Tab: LearningOutcomesTab,
+    roles: everyone,
+  },
+  { path: "rubric", title: "Rubric", Tab: RubricTab, roles: everyone },
+  { path: "assessments", title: "Assessments", Tab: AssessmentsTab, roles: everyone },
+  { path: "lessons", title: "Lessons", Tab: LessonsTab, roles: everyone },
+  { path: "reuse", title: "Reuse", Tab: ReusePartTab, roles: ["course-developer"] },
+  {
+    path: "consistency",
+    title: "Consistency",
+    Tab: CheckConsistencyTab,
+    Badge: ConsistencyCount,
+    roles: ["course-developer", "guest"],
+  },
+  {
+    path: "document",
+    title: "Document",
+    Tab: GenerateDocumentTab,
+    roles: ["course-developer", "guest"],
+  },
 ];
 
 export function CourseUnitPage() {
@@ -95,17 +121,37 @@ function Tabs({ programmeName, courseUnit, active }: TabsProps) {
   return (
     <nav ref={navRef} className="tabs" aria-label={t("Parts of the course unit")}>
       {tabs.map((item) => (
-        <Link
+        <TabLink
           key={item.path}
-          to={`${courseUnitUrl(programmeName, courseUnit.code)}/${item.path}`}
-          className={item === active ? "active" : ""}
-          aria-current={item === active}
-        >
-          {t(item.title)}
-          {item.Badge !== undefined && <item.Badge courseUnit={courseUnit} />}
-        </Link>
+          item={item}
+          url={`${courseUnitUrl(programmeName, courseUnit.code)}/${item.path}`}
+          courseUnit={courseUnit}
+          isActive={item === active}
+        />
       ))}
     </nav>
+  );
+}
+
+interface TabLinkProps {
+  item: TabItem;
+  url: string;
+  courseUnit: CourseUnit;
+  isActive: boolean;
+}
+
+function TabLink({ item, url, courseUnit, isActive }: TabLinkProps) {
+  const { t } = useTranslation();
+  const isAllowed = useHasRole(item.roles);
+
+  if (!isAllowed) {
+    return null;
+  }
+  return (
+    <Link to={url} className={isActive ? "active" : ""} aria-current={isActive}>
+      {t(item.title)}
+      {item.Badge !== undefined && <item.Badge courseUnit={courseUnit} />}
+    </Link>
   );
 }
 

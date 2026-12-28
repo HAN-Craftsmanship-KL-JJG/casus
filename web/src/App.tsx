@@ -10,7 +10,7 @@ import { DarkModeButton } from "./components/DarkModeButton";
 import { LanguageChoice } from "./components/LanguageChoice";
 import { PageHeading } from "./components/PageHeading";
 import { StatusMessage } from "./components/StatusMessage";
-import { UserContext } from "./components/useHasRole";
+import { UserContext, useHasRole } from "./components/useHasRole";
 import { useScrollToActive } from "./components/useScrollToActive";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
@@ -68,6 +68,7 @@ function MainMenu() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const navRef = useScrollToActive(pathname);
+  const canViewCoverage = useHasRole(["programme-coordinator", "guest"]);
   const { programmeName, page } = useMatch("/programmes/:programmeName/:page/*")?.params ?? {};
   // The menu keeps the chosen programme.
   // Without one, these two addresses go to the first programme, see ProgrammeChoice.
@@ -88,7 +89,7 @@ function MainMenu() {
       >
         {t("Course units")}
       </Link>
-      <NavLink to={coverageUrl}>{t("Coverage")}</NavLink>
+      {canViewCoverage && <NavLink to={coverageUrl}>{t("Coverage")}</NavLink>}
       <NavLink to="/document-templates">{t("Document templates")}</NavLink>
     </nav>
   );
