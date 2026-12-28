@@ -10,6 +10,7 @@ import { ActionButton } from "../components/ActionButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
 import { LearningOutcomesTab } from "../tabs/LearningOutcomesTab";
+import { LessonsTab } from "../tabs/LessonsTab";
 import { RubricTab } from "../tabs/RubricTab";
 import type { TabProps } from "../tabs/tab";
 
@@ -17,6 +18,7 @@ import type { TabProps } from "../tabs/tab";
 const tabs: { path: string; title: string; Tab: ComponentType<TabProps> }[] = [
   { path: "learning-outcomes", title: "Learning outcomes", Tab: LearningOutcomesTab },
   { path: "rubric", title: "Rubric", Tab: RubricTab },
+  { path: "lessons", title: "Lessons", Tab: LessonsTab },
 ];
 
 export function CourseUnitPage() {
