@@ -122,6 +122,8 @@ target_link_libraries(data PUBLIC domain Drogon::Drogon)
 add_library(rest
     src/rest/CheckConsistencyController.cpp
     src/rest/CheckConsistencyController.hpp
+    src/rest/GenerateDocumentController.cpp
+    src/rest/GenerateDocumentController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
     src/rest/ReusePartController.cpp
@@ -164,6 +166,7 @@ add_executable(icde_tests
     tests/domain/ProgrammeTest.cpp
     tests/exampleCourseUnit.hpp
     tests/rest/CheckConsistencyControllerTest.cpp
+    tests/rest/GenerateDocumentControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
     tests/rest/ReusePartControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp

@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "CheckConsistencyController.hpp"
+#include "GenerateDocumentController.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ReusePartController.hpp"
 #include "SharePartController.hpp"
@@ -299,6 +300,43 @@ void registerRoutes(ReusePartController& controller) {
             change(std::move(callback), created, [&] {
                 controller.copyPart(code, readMessage(request));
             });
+        }
+    );
+}
+
+void registerRoutes(GenerateDocumentController& controller) {
+    addRoute(
+        drogon::Get,
+        "/api/document-templates",
+        [&controller](const Request& /*request*/, Callback&& callback) {
+            answerJson(std::move(callback), [&] {
+                return controller.getTemplates();
+            });
+        }
+    );
+
+    addRoute(
+        drogon::Post,
+        "/api/course-units/{code}/documents",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            const Callback respond = std::move(callback);
+            const auto fileType = chooseFileType(request->getHeader("Accept"));
+            std::string file;
+            const auto answer = run(created, [&] {
+                file =
+                    controller.generate(code, readMessage(request), fileType);
+                return Json::Value{};
+            });
+            const auto response = makeResponse(answer);
+            if (answer.status == created) {
+                response->setContentTypeString(contentType(fileType));
+                response->setBody(std::move(file));
+            }
+            respond(response);
         }
     );
 }

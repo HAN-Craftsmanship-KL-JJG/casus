@@ -3,19 +3,25 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <exception>
 #include <iostream>
+#include <string>
 
 #include "AssessmentLoadRule.hpp"
 #include "CheckConsistencyController.hpp"
 #include "CheckConsistencyHandler.hpp"
 #include "CriterionAssessedRule.hpp"
 #include "CriterionHasLessonRule.hpp"
+#include "GenerateDocumentController.hpp"
+#include "GenerateDocumentHandler.hpp"
+#include "HttpDocumentConverter.hpp"
 #include "LearningOutcomeTestedRule.hpp"
 #include "LessonContributesRule.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ManageCourseUnitHandler.hpp"
 #include "PostgresCourseUnitRepository.hpp"
+#include "PostgresDocumentTemplateRepository.hpp"
 #include "PostgresProgrammeRepository.hpp"
 #include "ReusePartController.hpp"
 #include "ReusePartHandler.hpp"
@@ -28,10 +34,20 @@
 namespace {
 
 constexpr std::uint16_t port = 8080;
-// A request keeps its thread until the database answers (A3).
-// With one thread, everybody waits for the request of one user.
+// A request keeps its thread until the database or the
+// documentserver answers (A2, A3).
+// With one thread, everybody waits for the document of one user.
 // So there are a few threads, each with its own connection to the database.
 constexpr std::size_t threads = 4;
+
+// The address of the documentserver. compose.yaml sets it.
+std::string documentserverUrl() {
+    // getenv is not safe when another thread changes the environment, and
+    // no thread does that.
+    const char* const url =
+        std::getenv("DOCUMENTSERVER_URL"); // NOLINT(concurrency-mt-unsafe)
+    return url == nullptr ? "http://documentserver:8080" : url;
+}
 
 } // namespace
 
@@ -56,9 +72,13 @@ int main() {
         };
         icde::rest::registerRoutes(viewCoverageController);
 
-        // The handlers get interfaces, so they do not know PostgreSQL
+        // The handlers get interfaces, so they do not know PostgreSQL or HTTP
         // (Dependency Injection).
         icde::data::PostgresCourseUnitRepository courseUnits{database};
+        icde::data::PostgresDocumentTemplateRepository documentTemplates{
+            database
+        };
+        icde::data::HttpDocumentConverter converter{documentserverUrl()};
 
         icde::application::ManageCourseUnitHandler manageCourseUnit{
             programmes,
@@ -98,6 +118,16 @@ int main() {
         icde::application::ReusePartHandler reusePart{courseUnits};
         icde::rest::ReusePartController reusePartController{reusePart};
         icde::rest::registerRoutes(reusePartController);
+
+        icde::application::GenerateDocumentHandler generateDocument{
+            courseUnits,
+            documentTemplates,
+            converter
+        };
+        icde::rest::GenerateDocumentController generateDocumentController{
+            generateDocument
+        };
+        icde::rest::registerRoutes(generateDocumentController);
 
         icde::rest::registerGeneralRoutes();
 

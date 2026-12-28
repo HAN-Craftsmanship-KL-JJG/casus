@@ -2,6 +2,7 @@
 #define API_REST_ROUTES_HPP
 
 #include "CheckConsistencyController.hpp"
+#include "GenerateDocumentController.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ReusePartController.hpp"
 #include "SharePartController.hpp"
@@ -19,6 +20,7 @@ void registerRoutes(ManageCourseUnitController& controller);
 void registerRoutes(const CheckConsistencyController& controller);
 void registerRoutes(SharePartController& controller);
 void registerRoutes(ReusePartController& controller);
+void registerRoutes(GenerateDocumentController& controller);
 
 // The routes that belong to no use case: the version and the logged-in user.
 void registerGeneralRoutes();
