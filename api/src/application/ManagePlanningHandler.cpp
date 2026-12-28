@@ -40,6 +40,33 @@ std::vector<domain::Violation> findViolations(
     return violations;
 }
 
+// Only the course unit of origin may change a part (BR7).
+domain::LessonPtr findOwnLesson(
+    const domain::Planning& planning,
+    const std::string& partId
+) {
+    auto lesson = planning.findOwnLesson(partId);
+    if (!lesson) {
+        throw domain::NotFoundException{
+            "This course unit has no lesson of its own with this id."
+        };
+    }
+    return lesson;
+}
+
+domain::AssessmentPtr findOwnAssessment(
+    const domain::Planning& planning,
+    const std::string& partId
+) {
+    auto assessment = planning.findOwnAssessment(partId);
+    if (!assessment) {
+        throw domain::NotFoundException{
+            "This course unit has no assessment of its own with this id."
+        };
+    }
+    return assessment;
+}
+
 } // namespace
 
 ManagePlanningHandler::ManagePlanningHandler(
@@ -94,12 +121,7 @@ ManagePlanningHandler::changeLesson(
     const std::string& newValue
 ) {
     const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
-    const auto lesson = courseUnit->planning().findOwnLesson(partId);
-    if (!lesson) {
-        throw domain::NotFoundException{
-            "This course unit has no lesson of its own with this id."
-        };
-    }
+    const auto lesson = findOwnLesson(courseUnit->planning(), partId);
     if (field == "name") {
         lesson->changeName(newValue);
     } else if (field == "week") {
@@ -156,12 +178,7 @@ ManagePlanningHandler::changeAssessment(
 ) {
     const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
     const domain::Planning& planning = courseUnit->planning();
-    const auto assessment = planning.findOwnAssessment(partId);
-    if (!assessment) {
-        throw domain::NotFoundException{
-            "This course unit has no assessment of its own with this id."
-        };
-    }
+    const auto assessment = findOwnAssessment(planning, partId);
     if (field == "name") {
         assessment->changeName(newValue);
     } else if (field == "startWeek") {
