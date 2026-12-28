@@ -22,6 +22,8 @@
 #include "LessonContributesRule.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ManageCourseUnitHandler.hpp"
+#include "ManageDocumentTemplateController.hpp"
+#include "ManageDocumentTemplateHandler.hpp"
 #include "ManagePlanningController.hpp"
 #include "ManagePlanningHandler.hpp"
 #include "ManageRubricController.hpp"
@@ -149,6 +151,14 @@ int main() {
             generateDocument
         };
         icde::rest::registerRoutes(generateDocumentController);
+
+        icde::application::ManageDocumentTemplateHandler manageTemplate{
+            documentTemplates
+        };
+        icde::rest::ManageDocumentTemplateController manageTemplateController{
+            manageTemplate
+        };
+        icde::rest::registerRoutes(manageTemplateController);
 
         icde::rest::registerGeneralRoutes();
 

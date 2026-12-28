@@ -6,13 +6,12 @@
 
 #include <cstddef>
 #include <string>
-#include <string_view>
 
-#include "DocumentKind.hpp"
 #include "DocumentTemplate.hpp"
 #include "FileType.hpp"
 #include "GenerateDocumentHandler.hpp"
 #include "answer.hpp"
+#include "documentKindJson.hpp"
 
 namespace icde::rest {
 
@@ -20,20 +19,6 @@ namespace {
 
 constexpr const char* wordType =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-
-std::string_view makeDocumentKind(domain::DocumentKind kind) {
-    switch (kind) {
-    case domain::DocumentKind::COURSE_UNIT_DESCRIPTION:
-        return "COURSE_UNIT_DESCRIPTION";
-    case domain::DocumentKind::OUTCOME_UNIT_DESCRIPTION:
-        return "OUTCOME_UNIT_DESCRIPTION";
-    case domain::DocumentKind::ASSESSMENT_PLAN:
-        return "ASSESSMENT_PLAN";
-    case domain::DocumentKind::ASSESSMENT_FORM:
-        return "ASSESSMENT_FORM";
-    }
-    return "";
-}
 
 } // namespace
 
@@ -49,7 +34,7 @@ Json::Value GenerateDocumentController::getTemplates() const {
         Json::Value item;
         item["name"] = documentTemplate->name();
         item["documentKind"] =
-            std::string{makeDocumentKind(documentTemplate->documentKind())};
+            makeDocumentKind(documentTemplate->documentKind());
         item["parts"] = Json::Value{Json::arrayValue};
         for (const auto& part : documentTemplate->parts()) {
             item["parts"].append(part);

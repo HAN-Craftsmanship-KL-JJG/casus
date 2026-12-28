@@ -72,6 +72,7 @@ These files have the steps that every use case needs, so do not write them again
 | `data/transaction` | Runs queries together, and waits until PostgreSQL has stored them |
 | `data/CourseUnitLoader` | Turns the rows of a course unit into objects |
 | `rest/answer` | Reads the fields of the JSON, and gives each exception its status code |
+| `rest/documentKindJson` | Turns a kind of document into its name in the contract, and back |
 | `rest/courseUnitJson` | Turns a course unit into the JSON of the contract |
 | `rest/routes` | Connects each path to a controller |
 

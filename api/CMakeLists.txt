@@ -132,6 +132,8 @@ add_library(rest
     src/rest/GenerateDocumentController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
+    src/rest/ManageDocumentTemplateController.cpp
+    src/rest/ManageDocumentTemplateController.hpp
     src/rest/ManagePlanningController.cpp
     src/rest/ManagePlanningController.hpp
     src/rest/ManageRubricController.cpp
@@ -146,6 +148,8 @@ add_library(rest
     src/rest/answer.hpp
     src/rest/courseUnitJson.cpp
     src/rest/courseUnitJson.hpp
+    src/rest/documentKindJson.cpp
+    src/rest/documentKindJson.hpp
     src/rest/routes.cpp
     src/rest/routes.hpp
     src/rest/status.cpp
@@ -185,6 +189,7 @@ add_executable(icde_tests
     tests/rest/CheckConsistencyControllerTest.cpp
     tests/rest/GenerateDocumentControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
+    tests/rest/ManageDocumentTemplateControllerTest.cpp
     tests/rest/ManagePlanningControllerTest.cpp
     tests/rest/ManageRubricControllerTest.cpp
     tests/rest/ReusePartControllerTest.cpp
