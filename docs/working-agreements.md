@@ -63,8 +63,8 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Every issue gets a label: `documentation`, `enhancement` or `question`.
 - A pull request names its issue with `Fixes #123`.
 - Everything is in English: issues, pull requests, commit messages, code and documentation.
-  Only the design document in `docs/design/*.md` is in Dutch, because the client and the rubric
-  are Dutch.
+  The case uses Dutch terms.
+  The [glossary](design/12-glossary.md#dutch-terms) gives the English name of each term.
 
 ## Dependency updates
 

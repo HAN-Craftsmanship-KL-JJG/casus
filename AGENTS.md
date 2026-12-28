@@ -37,6 +37,10 @@ When a feature exists in only one agent, keep the instruction readable without i
 ## Writing
 
 Write in plain English.
+This holds for all documentation, code, API names, screen texts and example data.
+The case, the client and the rubric use Dutch terms.
+Take the English name of a term from the table in `docs/design/12-glossary.md`, so one thing has
+one name everywhere.
 Readers are students who are not native English speakers.
 Use short sentences, common words, and the active voice.
 Start every sentence on a new line in all documentation, including `AGENTS.md`, README files,
