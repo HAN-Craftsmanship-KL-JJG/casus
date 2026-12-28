@@ -217,6 +217,31 @@ All sites are down for about a minute.
 5. At its start, the new doco-cd deploys `infra` once more with its own labels.
    Wait until all containers are healthy: `docker ps`.
 
+## Upgrade Pocket ID to version 3
+
+Version 3 changes the database of Pocket ID, and version 2 cannot read it afterwards.
+Make a backup on the server before the merge to `main` that brings version 3.
+Nobody can log in for a few seconds.
+
+```sh
+docker stop infra-pocket-id-1
+cp -a /var/lib/docker/volumes/infra_pocket-id-data/_data /root/pocket-id-v2
+docker start infra-pocket-id-1
+```
+
+After the deploy, `docker logs infra-pocket-id-1` shows `Upgraded to Pocket ID v3`.
+Check that the login works on all sites, and then delete `/root/pocket-id-v2`.
+Accounts that changed after the backup are not in it.
+
+To go back to version 2, put the backup in place, and then merge a revert of the upgrade to `main`:
+
+```sh
+docker stop infra-pocket-id-1
+D=/var/lib/docker/volumes/infra_pocket-id-data
+mv $D/_data /root/pocket-id-v3
+cp -a /root/pocket-id-v2 $D/_data
+```
+
 ## Set up a new server
 
 Only the first start is by hand.
