@@ -118,6 +118,9 @@ Alternatives:
 - Coroutines of Drogon: the code reads like normal code, but each repository and handler returns
   `drogon::Task`.
   Then domain and application depend on Drogon, and the build can no longer check the layers.
+- A promise type in standard C++: the layers stay free of Drogon.
+  But each repository and handler returns that type, and each student must learn it before writing a
+  handler.
 
 Choice: the repository waits for the answer, with `execSqlSync` of Drogon.
 A repository returns normal C++ types, such as `std::vector<Programme>`.
