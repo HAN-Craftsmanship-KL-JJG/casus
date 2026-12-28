@@ -1,127 +1,127 @@
 # ICDE: Integrated Course Design Environment
 
-Onderwijs ontwerpen gebeurt nu in losse Word- en Excel-bestanden, die uit de pas lopen.
-ICDE bewaart leeruitkomsten, rubrics, toetsen en lessen als data, controleert ze op consistentie
-en genereert er documenten uit.
+People now design education in separate Word and Excel files, which get out of step.
+ICDE stores learning outcomes, rubrics, assessments and lessons as data, checks them for
+consistency and generates documents from them.
 
-Dit is de casus van ons team voor de HAN-module OOSE Deeltijd 2026/2027.
+This is the case of our team for the HAN module OOSE Deeltijd 2026/2027.
 
-## Architectuur
+## Architecture
 
-ICDE bestaat uit vier containers, die op één server in twee omgevingen draaien.
+ICDE consists of four containers, which run in two environments on one server.
 
-![De containers van ICDE en de server eromheen](docs/design/diagrams/deployment-diagram.svg)
+![The containers of ICDE and the server around them](docs/design/diagrams/deployment-diagram.svg)
 
-| Onderdeel                 | Map               | Techniek                   |
-| ------------------------- | ----------------- | -------------------------- |
-| Webserver met de frontend | `web/`            | Caddy, React, TypeScript   |
-| Applicatieserver          | `api/`            | C++, Drogon                |
-| Documentserver            | `documentserver/` | C++, Drogon, Pandoc, Typst |
-| Database                  | `db/`             | PostgreSQL                 |
+| Part                         | Folder            | Technology                 |
+| ---------------------------- | ----------------- | -------------------------- |
+| Web server with the frontend | `web/`            | Caddy, React, TypeScript   |
+| Application server           | `api/`            | C++, Drogon                |
+| Document server              | `documentserver/` | C++, Drogon, Pandoc, Typst |
+| Database                     | `db/`             | PostgreSQL                 |
 
-De applicatieserver bestaat uit lagen.
-[docs/layers.md](docs/layers.md) legt uit welke laag welke laag mag gebruiken, en hoe de build
-dat controleert.
+The application server consists of layers.
+[docs/layers.md](docs/layers.md) explains which layer may use which layer, and how the build checks
+that.
 
 ## Hosting
 
-ICDE draait op <https://icde.nl>.
-Een merge naar een van deze branches komt vanzelf op de server.
+ICDE runs at <https://icde.nl>.
+A merge to one of these branches reaches the server automatically.
 
-| Omgeving           | Adres                                        | Branch    |
-| ------------------ | -------------------------------------------- | --------- |
-| Productie (prd)    | <https://icde.nl>, ook <https://prd.icde.nl> | `main`    |
-| Ontwikkeling (dev) | <https://dev.icde.nl>                        | `develop` |
+| Environment       | Address                                       | Branch    |
+| ----------------- | --------------------------------------------- | --------- |
+| Production (prd)  | <https://icde.nl>, also <https://prd.icde.nl> | `main`    |
+| Development (dev) | <https://dev.icde.nl>                         | `develop` |
 
-Naast ICDE zelf gebruikt de hosting deze programma's:
+Besides ICDE itself, the hosting uses these programs:
 
-| Programma      | Functie                                                                      |
-| -------------- | ---------------------------------------------------------------------------- |
-| Caddy          | Proxy: regelt HTTPS en stuurt elke naam naar de juiste container             |
-| GitHub Actions | Bouwt de images, draait de unittests en controleert lint en opmaak           |
-| doco-cd        | Rolt een nieuwe versie uit na een merge                                      |
-| Beszel         | Monitoring van de server en de containers, op <https://monitor.icde.nl>      |
-| Pocket ID      | Accounts en inloggen met een passkey, op <https://auth.icde.nl>              |
-| OAuth2 Proxy   | Laat alleen ingelogde gebruikers op ICDE, zie [docs/login.md](docs/login.md) |
-| Dependabot     | Opent elke week een pull request met nieuwe versies                          |
+| Program        | Function                                                                  |
+| -------------- | ------------------------------------------------------------------------- |
+| Caddy          | Proxy: handles HTTPS and sends each name to the right container           |
+| GitHub Actions | Builds the images, runs the unit tests and checks lint and format         |
+| doco-cd        | Deploys a new version after a merge                                       |
+| Beszel         | Monitoring of the server and the containers, at <https://monitor.icde.nl> |
+| Pocket ID      | Accounts and login with a passkey, at <https://auth.icde.nl>              |
+| OAuth2 Proxy   | Lets only logged-in users into ICDE, see [docs/login.md](docs/login.md)   |
+| Dependabot     | Opens a pull request with new versions every week                         |
 
 ## Start development
 
-Installeer Docker Desktop, draai dit commando en open <http://localhost:8080>:
+Install Docker Desktop, run this command and open <http://localhost:8080>:
 
 ```sh
 docker compose up -d --build
 ```
 
-De eerste keer duurt het bouwen enkele minuten.
-Draai hetzelfde commando opnieuw na een wijziging in de code.
+The first build takes a few minutes.
+Run the same command again after a change in the code.
 
-## API-contract en Swagger UI
+## API contract and Swagger UI
 
-Het contract van de REST API staat in [api/openapi.yaml](api/openapi.yaml).
-Swagger UI toont het contract, en kan met "Try it out" de API aanroepen.
+The contract of the REST API is in [api/openapi.yaml](api/openapi.yaml).
+Swagger UI shows the contract, and can call the API with "Try it out".
 
-| Waar                                | Adres                            |
-| ----------------------------------- | -------------------------------- |
-| Productie                           | <https://icde.nl/swagger/>       |
-| Ontwikkeling                        | <https://dev.icde.nl/swagger/>   |
-| Lokaal, met `docker compose up`     | <http://localhost:8080/swagger/> |
-| Lokaal, met `npm run dev` in `web/` | <http://localhost:5173/swagger/> |
+| Where                                 | Address                          |
+| ------------------------------------- | -------------------------------- |
+| Production                            | <https://icde.nl/swagger/>       |
+| Development                           | <https://dev.icde.nl/swagger/>   |
+| On a laptop, with `docker compose up` | <http://localhost:8080/swagger/> |
+| On a laptop, with `npm run dev`       | <http://localhost:5173/swagger/> |
 
-`npm run dev` stuurt de aanroepen naar `/api` door naar poort 8080.
-Daar moet de API dus draaien.
-Een laptop heeft geen login: `npm run dev` stuurt een vaste ontwikkelaar mee.
-Met `docker compose up` gebeurt dat niet: `/api/gebruiker` geeft dan `401`, en de pagina meldt
-dat je niet bent ingelogd.
-In Swagger UI is de knop Authorize niet nodig, want de browser stuurt de login zelf mee.
-[docs/login.md](docs/login.md) legt de login uit.
+Run `npm run dev` in `web/`.
+It passes the calls to `/api` on to port 8080, so the API must run there.
+A laptop has no login: `npm run dev` sends a fixed developer along.
+`docker compose up` does not do that: `/api/user` then gives `401`, and the page says that you are
+not logged in.
+You do not need the button Authorize in Swagger UI, because the browser sends the login itself.
+[docs/login.md](docs/login.md) explains the login.
 
-De frontend maakt van het contract zijn TypeScript-client.
-`npm run generate` in `web/` maakt de types van die client.
-`npm run dev`, `lint`, `build` en `format` doen dat vanzelf bij de start.
-Start `npm run dev` opnieuw na een wijziging in het contract.
+The frontend makes its TypeScript client from the contract.
+`npm run generate` in `web/` makes the types of that client.
+`npm run dev`, `lint`, `build` and `format` do that automatically at the start.
+Start `npm run dev` again after a change in the contract.
 
-## Lint en opmaak
+## Lint and format
 
-Elke pull request draait de workflow CI.
-Die controleert eerst de opmaak van C++ met clang-format, en de Compose-bestanden.
-Daarna bouwt die de images.
-Elke Dockerfile draait de unittests van zijn programma.
-De frontend draait ook ESLint en Prettier voor TypeScript, en Redocly en Prettier voor het
-API-contract.
-Het image van een C++-programma draait ook clang-tidy op de bestanden die de pull request wijzigt.
-Een wijziging aan een header of `.clang-tidy` controleert alle bestanden.
-Een melding laat de build falen.
-VS Code met de aanbevolen extensies formatteert een bestand bij het opslaan.
+Each pull request runs the workflow CI.
+It first checks the format of C++ with clang-format, and the Compose files.
+Then it builds the images.
+Each Dockerfile runs the unit tests of its program.
+The frontend also runs ESLint and Prettier for TypeScript, and Redocly and Prettier for the API
+contract.
+The image of a C++ program also runs clang-tidy on the files that the pull request changes.
+A change to a header or `.clang-tidy` checks all files.
+A finding fails the build.
+VS Code with the recommended extensions formats a file when you save it.
 
-Controleer de frontend zelf, of herstel de opmaak met `npm run format`:
+Check the frontend yourself, or fix the format with `npm run format`:
 
 ```sh
 cd web && npm run lint
 ```
 
-Herstel de opmaak van een C++-bestand met dezelfde clang-format als CI,
-via [uv](https://docs.astral.sh/uv/):
+Fix the format of a C++ file with the same clang-format as CI, through
+[uv](https://docs.astral.sh/uv/):
 
 ```sh
 uvx clang-format@21.1.2 -i api/src/main.cpp
 ```
 
-De preset `release` draait clang-tidy op elk bestand, in `api/` of `documentserver/`.
-Lokaal heb je daarvoor clang-tidy nodig, op macOS via `brew install llvm`.
+The preset `release` runs clang-tidy on each file, in `api/` or `documentserver/`.
+You need clang-tidy on your laptop for that, on macOS through `brew install llvm`.
 
 ```sh
 cmake --preset release && cmake --build --preset release
 ```
 
-## Documentatie
+## Documentation
 
-| Document                                    | Inhoud                                      |
-| ------------------------------------------- | ------------------------------------------- |
-| [Ontwerpdocument](docs/design/)             | Requirements en ontwerp, ook als [PDF][pdf] |
-| [Techstack](docs/techstack.md)              | De gekozen tools, met de reden              |
-| [Deployment](docs/deployment.md)            | Hoe een wijziging op de server komt         |
-| [Werkafspraken](docs/working-agreements.md) | Commits, branches, issues en pull requests  |
-| [Server](docs/server.md)                    | De server en wat erop is ingesteld          |
+| Document                                         | Contents                                    |
+| ------------------------------------------------ | ------------------------------------------- |
+| [Design document](docs/design/)                  | Requirements and design, also as [PDF][pdf] |
+| [Tech stack](docs/techstack.md)                  | The chosen tools, with the reason           |
+| [Deployment](docs/deployment.md)                 | How a change reaches the server             |
+| [Working agreements](docs/working-agreements.md) | Commits, branches, issues and pull requests |
+| [Server](docs/server.md)                         | The server and its settings                 |
 
 [pdf]: https://github.com/HAN-Craftsmanship-KL-JJG/casus/releases/tag/preview
