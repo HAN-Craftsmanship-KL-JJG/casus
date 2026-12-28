@@ -416,3 +416,45 @@ fieldset {
   padding: 0;
   list-style: none;
 }
+
+/* A phone. These rules come last, so they win from the ones above. */
+@media (width <= 640px) {
+  header,
+  main,
+  footer {
+    padding: 12px 16px;
+  }
+
+  header {
+    gap: 8px 16px;
+  }
+
+  header strong {
+    flex: 1;
+  }
+
+  /* The menu gets a line of its own, below the icons and the user. */
+  header nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  /* One line up to the edges of the screen, which the user can swipe. */
+  nav {
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 0 6px;
+    overflow-x: auto;
+  }
+
+  nav a {
+    flex: none;
+    padding: 8px 10px;
+    /* The box that scrolls cuts off an outline outside the link. */
+    outline-offset: -3px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+}
