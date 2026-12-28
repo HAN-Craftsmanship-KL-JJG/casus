@@ -66,6 +66,9 @@ h1,
 h2,
 h3 {
   margin: 0;
+  /* Some German words are wider than the screen of a phone. */
+  hyphens: auto;
+  overflow-wrap: break-word;
   font-weight: 800;
   line-height: 1.25;
 }
