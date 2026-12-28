@@ -1,5 +1,6 @@
 -- migrate:up
 
+-- Pattern: none, rows for the tables of the earlier migrations.
 -- Example data for development and the demo.
 -- OOSE-DT has one mistake for each consistency rule, so UC05 has something to show:
 --   BR1 learning outcome 3, BR2 the lesson Guest lecture, BR3 and BR4 criterion SAD-3, BR5 week 7.

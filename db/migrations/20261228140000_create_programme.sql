@@ -1,5 +1,6 @@
 -- migrate:up
 
+-- Pattern: Data Mapper, the table for PostgresProgrammeRepository.
 -- Databases from before dbmate can already have these tables, so this migration checks that.
 -- Later migrations need no such check: dbmate runs each migration once.
 DROP TABLE IF EXISTS example;
