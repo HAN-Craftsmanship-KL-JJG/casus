@@ -129,6 +129,7 @@ partId : UUID) : void
 kind : DocumentKind,\n    \
 parts : List<String>,\n    \
 layout : String) : void
+    + removeTemplate(name : String) : void
   }
 }
 
@@ -167,6 +168,7 @@ part : CourseUnitPart) : void
     + find(name : String) : DocumentTemplate
     + findAll() : List<DocumentTemplate>
     + save(documentTemplate : DocumentTemplate) : void
+    + remove(documentTemplate : DocumentTemplate) : void
   }
   interface DocumentConverter <<interface>> {
     + convert(content : String,\n    \

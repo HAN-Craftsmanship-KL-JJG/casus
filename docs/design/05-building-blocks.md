@@ -286,6 +286,9 @@ Removing works like this:
 - An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit,
   CourseUnit.removeOutcomeUnit and CourseUnitRepository.removeOutcomeUnit.
 - A course unit: ManageCourseUnitHandler.removeCourseUnit and CourseUnitRepository.remove.
+- A document template: ManageDocumentTemplateHandler.removeTemplate and
+  DocumentTemplateRepository.remove.
+  No other object refers to a template, so there is nothing to check (A9).
 
 #### Per business rule
 
