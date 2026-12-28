@@ -7,12 +7,15 @@
 #include <string>
 #include <vector>
 
+#include "Assessment.hpp"
 #include "AssessmentKind.hpp"
 #include "AssessmentLoadRule.hpp"
 #include "FakeCourseUnitRepository.hpp"
 #include "InvalidInputException.hpp"
+#include "Lesson.hpp"
 #include "LessonContributesRule.hpp"
 #include "NotFoundException.hpp"
+#include "Planning.hpp"
 #include "exampleCourseUnit.hpp"
 
 using icde::application::ManagePlanningHandler;
@@ -216,6 +219,66 @@ TEST_F(ManagePlanningHandlerTest, RefusesAnInvalidChangeOfAnAssessment) {
     );
     EXPECT_THROW(
         (void)handler.changeAssessment("A", "A-LESSON", "name", "UML", "New"),
+        NotFoundException
+    );
+    EXPECT_TRUE(courseUnits.changes().empty());
+}
+
+// A copy starts without criteria, so its lesson breaks BR2 at first.
+TEST_F(ManagePlanningHandlerTest, LinksACriterionToALesson) {
+    EXPECT_EQ(handler.removeLessonCriterion("A", "A-LESSON", "C1").size(), 1);
+    EXPECT_TRUE(handler.addLessonCriterion("A", "A-LESSON", "C1").empty());
+    // A second time changes nothing (K12).
+    EXPECT_TRUE(handler.addLessonCriterion("A", "A-LESSON", "C1").empty());
+
+    const auto lesson =
+        courseUnits.find("A")->planning().findOwnLesson("A-LESSON");
+    EXPECT_EQ(lesson->criteria().size(), 1);
+    EXPECT_EQ(
+        courseUnits.changes(),
+        (Texts{
+            "A-LESSON unlink A-CRIT",
+            "A-LESSON link A-CRIT",
+            "A-LESSON link A-CRIT",
+        })
+    );
+}
+
+TEST_F(ManagePlanningHandlerTest, LinksACriterionToAnAssessment) {
+    const std::string partId = "A-ASSESSMENT";
+    static_cast<void>(handler.removeAssessmentCriterion("A", partId, "C1"));
+    const auto assessment =
+        courseUnits.find("A")->planning().findOwnAssessment(partId);
+    EXPECT_TRUE(assessment->criteria().empty());
+
+    static_cast<void>(handler.addAssessmentCriterion("A", partId, "C1"));
+    EXPECT_EQ(assessment->criteria().size(), 1);
+    EXPECT_EQ(
+        courseUnits.changes(),
+        (Texts{"A-ASSESSMENT unlink A-CRIT", "A-ASSESSMENT link A-CRIT"})
+    );
+}
+
+// Only an own part, and only a criterion of the same course unit
+// (BR7, BR11, BR14).
+TEST_F(ManagePlanningHandlerTest, RefusesALinkThatDoesNotFit) {
+    courseUnits.findSharedPart("A-DIM")->reuseIn(*courseUnits.find("B"));
+    courseUnits.findSharedPart("A-LESSON")->reuseIn(*courseUnits.find("B"));
+
+    EXPECT_THROW(
+        (void)handler.addLessonCriterion("A", "A-LESSON", "C9"),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        (void)handler.addAssessmentCriterion("A", "A-ASSESSMENT", "C9"),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        (void)handler.removeLessonCriterion("B", "A-LESSON", "C1"),
+        NotFoundException
+    );
+    EXPECT_THROW(
+        (void)handler.removeAssessmentCriterion("A", "A-LESSON", "C1"),
         NotFoundException
     );
     EXPECT_TRUE(courseUnits.changes().empty());

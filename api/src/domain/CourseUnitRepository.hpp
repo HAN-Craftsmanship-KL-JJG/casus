@@ -12,7 +12,9 @@
 
 namespace icde::domain {
 
+class Assessment;
 class Criterion;
+class Lesson;
 class OutcomeUnit;
 
 // Finds and stores course units (Repository, design choice K2).
@@ -51,6 +53,27 @@ public:
         const std::string& field,
         const std::string& oldValue,
         const std::string& newValue
+    ) = 0;
+
+    // Stores or deletes the link between a lesson and a criterion, and nothing
+    // else (K12).
+    virtual void linkCriterion(
+        const Lesson& lesson,
+        const Criterion& criterion
+    ) = 0;
+    virtual void unlinkCriterion(
+        const Lesson& lesson,
+        const Criterion& criterion
+    ) = 0;
+
+    // The same for an assessment, which has a table of its own for the links.
+    virtual void linkCriterion(
+        const Assessment& assessment,
+        const Criterion& criterion
+    ) = 0;
+    virtual void unlinkCriterion(
+        const Assessment& assessment,
+        const Criterion& criterion
     ) = 0;
 
     virtual void remove(const CourseUnit& courseUnit) = 0;

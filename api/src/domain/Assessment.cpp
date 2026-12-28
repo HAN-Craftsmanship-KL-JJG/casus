@@ -63,6 +63,18 @@ bool Assessment::includes(int week) const {
     return startWeek_ <= week && week <= deadlineWeek_;
 }
 
+void Assessment::addCriterion(const CriterionPtr& criterion) {
+    if (!assesses(*criterion)) {
+        criteria_.push_back(criterion);
+    }
+}
+
+void Assessment::removeCriterion(const Criterion& criterion) {
+    std::erase_if(criteria_, [&criterion](const auto& item) {
+        return item->isSameAs(criterion);
+    });
+}
+
 void Assessment::changeName(const std::string& name) {
     requireNotEmpty("The name of the assessment", name);
     name_ = name;

@@ -131,3 +131,18 @@ TEST_F(ManagePlanningControllerTest, ChangesAnAssessmentAndReportsAConflict) {
         icde::rest::ConflictException
     );
 }
+
+TEST_F(ManagePlanningControllerTest, GivesTheViolationsOfAChangedLink) {
+    const auto violations =
+        controller.removeLessonCriterion("A", "A-LESSON", "C1");
+    ASSERT_EQ(violations.size(), 1);
+    EXPECT_EQ(violations[0]["rule"].asString(), "BR2");
+
+    EXPECT_TRUE(controller.addLessonCriterion("A", "A-LESSON", "C1").empty());
+    EXPECT_TRUE(
+        controller.removeAssessmentCriterion("A", "A-ASSESSMENT", "C1").empty()
+    );
+    EXPECT_TRUE(
+        controller.addAssessmentCriterion("A", "A-ASSESSMENT", "C1").empty()
+    );
+}

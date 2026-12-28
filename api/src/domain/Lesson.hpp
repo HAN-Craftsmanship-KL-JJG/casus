@@ -36,6 +36,12 @@ public:
 
     [[nodiscard]] bool covers(const Criterion& criterion) const;
 
+    // Link one criterion, or remove that link (K12).
+    // Doing it twice gives the same result as doing it once.
+    // Rubric finds the criterion, because it knows all criteria (BR11).
+    void addCriterion(const CriterionPtr& criterion);
+    void removeCriterion(const Criterion& criterion);
+
     // Change one field, with the same rules as for a new lesson (BR11).
     // Planning changes the week, because it knows the duration.
     void changeName(const std::string& name);

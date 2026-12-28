@@ -71,6 +71,31 @@ public:
         const std::string& newValue
     );
 
+    // Links one criterion to an own lesson, or removes that link (K12).
+    // Gives the same as addLesson.
+    [[nodiscard]] std::vector<domain::Violation> addLessonCriterion(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& criterionCode
+    );
+    [[nodiscard]] std::vector<domain::Violation> removeLessonCriterion(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& criterionCode
+    );
+
+    // The same for an own assessment.
+    [[nodiscard]] std::vector<domain::Violation> addAssessmentCriterion(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& criterionCode
+    );
+    [[nodiscard]] std::vector<domain::Violation> removeAssessmentCriterion(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& criterionCode
+    );
+
 private:
     domain::CourseUnitRepository* courseUnits_;
     const domain::ConsistencyRule* lessonRule_;
