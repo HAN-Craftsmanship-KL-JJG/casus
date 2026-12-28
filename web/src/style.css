@@ -228,8 +228,6 @@ dd {
 /* A table that is wider than the screen scrolls in its own box. */
 .table-box {
   overflow-x: auto;
-  border: var(--border);
-  border-radius: var(--radius);
 }
 
 table {
@@ -239,20 +237,19 @@ table {
 
 th,
 td {
-  padding: 8px 16px;
+  padding: 8px;
   border-bottom: var(--border);
   text-align: left;
   vertical-align: baseline;
+  /* Digits of the same width, so numbers below each other line up. */
+  font-variant-numeric: tabular-nums;
 }
 
 th {
+  border-bottom-color: var(--field-line);
   color: var(--muted);
   font-size: 14px;
   font-weight: 600;
-}
-
-tr:last-child td {
-  border-bottom: 0;
 }
 
 /* Helps the eye to stay on one row of a wide table. */
@@ -597,10 +594,6 @@ fieldset {
   colgroup,
   thead {
     display: none;
-  }
-
-  .table-box {
-    border: 0;
   }
 
   table,
