@@ -14,7 +14,13 @@ class CourseUnit;
 
 class LearningOutcome : public CourseUnitPart {
 public:
-    LearningOutcome(PartData data, int number, std::string description);
+    // Throws when the data breaks BR9.
+    LearningOutcome(PartData data, int number, const std::string& description);
+
+    // Only checks the number itself. CourseUnit.changeLearningOutcomeNumber
+    // also checks that the number is unique.
+    void changeNumber(int number);
+    void changeDescription(const std::string& description);
 
     void reuseIn(CourseUnit& courseUnit) override;
 

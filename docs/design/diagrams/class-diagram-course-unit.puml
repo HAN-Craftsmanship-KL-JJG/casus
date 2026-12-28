@@ -46,6 +46,7 @@ class OutcomeUnit #DDEBF7 {
   - credits : int
   + addLearningOutcome(number : int,\n    \
 description : String) : LearningOutcome
+  + remove(part : CourseUnitPart) : boolean
 }
 
 class LearningOutcome #DDEBF7 {

@@ -8,16 +8,29 @@
 
 #include "CourseUnit.hpp"
 #include "CourseUnitPart.hpp"
+#include "validation.hpp"
 
 namespace icde::domain {
 
 LearningOutcome::LearningOutcome(
     PartData data,
     int number,
-    std::string description
+    const std::string& description
 )
-    : CourseUnitPart(std::move(data)), number_(number),
-      description_(std::move(description)) {}
+    : CourseUnitPart(std::move(data)) {
+    changeNumber(number);
+    changeDescription(description);
+}
+
+void LearningOutcome::changeNumber(int number) {
+    requirePositive("The number of the learning outcome", number);
+    number_ = number;
+}
+
+void LearningOutcome::changeDescription(const std::string& description) {
+    requireNotEmpty("The description of the learning outcome", description);
+    description_ = description;
+}
 
 void LearningOutcome::reuseIn(CourseUnit& courseUnit) {
     courseUnit.reuse(

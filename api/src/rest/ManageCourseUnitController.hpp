@@ -1,4 +1,4 @@
-// Pattern: Remote Facade, the endpoints of UC01.
+// Pattern: Remote Facade, the endpoints of UC01 and UC02.
 
 #ifndef API_REST_MANAGECOURSEUNITCONTROLLER_HPP
 #define API_REST_MANAGECOURSEUNITCONTROLLER_HPP
@@ -11,8 +11,8 @@
 
 namespace icde::rest {
 
-// Translates the REST calls of UC01 to calls of ManageCourseUnitHandler,
-// and the result to JSON.
+// Translates the REST calls of UC01 and UC02 to calls of
+// ManageCourseUnitHandler, and the result to JSON.
 // It has no business rules (Remote Facade).
 // A change gives no JSON back.
 // The user interface asks for the course unit again, and then also sees
@@ -43,6 +43,21 @@ public:
     );
 
     void removeCourseUnit(const std::string& code);
+
+    void addLearningOutcome(
+        const std::string& code,
+        const Json::Value& message
+    );
+
+    // Throws a ConflictException, as changeCourseUnit does.
+    void changeLearningOutcome(
+        const std::string& code,
+        const std::string& partId,
+        const Json::Value& message
+    );
+
+    // Removes a part of any kind, not only a learning outcome.
+    void removePart(const std::string& code, const std::string& partId);
 
 private:
     application::ManageCourseUnitHandler* handler_;

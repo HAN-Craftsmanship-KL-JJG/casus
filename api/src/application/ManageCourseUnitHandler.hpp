@@ -7,12 +7,13 @@
 #include <vector>
 
 #include "CourseUnit.hpp"
+#include "CourseUnitPart.hpp"
 #include "CourseUnitRepository.hpp"
 #include "ProgrammeRepository.hpp"
 
 namespace icde::application {
 
-// Runs the steps of UC01 (GRASP Controller, Service Layer).
+// Runs the steps of UC01 and UC02 (GRASP Controller, Service Layer).
 // It finds and stores the objects, and the domain checks the
 // rules (design choice S1).
 class ManageCourseUnitHandler {
@@ -74,7 +75,19 @@ public:
         const std::string& newValue
     );
 
+    // Changes the number or the description of a learning outcome, with
+    // the same result as changeCourseUnit.
+    [[nodiscard]] bool changeLearningOutcome(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& field,
+        const std::string& oldValue,
+        const std::string& newValue
+    );
+
 private:
+    void refuseWhenReused(const domain::CourseUnitPart& part) const;
+
     domain::ProgrammeRepository* programmes_;
     domain::CourseUnitRepository* courseUnits_;
 };

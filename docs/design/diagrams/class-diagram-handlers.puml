@@ -131,6 +131,7 @@ field : String,\n    \
 oldValue : String,\n    \
 newValue : String) : boolean
     + remove(courseUnit : CourseUnit) : void
+    + removePart(part : CourseUnitPart) : void
     + removeOutcomeUnit(outcomeUnit : OutcomeUnit) : void
   }
   interface ProgrammeRepository <<interface>> {

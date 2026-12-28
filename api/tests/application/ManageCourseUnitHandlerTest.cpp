@@ -142,3 +142,76 @@ TEST_F(
     handler.removeCourseUnit("B");
     EXPECT_EQ(courseUnits.deleted(), Texts{"B"});
 }
+
+TEST_F(ManageCourseUnitHandlerTest, StoresANewLearningOutcome) {
+    handler.addLearningOutcome("B", "Basics", 1, "Program");
+
+    EXPECT_EQ(courseUnits.stored(), Texts{"B"});
+    EXPECT_THROW(
+        handler.addLearningOutcome("B", "Basics", 1, "Again"),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        handler.addLearningOutcome("Unknown", "Basics", 2, "Program"),
+        NotFoundException
+    );
+    EXPECT_EQ(courseUnits.stored(), Texts{"B"});
+}
+
+TEST_F(ManageCourseUnitHandlerTest, ChangesOneFieldOfALearningOutcome) {
+    EXPECT_TRUE(handler.changeLearningOutcome("A", "A-LO", "number", "1", "2"));
+    EXPECT_TRUE(
+        handler
+            .changeLearningOutcome("A", "A-LO", "description", "Design", "Draw")
+    );
+
+    EXPECT_EQ(
+        courseUnits.changes(),
+        (Texts{
+            "A-LO LearningOutcome.number 1 2",
+            "A-LO LearningOutcome.description Design Draw",
+        })
+    );
+    EXPECT_TRUE(courseUnits.stored().empty());
+}
+
+TEST_F(ManageCourseUnitHandlerTest, RefusesAnInvalidChangeOfALearningOutcome) {
+    EXPECT_THROW(
+        (void)handler
+            .changeLearningOutcome("A", "A-LO", "description", "Design", ""),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        (void)handler.changeLearningOutcome("A", "A-LO", "number", "1", "x"),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        (void)handler.changeLearningOutcome("A", "A-LO", "shared", "1", "2"),
+        InvalidInputException
+    );
+    // A lesson is a part, but not a learning outcome.
+    EXPECT_THROW(
+        (void)
+            handler.changeLearningOutcome("A", "A-LESSON", "number", "1", "2"),
+        NotFoundException
+    );
+    EXPECT_TRUE(courseUnits.changes().empty());
+}
+
+TEST_F(ManageCourseUnitHandlerTest, RemovesAPart) {
+    handler.removePart("A", "A-DIM");
+    handler.removePart("A", "A-LO");
+
+    EXPECT_EQ(courseUnits.deleted(), (Texts{"A-DIM", "A-LO"}));
+    EXPECT_THROW(handler.removePart("A", "A-LO"), NotFoundException);
+}
+
+TEST_F(ManageCourseUnitHandlerTest, KeepsAPartThatAnotherCourseUnitReuses) {
+    courseUnits.findSharedPart("A-LESSON")->reuseIn(*courseUnits.find("B"));
+
+    // The course unit of origin cannot remove it (BR13), and the other
+    // course unit does not own it (BR7).
+    EXPECT_THROW(handler.removePart("A", "A-LESSON"), InvalidInputException);
+    EXPECT_THROW(handler.removePart("B", "A-LESSON"), InvalidInputException);
+    EXPECT_TRUE(courseUnits.deleted().empty());
+}

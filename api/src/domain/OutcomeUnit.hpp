@@ -1,4 +1,4 @@
-// Pattern: Domain Model.
+// Pattern: Domain Model, Creator of its learning outcomes (K7).
 // Pattern: Identity Field for the id.
 
 #ifndef API_DOMAIN_OUTCOMEUNIT_HPP
@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "CourseUnitPart.hpp"
 #include "LearningOutcome.hpp"
 
 namespace icde::domain {
@@ -26,6 +27,10 @@ public:
         int number,
         const std::string& description
     );
+
+    // Tells if the part was found, so CourseUnit does not need to test
+    // the kind of the part (K9).
+    [[nodiscard]] bool remove(const CourseUnitPart& part);
 
     [[nodiscard]] const std::string& id() const;
     [[nodiscard]] const std::string& name() const;
