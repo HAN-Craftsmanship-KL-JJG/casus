@@ -49,6 +49,8 @@ public:
         const std::string& newValue
     );
 
+    // Gives the weeks with too many assessments in which the new one runs.
+    // It is also stored when there are some (flow 6A).
     [[nodiscard]] std::vector<domain::Violation> addAssessment(
         const std::string& courseUnitCode,
         const std::string& name,
@@ -56,6 +58,17 @@ public:
         int startWeek,
         int deadlineWeek,
         const std::vector<std::string>& criterionCodes
+    );
+
+    // Changes the name, startWeek or deadlineWeek, with the same result
+    // as changeLesson.
+    [[nodiscard]] std::optional<std::vector<domain::Violation>>
+    changeAssessment(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& field,
+        const std::string& oldValue,
+        const std::string& newValue
     );
 
 private:

@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+#include "Assessment.hpp"
+#include "AssessmentKind.hpp"
 #include "AssessmentLoadRule.hpp"
 #include "InvalidInputException.hpp"
 #include "Lesson.hpp"
@@ -142,6 +144,15 @@ protected:
             );
     }
 
+    [[nodiscard]] icde::application::ManagePlanningHandler
+    makePlanningHandler() const {
+        return icde::application::ManagePlanningHandler{
+            *courseUnits_,
+            lessonRule_,
+            assessmentLoadRule_
+        };
+    }
+
     [[nodiscard]] icde::data::PostgresCourseUnitRepository&
     courseUnits() const {
         return *courseUnits_;
@@ -151,6 +162,8 @@ protected:
     }
 
 private:
+    icde::domain::LessonContributesRule lessonRule_;
+    icde::domain::AssessmentLoadRule assessmentLoadRule_;
     drogon::orm::DbClientPtr database_;
     std::unique_ptr<icde::data::PostgresProgrammeRepository> programmes_;
     std::unique_ptr<icde::data::PostgresCourseUnitRepository> courseUnits_;
@@ -370,13 +383,7 @@ TEST_F(PostgresCourseUnitRepositoryTest, AddsAndRemovesACriterion) {
 
 TEST_F(PostgresCourseUnitRepositoryTest, StoresAndChangesALesson) {
     addDimension();
-    const icde::domain::LessonContributesRule lessonRule;
-    const icde::domain::AssessmentLoadRule assessmentLoadRule;
-    icde::application::ManagePlanningHandler planning{
-        courseUnits(),
-        lessonRule,
-        assessmentLoadRule
-    };
+    auto planning = makePlanningHandler();
     EXPECT_TRUE(planning.addLesson("TEST-A", "UML", 2, "", {"C1"}).empty());
     const auto lessonId =
         courseUnits().find("TEST-A")->planning().ownLessons().at(0)->id();
@@ -397,4 +404,55 @@ TEST_F(PostgresCourseUnitRepositoryTest, StoresAndChangesALesson) {
     EXPECT_EQ(lesson->week(), 4);
     EXPECT_EQ(lesson->description(), "New");
     EXPECT_EQ(lesson->criteria().at(0)->code(), "C1");
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, StoresAndChangesAnAssessment) {
+    addDimension();
+    auto planning = makePlanningHandler();
+    static_cast<void>(planning.addAssessment(
+        "TEST-A",
+        "Exam",
+        icde::domain::AssessmentKind::TEST,
+        2,
+        4,
+        {"C1"}
+    ));
+    const auto partId =
+        courseUnits().find("TEST-A")->planning().ownAssessments().at(0)->id();
+
+    EXPECT_TRUE(
+        planning.changeAssessment("TEST-A", partId, "name", "Exam", "Case")
+    );
+    EXPECT_TRUE(
+        planning.changeAssessment("TEST-A", partId, "startWeek", "2", "3")
+    );
+
+    const auto assessment =
+        courseUnits().find("TEST-A")->planning().ownAssessments().at(0);
+    EXPECT_EQ(assessment->name(), "Case");
+    EXPECT_EQ(assessment->startWeek(), 3);
+    EXPECT_EQ(assessment->deadlineWeek(), 4);
+    EXPECT_EQ(assessment->criteria().at(0)->code(), "C1");
+}
+
+// Two users both start from week 2 to 4. The domain accepts a start in week 4
+// and also a deadline in week 3, but the second one must fail (BR14).
+TEST_F(PostgresCourseUnitRepositoryTest, KeepsTheWeeksOfAnAssessmentInOrder) {
+    static_cast<void>(makePlanningHandler().addAssessment(
+        "TEST-A",
+        "Exam",
+        icde::domain::AssessmentKind::TEST,
+        2,
+        4,
+        {}
+    ));
+    const auto partId =
+        courseUnits().find("TEST-A")->planning().ownAssessments().at(0)->id();
+
+    EXPECT_TRUE(
+        courseUnits().changeField(partId, "Assessment.startWeek", "2", "4")
+    );
+    EXPECT_FALSE(
+        courseUnits().changeField(partId, "Assessment.deadlineWeek", "4", "3")
+    );
 }

@@ -265,3 +265,25 @@ TEST(PlanningTest, ChangesTheWeekOfALessonWithinTheDuration) {
     EXPECT_THROW(lesson->changeName(""), InvalidInputException);
     EXPECT_EQ(planning.findOwnLesson("A-DIM"), nullptr);
 }
+
+TEST(PlanningTest, ChangesTheWeeksOfAnAssessmentWithinTheDuration) {
+    const auto courseUnit = icde::tests::makeExampleCourseUnit("A");
+    const auto& planning = courseUnit->planning();
+    const auto assessment = planning.findOwnAssessment("A-ASSESSMENT");
+    ASSERT_NE(assessment, nullptr);
+
+    planning.changeAssessmentWeeks(*assessment, 2, 4);
+
+    EXPECT_EQ(assessment->startWeek(), 2);
+    EXPECT_EQ(assessment->deadlineWeek(), 4);
+    EXPECT_THROW(
+        planning.changeAssessmentWeeks(*assessment, 4, 2),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        planning.changeAssessmentWeeks(*assessment, 2, 9),
+        InvalidInputException
+    );
+    EXPECT_THROW(assessment->changeName(""), InvalidInputException);
+    EXPECT_EQ(planning.findOwnAssessment("A-LESSON"), nullptr);
+}

@@ -88,6 +88,28 @@ const std::map<std::string, std::string>& updates() {
             "AND COALESCE(description, '') = $2",
         },
         {
+            "Assessment.name",
+            "UPDATE assessment SET name = $3 "
+            "WHERE part_id::text = $1 AND name IS NOT DISTINCT FROM $2",
+        },
+        // The statement also compares the two weeks (BR14).
+        // One user can move the start week while another moves the deadline
+        // week. Each change is right on its own, but not together.
+        {
+            "Assessment.startWeek",
+            "UPDATE assessment SET start_week = $3::text::integer "
+            "WHERE part_id::text = $1 "
+            "AND start_week::text IS NOT DISTINCT FROM $2 "
+            "AND $3::text::integer <= deadline_week",
+        },
+        {
+            "Assessment.deadlineWeek",
+            "UPDATE assessment SET deadline_week = $3::text::integer "
+            "WHERE part_id::text = $1 "
+            "AND deadline_week::text IS NOT DISTINCT FROM $2 "
+            "AND start_week <= $3::text::integer",
+        },
+        {
             "Criterion.name",
             "UPDATE criterion SET name = $3 "
             "WHERE criterion_id::text = $1 AND name IS NOT DISTINCT FROM $2",

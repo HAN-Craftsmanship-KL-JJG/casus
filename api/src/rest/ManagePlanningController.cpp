@@ -1,4 +1,4 @@
-// Pattern: Remote Facade, the endpoints of UC04.
+// Pattern: Remote Facade, the endpoints of UC04 and UC11.
 
 #include "ManagePlanningController.hpp"
 
@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "AssessmentKind.hpp"
 #include "ManagePlanningHandler.hpp"
 #include "Violation.hpp"
 #include "answer.hpp"
@@ -26,6 +27,18 @@ Json::Value makeChanged(
         throw changedByAnotherUser();
     }
     return makeViolations(*violations);
+}
+
+// The contract has only these two values, so another one is a bad message.
+domain::AssessmentKind readKind(const Json::Value& message) {
+    const auto kind = readText(message, "kind");
+    if (kind == "TEST") {
+        return domain::AssessmentKind::TEST;
+    }
+    if (kind == "ASSIGNMENT") {
+        return domain::AssessmentKind::ASSIGNMENT;
+    }
+    throw BadMessageException{"The field kind is not TEST or ASSIGNMENT."};
 }
 
 } // namespace
@@ -60,6 +73,34 @@ Json::Value ManagePlanningController::changeLesson(
     const Json::Value& message
 ) {
     return makeChanged(handler_->changeLesson(
+        courseUnitCode,
+        partId,
+        readText(message, "field"),
+        readText(message, "oldValue"),
+        readText(message, "newValue")
+    ));
+}
+
+Json::Value ManagePlanningController::addAssessment(
+    const std::string& courseUnitCode,
+    const Json::Value& message
+) {
+    return makeViolations(handler_->addAssessment(
+        courseUnitCode,
+        readText(message, "name"),
+        readKind(message),
+        readNumber(message, "startWeek"),
+        readNumber(message, "deadlineWeek"),
+        readTexts(message, "criterionCodes")
+    ));
+}
+
+Json::Value ManagePlanningController::changeAssessment(
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const Json::Value& message
+) {
+    return makeChanged(handler_->changeAssessment(
         courseUnitCode,
         partId,
         readText(message, "field"),

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "AssessmentKind.hpp"
 #include "AssessmentLoadRule.hpp"
 #include "FakeCourseUnitRepository.hpp"
 #include "InvalidInputException.hpp"
@@ -15,6 +16,7 @@
 #include "exampleCourseUnit.hpp"
 
 using icde::application::ManagePlanningHandler;
+using icde::domain::AssessmentKind;
 using icde::domain::InvalidInputException;
 using icde::domain::NotFoundException;
 using icde::tests::makeEmptyCourseUnit;
@@ -130,4 +132,89 @@ TEST_F(ManagePlanningHandlerTest, ChangesOnlyALessonOfItsOwn) {
         (void)handler.changeLesson("A", "A-DIM", "name", "Design", "New"),
         NotFoundException
     );
+}
+
+// The example course unit has an assessment in week 3 to 5.
+TEST_F(ManagePlanningHandlerTest, WarnsAboutEachWeekWithTooManyAssessments) {
+    const auto add = [this](const std::string& name) {
+        return handler
+            .addAssessment("A", name, AssessmentKind::TEST, 3, 4, {"C1"});
+    };
+    EXPECT_TRUE(add("Second").empty());
+    EXPECT_TRUE(add("Third").empty());
+
+    const auto violations = add("Fourth");
+
+    ASSERT_EQ(violations.size(), 2);
+    EXPECT_EQ(violations.at(0).rule(), "BR5");
+    EXPECT_NE(
+        violations.at(0).message().find("Case, Second, Third, Fourth"),
+        std::string::npos
+    );
+    EXPECT_EQ(courseUnits.stored(), (Texts{"A", "A", "A"}));
+}
+
+TEST_F(ManagePlanningHandlerTest, StoresNoAssessmentThatBreaksBR14) {
+    // Tells if the handler refuses the assessment.
+    const auto refuses = [this](
+                             const std::string& name,
+                             int startWeek,
+                             const std::string& criterionCode
+                         ) {
+        try {
+            static_cast<void>(handler.addAssessment(
+                "A",
+                name,
+                AssessmentKind::TEST,
+                startWeek,
+                4,
+                {criterionCode}
+            ));
+            return false;
+        } catch (const InvalidInputException&) {
+            return true;
+        }
+    };
+    EXPECT_TRUE(refuses("", 2, "C1"));
+    EXPECT_TRUE(refuses("Exam", 0, "C1"));
+    EXPECT_TRUE(refuses("Exam", 9, "C1"));
+    EXPECT_TRUE(refuses("Exam", 2, "C9"));
+    EXPECT_TRUE(courseUnits.stored().empty());
+}
+
+TEST_F(ManagePlanningHandlerTest, ChangesEachFieldOfAnAssessment) {
+    const std::string partId = "A-ASSESSMENT";
+    EXPECT_TRUE(handler.changeAssessment("A", partId, "name", "Case", "New"));
+    EXPECT_TRUE(handler.changeAssessment("A", partId, "startWeek", "3", "2"));
+    EXPECT_TRUE(
+        handler.changeAssessment("A", partId, "deadlineWeek", "5", "6")
+    );
+
+    EXPECT_EQ(
+        courseUnits.changes(),
+        (Texts{
+            "A-ASSESSMENT Assessment.name Case New",
+            "A-ASSESSMENT Assessment.startWeek 3 2",
+            "A-ASSESSMENT Assessment.deadlineWeek 5 6",
+        })
+    );
+    courseUnits.makeChangeFieldFail();
+    EXPECT_FALSE(handler.changeAssessment("A", partId, "startWeek", "3", "2"));
+}
+
+TEST_F(ManagePlanningHandlerTest, RefusesAnInvalidChangeOfAnAssessment) {
+    const std::string partId = "A-ASSESSMENT";
+    EXPECT_THROW(
+        (void)handler.changeAssessment("A", partId, "startWeek", "3", "6"),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        (void)handler.changeAssessment("A", partId, "kind", "TEST", "OTHER"),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        (void)handler.changeAssessment("A", "A-LESSON", "name", "UML", "New"),
+        NotFoundException
+    );
+    EXPECT_TRUE(courseUnits.changes().empty());
 }
