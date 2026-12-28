@@ -63,7 +63,7 @@ protected:
         );
         cleanUp();
         handler_->createCourseUnit(
-            "HBO-ICT",
+            "ICT",
             "TEST-A",
             "First",
             credits,
@@ -72,7 +72,7 @@ protected:
             credits
         );
         handler_->createCourseUnit(
-            "HBO-ICT",
+            "ICT",
             "TEST-B",
             "Second",
             credits,
@@ -184,7 +184,7 @@ TEST_F(PostgresCourseUnitRepositoryTest, StoresAndLoadsACourseUnit) {
     ASSERT_NE(courseUnit, nullptr);
     EXPECT_FALSE(courseUnit->id().empty());
     EXPECT_EQ(courseUnit->name(), "First");
-    EXPECT_EQ(courseUnit->programmeName(), "HBO-ICT");
+    EXPECT_EQ(courseUnit->programmeName(), "ICT");
     EXPECT_EQ(courseUnit->planning().numberOfWeeks(), 8);
     ASSERT_EQ(courseUnit->outcomeUnits().size(), 2);
     EXPECT_EQ(courseUnit->outcomeUnits().at(0)->name(), "Building");
@@ -471,9 +471,9 @@ TEST_F(PostgresCourseUnitRepositoryTest, GivesTheCoverageOfAProgramme) {
     own->reuseIn(*reusing);
     courseUnits().save(*reusing);
 
-    const auto programme = programmes().find("HBO-ICT");
+    const auto programme = programmes().find("ICT");
     if (!programme) {
-        FAIL() << "The programme HBO-ICT does not exist";
+        FAIL() << "The programme ICT does not exist";
     }
     const auto all = programme->determineCoverage();
 

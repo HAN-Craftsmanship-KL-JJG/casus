@@ -38,6 +38,8 @@ When a feature exists in only one agent, keep the instruction readable without i
 
 Write in plain English.
 This holds for all documentation, code, API names, screen texts and example data.
+Exception: studies and course units of the HAN in example data keep their official name, also
+when it is Dutch.
 The one exception is `web/src/language/`, with the translations of the screen texts.
 The case, the client and the rubric use Dutch terms.
 Take the English name of a term from the table in `docs/design/12-glossary.md`, so one thing has

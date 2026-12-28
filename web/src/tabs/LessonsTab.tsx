@@ -5,40 +5,43 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { Change, CourseUnit, Violation } from "../api/types";
 import { AddForm } from "../components/AddForm";
+import { Codes } from "../components/Codes";
 import { EditableField } from "../components/EditableField";
 import { NumberField, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import { ViolationList } from "../components/ViolationList";
 import { CriterionChoice } from "./CriterionChoice";
 import { PartActions } from "./PartActions";
+import { PartStatus } from "./PartStatus";
 import type { TabProps } from "./tab";
 import { useViolations } from "./useViolations";
 
-export function LessonsTab({ courseUnit, reload }: TabProps) {
+export function LessonsTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
   const { violations, showSaved } = useViolations(reload);
   const lessons = courseUnit.lessons.toSorted((a, b) => a.week - b.week);
 
   return (
-    <>
-      <h2>{t("Lessons")}</h2>
+    <Section title={t("Lessons")} add={<AddLesson code={courseUnit.code} onSaved={showSaved} />}>
       <ViolationList violations={violations} />
       <Table
-        columns={[t("Week"), t("Name"), t("Description"), t("Criteria"), t("Actions")]}
-        empty={t("There are no lessons yet.")}
+        columns={[t("Week"), t("Name"), t("Description"), t("Criteria")]}
+        hasActions={isEditing}
+        empty={t("No lessons yet")}
         rows={lessons.map((lesson) => (
           <LessonRow
             key={lesson.id}
             courseUnit={courseUnit}
+            isEditing={isEditing}
             reload={reload}
             lesson={lesson}
             onSaved={showSaved}
           />
         ))}
       />
-      <AddLesson code={courseUnit.code} onSaved={showSaved} />
-    </>
+    </Section>
   );
 }
 
@@ -47,11 +50,11 @@ type LessonRowProps = TabProps & {
   onSaved: (violations: Violation[]) => Promise<void>;
 };
 
-function LessonRow({ courseUnit, reload, lesson, onSaved }: LessonRowProps) {
+function LessonRow({ courseUnit, isEditing, reload, lesson, onSaved }: LessonRowProps) {
   const { t } = useTranslation();
   const params = { path: { code: courseUnit.code, partId: lesson.id } };
   const editing = {
-    readOnly: lesson.reused,
+    isEditing: isEditing && !lesson.reused,
     save: (body: Change) =>
       api.PATCH("/api/course-units/{code}/lessons/{partId}", { params, body }),
     onSaved,
@@ -65,6 +68,7 @@ function LessonRow({ courseUnit, reload, lesson, onSaved }: LessonRowProps) {
       </td>
       <td>
         <EditableField label={t("Name")} field="name" value={lesson.name} {...editing} />
+        <PartStatus part={lesson} />
       </td>
       <td>
         <EditableField
@@ -74,10 +78,14 @@ function LessonRow({ courseUnit, reload, lesson, onSaved }: LessonRowProps) {
           {...editing}
         />
       </td>
-      <td>{lesson.criterionCodes.join(", ")}</td>
       <td>
-        <PartActions courseUnit={courseUnit} reload={reload} part={lesson} name={lesson.name} />
+        <Codes codes={lesson.criterionCodes} />
       </td>
+      {isEditing && (
+        <td>
+          <PartActions courseUnit={courseUnit} reload={reload} part={lesson} name={lesson.name} />
+        </td>
+      )}
     </tr>
   );
 }

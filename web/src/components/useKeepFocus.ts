@@ -27,7 +27,7 @@ export function useKeepFocus() {
   // Call this before the action, while the button is still on the page.
   return function rememberPlace(button: HTMLElement) {
     headingsAbove.current = [
-      ...document.querySelectorAll<HTMLElement>("main :is(h1, h2, h3)"),
+      ...document.querySelectorAll<HTMLElement>("main :is(h1, h2, h3):not(dialog *)"),
     ].filter(
       (heading) =>
         (heading.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,

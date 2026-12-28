@@ -7,7 +7,7 @@ openapi: 3.1.0
 info:
   title: ICDE API
   description: The REST API of the application server of ICDE.
-  version: 0.4.0
+  version: 0.5.0
 
 servers:
   - url: /
@@ -1033,7 +1033,7 @@ components:
       description: The name of the programme.
       schema:
         type: string
-        examples: [HBO-ICT]
+        examples: [ICT]
 
     code:
       name: code
@@ -1109,7 +1109,7 @@ components:
       properties:
         name:
           type: string
-          examples: [HBO-ICT]
+          examples: [ICT]
 
     User:
       type: object
@@ -1164,7 +1164,7 @@ components:
       properties:
         programmeName:
           type: string
-          examples: [HBO-ICT]
+          examples: [ICT]
         code:
           type: string
           examples: [OOSE-DT]

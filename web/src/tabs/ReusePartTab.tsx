@@ -7,8 +7,10 @@ import { api } from "../api/client";
 import type { SharedPart } from "../api/types";
 import { useApi } from "../api/useApi";
 import { ActionButton } from "../components/ActionButton";
+import { CopyIcon, LinkIcon } from "../components/icons";
 import { partKinds } from "../components/kinds";
 import { Loaded } from "../components/Loaded";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import type { TabProps } from "./tab";
 
@@ -24,25 +26,21 @@ export function ReusePartTab({ courseUnit: { code }, reload }: TabProps) {
   const reloadBoth = () => Promise.all([reload(), reloadParts()]);
 
   return (
-    <>
-      <h2>{t("Shared parts")}</h2>
-      <p>
-        {t(
-          "A reference changes along with the original. A copy does not, and has no criteria yet.",
-        )}
-      </p>
+    <Section title={t("Shared parts")}>
+      <p>{t("A reference follows the original. A copy does not, and has no criteria.")}</p>
       <Loaded state={state}>
         {(parts) => (
           <Table
-            columns={[t("Kind"), t("Name"), t("Actions")]}
-            empty={t("There are no shared parts to add.")}
+            columns={[t("Kind"), t("Name")]}
+            hasActions
+            empty={t("No shared parts to add")}
             rows={parts.map((part) => (
               <SharedPartRow key={part.id} code={code} part={part} onDone={reloadBoth} />
             ))}
           />
         )}
       </Loaded>
-    </>
+    </Section>
   );
 }
 
@@ -70,12 +68,12 @@ function SharedPartRow({ code, part, onDone }: SharedPartRowProps) {
       <td>{part.name}</td>
       <td>
         <div className="actions">
-          <ActionButton subject={part.name} send={addReference} onDone={onDone}>
+          <ActionButton subject={part.name} icon={<LinkIcon />} send={addReference} onDone={onDone}>
             {t("Add reference")}
           </ActionButton>
           {/* The server decides which kinds can be copied (K6). */}
           {part.copyable && (
-            <ActionButton subject={part.name} send={addCopy} onDone={onDone}>
+            <ActionButton subject={part.name} icon={<CopyIcon />} send={addCopy} onDone={onDone}>
               {t("Add copy")}
             </ActionButton>
           )}
