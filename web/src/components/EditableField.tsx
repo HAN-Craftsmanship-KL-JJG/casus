@@ -1,5 +1,6 @@
 // Pattern: uses Optimistic Offline Lock, through useDraft.
-// A field that saves when the user leaves it. Escape brings the old value back.
+// Shows a value, and a field for it while the user edits the page.
+// The field saves when the user leaves it. Escape brings the old value back.
 import { type ChangeEvent, type KeyboardEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,18 +9,20 @@ import { type DraftOptions, useDraft } from "./useDraft";
 
 interface EditableFieldProps<T> extends DraftOptions<T> {
   label: string;
-  // For a part of another course unit (BR7).
-  readOnly?: boolean;
+  // False for a part of another course unit (BR7).
+  isEditing: boolean;
 }
 
-export function EditableField<T>({ readOnly = false, ...field }: EditableFieldProps<T>) {
-  return readOnly ? <span>{field.value}</span> : <DraftField {...field} />;
-}
-
-function DraftField<T>({ label, ...options }: DraftOptions<T> & { label: string }) {
+export function EditableField<T>({ label, isEditing, ...options }: EditableFieldProps<T>) {
   const draft = useDraft(options);
   // The field is one of the two elements, depending on the type of the value.
   const elementRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+
+  // The button Done can come before the answer of the server.
+  // The field then stays until the change is saved, so the user sees an error or a conflict.
+  if (!isEditing && !draft.isOpen) {
+    return <span className="value">{options.value}</span>;
+  }
 
   function pressKey(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") {

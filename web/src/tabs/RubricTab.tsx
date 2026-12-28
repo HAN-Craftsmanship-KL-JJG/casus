@@ -14,11 +14,11 @@ import type { Text } from "../language/i18n";
 import { CriterionFields, readCriterion } from "./CriterionFields";
 import { PartActions } from "./PartActions";
 import { PartStatus } from "./PartStatus";
-import type { TabProps } from "./tab";
+import type { CourseUnitProps, TabProps } from "./tab";
 
 const columns: Text[] = ["Code", "Name", "Weight", "Minimum", "Explanation", "Learning outcomes"];
 
-export function RubricTab({ courseUnit, reload }: TabProps) {
+export function RubricTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
 
   return (
@@ -29,6 +29,7 @@ export function RubricTab({ courseUnit, reload }: TabProps) {
         <DimensionSection
           key={dimension.id}
           courseUnit={courseUnit}
+          isEditing={isEditing}
           reload={reload}
           dimension={dimension}
         />
@@ -38,7 +39,7 @@ export function RubricTab({ courseUnit, reload }: TabProps) {
   );
 }
 
-function AddDimension({ courseUnit, reload }: TabProps) {
+function AddDimension({ courseUnit, reload }: CourseUnitProps) {
   const { t } = useTranslation();
   const add = (form: FormValues) =>
     api.POST("/api/course-units/{code}/dimensions", {
@@ -55,31 +56,36 @@ function AddDimension({ courseUnit, reload }: TabProps) {
   );
 }
 
-type DimensionProps = TabProps & { dimension: CourseUnit["dimensions"][number] };
+interface DimensionProps {
+  dimension: CourseUnit["dimensions"][number];
+}
 
-function DimensionSection({ courseUnit, reload, dimension }: DimensionProps) {
+function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps & DimensionProps) {
   const { t } = useTranslation();
 
   return (
     <section>
       <div className="heading">
         <h3>{dimension.name}</h3>
-        <PartActions
-          courseUnit={courseUnit}
-          reload={reload}
-          part={dimension}
-          name={dimension.name}
-        />
+        {isEditing && (
+          <PartActions
+            courseUnit={courseUnit}
+            reload={reload}
+            part={dimension}
+            name={dimension.name}
+          />
+        )}
       </div>
       <PartStatus part={dimension} />
       <Table
         columns={columns.map((column) => t(column))}
-        hasActions
+        hasActions={isEditing}
         empty={t("There are no criteria yet.")}
         rows={dimension.criteria.map((criterion) => (
           <CriterionRow
             key={criterion.code}
             courseUnit={courseUnit}
+            isEditing={isEditing}
             reload={reload}
             dimension={dimension}
             criterion={criterion}
@@ -93,7 +99,7 @@ function DimensionSection({ courseUnit, reload, dimension }: DimensionProps) {
   );
 }
 
-function AddCriterion({ courseUnit, reload, dimension }: DimensionProps) {
+function AddCriterion({ courseUnit, reload, dimension }: CourseUnitProps & DimensionProps) {
   const { t } = useTranslation();
   const add = (form: FormValues) =>
     api.POST("/api/course-units/{code}/dimensions/{dimensionName}/criteria", {
@@ -108,9 +114,9 @@ function AddCriterion({ courseUnit, reload, dimension }: DimensionProps) {
   );
 }
 
-type CriterionRowProps = DimensionProps & { criterion: Criterion };
+type CriterionRowProps = TabProps & DimensionProps & { criterion: Criterion };
 
-function CriterionRow({ courseUnit, reload, dimension, criterion }: CriterionRowProps) {
+function CriterionRow({ courseUnit, isEditing, reload, dimension, criterion }: CriterionRowProps) {
   const { t } = useTranslation();
   const { code, name, weight, minimumScore, explanation, learningOutcomeNumbers } = criterion;
   const path = "/api/course-units/{code}/dimensions/{dimensionName}/criteria/{criterionCode}";
@@ -118,7 +124,7 @@ function CriterionRow({ courseUnit, reload, dimension, criterion }: CriterionRow
     path: { code: courseUnit.code, dimensionName: dimension.name, criterionCode: code },
   };
   const editing = {
-    readOnly: dimension.reused,
+    isEditing: isEditing && !dimension.reused,
     save: (body: Change) => api.PATCH(path, { params, body }),
     onSaved: reload,
     onConflict: reload,
@@ -151,20 +157,22 @@ function CriterionRow({ courseUnit, reload, dimension, criterion }: CriterionRow
         <Levels criterion={criterion} />
       </td>
       <td>{learningOutcomeNumbers.join(", ")}</td>
-      <td>
-        {!dimension.reused && (
-          <div className="actions">
-            <ActionButton
-              subject={code}
-              confirm={t("Remove this criterion?")}
-              send={() => api.DELETE(path, { params })}
-              onDone={reload}
-            >
-              {t("Remove")}
-            </ActionButton>
-          </div>
-        )}
-      </td>
+      {isEditing && (
+        <td>
+          {!dimension.reused && (
+            <div className="actions">
+              <ActionButton
+                subject={code}
+                confirm={t("Remove this criterion?")}
+                send={() => api.DELETE(path, { params })}
+                onDone={reload}
+              >
+                {t("Remove")}
+              </ActionButton>
+            </div>
+          )}
+        </td>
+      )}
     </tr>
   );
 }

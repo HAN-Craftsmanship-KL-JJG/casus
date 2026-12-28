@@ -17,7 +17,7 @@ import { PartStatus } from "./PartStatus";
 import type { TabProps } from "./tab";
 import { useViolations } from "./useViolations";
 
-export function AssessmentsTab({ courseUnit, reload }: TabProps) {
+export function AssessmentsTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
   const { violations, showSaved } = useViolations(reload);
   const assessments = courseUnit.assessments.toSorted((a, b) => a.startWeek - b.startWeek);
@@ -28,12 +28,13 @@ export function AssessmentsTab({ courseUnit, reload }: TabProps) {
       <ViolationList violations={violations} />
       <Table
         columns={[t("Name"), t("Kind"), t("Start week"), t("Deadline week"), t("Criteria")]}
-        hasActions
+        hasActions={isEditing}
         empty={t("There are no assessments yet.")}
         rows={assessments.map((assessment) => (
           <AssessmentRow
             key={assessment.id}
             courseUnit={courseUnit}
+            isEditing={isEditing}
             reload={reload}
             assessment={assessment}
             onSaved={showSaved}
@@ -50,12 +51,12 @@ type AssessmentRowProps = TabProps & {
   onSaved: (violations: Violation[]) => Promise<void>;
 };
 
-function AssessmentRow({ courseUnit, reload, assessment, onSaved }: AssessmentRowProps) {
+function AssessmentRow({ courseUnit, isEditing, reload, assessment, onSaved }: AssessmentRowProps) {
   const { t } = useTranslation();
   const { name, kind, startWeek, deadlineWeek, criterionCodes } = assessment;
   const params = { path: { code: courseUnit.code, partId: assessment.id } };
   const editing = {
-    readOnly: assessment.reused,
+    isEditing: isEditing && !assessment.reused,
     save: (body: Change) =>
       api.PATCH("/api/course-units/{code}/assessments/{partId}", { params, body }),
     onSaved,
@@ -81,14 +82,16 @@ function AssessmentRow({ courseUnit, reload, assessment, onSaved }: AssessmentRo
         />
       </td>
       <td>{criterionCodes.join(", ")}</td>
-      <td>
-        <PartActions
-          courseUnit={courseUnit}
-          reload={reload}
-          part={assessment}
-          name={assessment.name}
-        />
-      </td>
+      {isEditing && (
+        <td>
+          <PartActions
+            courseUnit={courseUnit}
+            reload={reload}
+            part={assessment}
+            name={assessment.name}
+          />
+        </td>
+      )}
     </tr>
   );
 }

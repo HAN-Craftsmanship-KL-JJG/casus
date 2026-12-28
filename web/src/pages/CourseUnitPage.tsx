@@ -1,7 +1,7 @@
 // Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // One course unit. The page loads it and passes it to the open tab.
 // The tabs do not know each other (Low Coupling).
-import { type ComponentType, useCallback } from "react";
+import { type ComponentType, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -9,6 +9,7 @@ import { api } from "../api/client";
 import type { Change, CourseUnit } from "../api/types";
 import { useApi } from "../api/useApi";
 import { ActionButton } from "../components/ActionButton";
+import { EditButton, EditHint } from "../components/EditButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
 import { PageHeading } from "../components/PageHeading";
@@ -53,6 +54,8 @@ export function CourseUnitPage() {
     [code],
   );
   const { state, reload } = useApi(load);
+  // The page keeps this, so the fields stay unlocked when the user opens another tab.
+  const [isEditing, setIsEditing] = useState(false);
   const active = tabs.find(({ path }) => path === tab) ?? tabs[0];
 
   return (
@@ -66,10 +69,12 @@ export function CourseUnitPage() {
               programmeName={programmeName}
               courseUnit={courseUnit}
               reload={reload}
+              isEditing={isEditing}
+              onEdit={setIsEditing}
               tabTitle={t(active.title)}
             />
             <Tabs programmeName={programmeName} courseUnit={courseUnit} active={active} />
-            <active.Tab courseUnit={courseUnit} reload={reload} />
+            <active.Tab courseUnit={courseUnit} isEditing={isEditing} reload={reload} />
           </>
         )}
       </Loaded>
@@ -104,12 +109,18 @@ function Tabs({ programmeName, courseUnit, active }: TabsProps) {
   );
 }
 
-type CourseUnitHeadingProps = TabProps & { programmeName: string; tabTitle: string };
+type CourseUnitHeadingProps = TabProps & {
+  programmeName: string;
+  onEdit: (isEditing: boolean) => void;
+  tabTitle: string;
+};
 
 function CourseUnitHeading({
   programmeName,
   courseUnit,
+  isEditing,
   reload,
+  onEdit,
   tabTitle,
 }: CourseUnitHeadingProps) {
   const { t } = useTranslation();
@@ -124,24 +135,29 @@ function CourseUnitHeading({
       </p>
       <div className="heading">
         <PageHeading part={tabTitle}>{`${courseUnit.code} · ${courseUnit.name}`}</PageHeading>
-        <ActionButton
-          subject={courseUnit.code}
-          confirm={t("Remove {{code}} with all its parts?", { code: courseUnit.code })}
-          send={() => api.DELETE("/api/course-units/{code}", { params })}
-          onDone={() => navigate(programmeUrl(programmeName, "course-units"))}
-        >
-          {t("Remove")}
-        </ActionButton>
+        <div className="actions">
+          <EditButton isEditing={isEditing} onChange={onEdit} />
+          <ActionButton
+            subject={courseUnit.code}
+            confirm={t("Remove {{code}} with all its parts?", { code: courseUnit.code })}
+            send={() => api.DELETE("/api/course-units/{code}", { params })}
+            onDone={() => navigate(programmeUrl(programmeName, "course-units"))}
+          >
+            {t("Remove")}
+          </ActionButton>
+        </div>
       </div>
-      <CourseUnitFields courseUnit={courseUnit} reload={reload} />
+      {isEditing && <EditHint />}
+      <CourseUnitFields courseUnit={courseUnit} isEditing={isEditing} reload={reload} />
     </>
   );
 }
 
-function CourseUnitFields({ courseUnit, reload }: TabProps) {
+function CourseUnitFields({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
   const params = { path: { code: courseUnit.code } };
   const editing = {
+    isEditing,
     save: (body: Change) => api.PATCH("/api/course-units/{code}", { params, body }),
     onSaved: reload,
     onConflict: reload,
@@ -149,7 +165,8 @@ function CourseUnitFields({ courseUnit, reload }: TabProps) {
 
   return (
     <dl className="summary">
-      <div>
+      {/* The heading has the name too, so style.css hides this one until it is a field. */}
+      <div className="name">
         <dt>{t("Name")}</dt>
         <dd>
           <EditableField label={t("Name")} field="name" value={courseUnit.name} {...editing} />

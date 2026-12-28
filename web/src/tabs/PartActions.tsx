@@ -6,9 +6,9 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { CourseUnitPart } from "../api/types";
 import { ActionButton } from "../components/ActionButton";
-import type { TabProps } from "./tab";
+import type { CourseUnitProps } from "./tab";
 
-type PartActionsProps = TabProps & {
+type PartActionsProps = CourseUnitProps & {
   part: CourseUnitPart;
   // The kinds of part have no shared field for a name.
   name: string;

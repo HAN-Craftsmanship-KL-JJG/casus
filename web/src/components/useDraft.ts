@@ -80,5 +80,16 @@ export function useDraft<T>({ field, value, save, onSaved, onConflict }: DraftOp
     await send(saved);
   }
 
-  return { text, message, conflict, sending, type, cancel, submit, overwrite };
+  // An open draft has input that the server has not accepted yet.
+  return {
+    isOpen: draft !== null,
+    text,
+    message,
+    conflict,
+    sending,
+    type,
+    cancel,
+    submit,
+    overwrite,
+  };
 }

@@ -160,6 +160,11 @@ nav a.active {
   margin: 0 0 24px;
 }
 
+/* The heading of the page shows the name, except while it is a field. */
+.summary > .name:not(:has(textarea)) {
+  display: none;
+}
+
 dt {
   color: var(--muted);
   font-size: 14px;
@@ -201,6 +206,10 @@ th {
 
 .has-actions .actions {
   justify-content: flex-end;
+}
+
+.value {
+  white-space: pre-line;
 }
 
 .gap td {

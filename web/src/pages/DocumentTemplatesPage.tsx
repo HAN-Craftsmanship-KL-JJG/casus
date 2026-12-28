@@ -1,11 +1,13 @@
 // Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // UC10: the templates for documents, with the parts to show and the layout.
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { api } from "../api/client";
 import type { Change, DocumentTemplate } from "../api/types";
 import { useApi } from "../api/useApi";
 import { AddForm } from "../components/AddForm";
+import { EditButton, EditHint } from "../components/EditButton";
 import { EditableField } from "../components/EditableField";
 import { Select, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
@@ -19,17 +21,27 @@ const loadTemplates = () => api.GET("/api/document-templates");
 export function DocumentTemplatesPage() {
   const { t } = useTranslation();
   const { state, reload } = useApi(loadTemplates);
+  const [isEditing, setIsEditing] = useState(false);
 
   return (
     <>
-      <PageHeading>{t("Document templates")}</PageHeading>
+      <div className="heading">
+        <PageHeading>{t("Document templates")}</PageHeading>
+        <EditButton isEditing={isEditing} onChange={setIsEditing} />
+      </div>
+      {isEditing && <EditHint />}
       <Loaded state={state}>
         {(templates) => (
           <Table
             columns={[t("Name"), t("Kind of document"), t("Parts"), t("Layout")]}
             empty={t("There are no templates yet.")}
             rows={templates.map((template) => (
-              <TemplateRow key={template.name} template={template} reload={reload} />
+              <TemplateRow
+                key={template.name}
+                template={template}
+                isEditing={isEditing}
+                reload={reload}
+              />
             ))}
           />
         )}
@@ -41,10 +53,11 @@ export function DocumentTemplatesPage() {
 
 interface TemplateRowProps {
   template: DocumentTemplate;
+  isEditing: boolean;
   reload: () => Promise<void>;
 }
 
-function TemplateRow({ template, reload }: TemplateRowProps) {
+function TemplateRow({ template, isEditing, reload }: TemplateRowProps) {
   const { t } = useTranslation();
   const params = { path: { templateName: template.name } };
 
@@ -58,6 +71,7 @@ function TemplateRow({ template, reload }: TemplateRowProps) {
           label={t("Layout")}
           field="layout"
           value={template.layout}
+          isEditing={isEditing}
           save={(body: Change) =>
             api.PATCH("/api/document-templates/{templateName}", { params, body })
           }
