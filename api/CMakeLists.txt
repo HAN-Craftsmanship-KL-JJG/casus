@@ -155,6 +155,7 @@ add_executable(icde_tests
     tests/application/ViewCoverageHandlerTest.cpp
     tests/domain/ConsistencyRuleTest.cpp
     tests/domain/CourseUnitTest.cpp
+    tests/domain/DocumentTemplateTest.cpp
     tests/domain/ProgrammeTest.cpp
     tests/exampleCourseUnit.hpp
     tests/rest/CheckConsistencyControllerTest.cpp
