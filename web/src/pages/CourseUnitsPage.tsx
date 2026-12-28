@@ -10,7 +10,6 @@ import { AddForm } from "../components/AddForm";
 import { NumberField, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
 import { Loaded } from "../components/Loaded";
-import { PageHeading } from "../components/PageHeading";
 import { Table } from "../components/Table";
 import { ProgrammeChoice } from "./ProgrammeChoice";
 import { courseUnitUrl } from "./urls";
@@ -19,16 +18,14 @@ export function CourseUnitsPage() {
   const { t } = useTranslation();
 
   return (
-    <>
-      <PageHeading>{t("Course units")}</PageHeading>
-      <ProgrammeChoice
-        page="course-units"
-        actions={(name) => <AddCourseUnit programmeName={name} />}
-      >
-        {/* Without the key, the list of the previous programme stays up while loading. */}
-        {(name) => <CourseUnitList key={name} programmeName={name} />}
-      </ProgrammeChoice>
-    </>
+    <ProgrammeChoice
+      title={t("Course units")}
+      page="course-units"
+      actions={(name) => <AddCourseUnit programmeName={name} />}
+    >
+      {/* Without the key, the list of the previous programme stays up while loading. */}
+      {(name) => <CourseUnitList key={name} programmeName={name} />}
+    </ProgrammeChoice>
   );
 }
 
