@@ -46,7 +46,7 @@ export function App() {
     <main>
       <h1>ICDE</h1>
       <p>Integrated Course Design Environment</p>
-      <p>Deze applicatie is in ontwikkeling.</p>
+      <p>This application is in development.</p>
       <Login state={user} />
       <StatusList state={status} />
       <ProgrammeList state={programmes} />
@@ -63,29 +63,28 @@ function Login({ state }: { state: State<User> }) {
   if (state.kind === "failed") {
     return (
       <p>
-        Niet ingelogd. Laad de pagina opnieuw om in te loggen. Met docker compose op een laptop is
-        er geen login.
+        Not logged in. Reload the page to log in. With docker compose on a laptop there is no login.
       </p>
     );
   }
   return (
     <p>
-      Ingelogd als {state.data.name} (<a href={logoutUrl}>uitloggen</a>)
+      Logged in as {state.data.name} (<a href={logoutUrl}>log out</a>)
     </p>
   );
 }
 
 function StatusList({ state }: { state: State<Status> }) {
   if (state.kind === "loading") {
-    return <p>Status ophalen...</p>;
+    return <p>Loading the status...</p>;
   }
   if (state.kind === "failed") {
-    return <p>De applicatieserver geeft geen antwoord.</p>;
+    return <p>The application server gives no answer.</p>;
   }
   const { data: status } = state;
   return (
     <dl>
-      <dt>Applicatieserver</dt>
+      <dt>Application server</dt>
       <dd>
         {status.name} {status.version}
       </dd>
@@ -95,17 +94,17 @@ function StatusList({ state }: { state: State<Status> }) {
 
 function ProgrammeList({ state }: { state: State<Programme[]> }) {
   if (state.kind === "loading") {
-    return <p>Opleidingen ophalen...</p>;
+    return <p>Loading the programmes...</p>;
   }
   if (state.kind === "failed") {
-    return <p>De opleidingen zijn niet op te halen.</p>;
+    return <p>The programmes cannot be loaded.</p>;
   }
   if (state.data.length === 0) {
-    return <p>Er zijn nog geen opleidingen.</p>;
+    return <p>There are no programmes yet.</p>;
   }
   return (
     <section>
-      <h2>Opleidingen</h2>
+      <h2>Programmes</h2>
       <ul>
         {state.data.map((programme) => (
           <li key={programme.name}>{programme.name}</li>

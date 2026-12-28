@@ -48,7 +48,7 @@ A session lasts at most 12 hours.
 OAuth2 Proxy checks the account at Pocket ID every 5 minutes, so a removed user loses access
 within 5 minutes.
 
-The link `uitloggen` logs out of OAuth2 Proxy and then of Pocket ID.
+The link `log out` logs out of OAuth2 Proxy and then of Pocket ID.
 
 ## On a laptop
 
