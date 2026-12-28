@@ -2,9 +2,9 @@
 
 Dit hoofdstuk toont waar de programma's van ICDE draaien.
 
-![Deployment diagram van ICDE](diagrams/deploymentdiagram.svg)
+![Deployment diagram van ICDE](diagrams/deployment-diagram.svg)
 
-Elk programma uit [niveau 1](05-bouwstenen.md#niveau-1-programmas) van de bouwstenen is een
+Elk programma uit [niveau 1](05-building-blocks.md#niveau-1-programmas) van de bouwstenen is een
 container.
 De webserver met Caddy levert de gebruikersinterface en stuurt `/api` door naar de
 applicatieserver.

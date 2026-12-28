@@ -1,0 +1,26 @@
+@startuml component-diagram
+' Niveau 1 van de modulestructuur: de programma's van ICDE en hun interfaces.
+' Toelichting: docs/design/05-building-blocks.md
+' Elk programma draait in een eigen container en praat alleen via de getekende interfaces.
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam componentStyle uml2
+left to right direction
+
+component Gebruikersinterface <<React>>
+component Applicatieserver <<Drogon>>
+component Documentserver <<Drogon, Pandoc, Typst>>
+database Database <<PostgreSQL>>
+
+interface "REST API" as rest
+interface "Omzetten" as omzetten
+interface "SQL" as sql
+
+Gebruikersinterface --( rest : HTTP, JSON
+rest -- Applicatieserver
+Applicatieserver --( omzetten : HTTP
+omzetten -- Documentserver
+Applicatieserver --( sql
+sql -- Database
+@enduml
