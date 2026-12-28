@@ -99,6 +99,34 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /api/programmes/{programmeName}/coverage:
+    parameters:
+      - $ref: "#/components/parameters/programmeName"
+    get:
+      operationId: getCoverage
+      summary: The coverage of each learning outcome of a programme.
+      description: |
+        Calls ViewCoverageHandler.getCoverage.
+        Status 422 means no learning outcomes (UC08, 2A).
+      tags: [View coverage]
+      responses:
+        "200":
+          description: One coverage per learning outcome.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coverage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
   /api/course-units:
     post:
       operationId: createCourseUnit
@@ -1191,6 +1219,25 @@ components:
         message:
           type: string
           examples: [The lesson does not contribute to a criterion.]
+
+    Coverage:
+      type: object
+      required: [learningOutcome, criterionCount, assessmentCount, lessonCount, complete]
+      properties:
+        learningOutcome:
+          $ref: "#/components/schemas/LearningOutcome"
+        criterionCount:
+          type: integer
+          examples: [2]
+        assessmentCount:
+          type: integer
+          examples: [1]
+        lessonCount:
+          type: integer
+          examples: [0]
+        complete:
+          description: False when one of the numbers is 0.
+          type: boolean
 
     DocumentKind:
       description: The kind of document that a template makes.
