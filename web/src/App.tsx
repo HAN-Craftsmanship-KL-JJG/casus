@@ -5,6 +5,7 @@ import { NavLink, Route, Routes } from "react-router";
 
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
+import { LanguageChoice } from "./components/LanguageChoice";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
@@ -33,6 +34,7 @@ export function App() {
           <NavLink to="/document-templates">{t("Document templates")}</NavLink>
         </nav>
         <Login />
+        <LanguageChoice />
       </header>
       <main>
         <Routes>
