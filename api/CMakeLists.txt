@@ -116,10 +116,14 @@ target_include_directories(data PUBLIC src/data)
 target_link_libraries(data PUBLIC domain Drogon::Drogon)
 
 add_library(rest
+    src/rest/ManageCourseUnitController.cpp
+    src/rest/ManageCourseUnitController.hpp
     src/rest/ViewCoverageController.cpp
     src/rest/ViewCoverageController.hpp
     src/rest/answer.cpp
     src/rest/answer.hpp
+    src/rest/courseUnitJson.cpp
+    src/rest/courseUnitJson.hpp
     src/rest/routes.cpp
     src/rest/routes.hpp
     src/rest/status.cpp
@@ -143,6 +147,7 @@ add_executable(icde_tests
     tests/domain/CourseUnitTest.cpp
     tests/domain/ProgrammeTest.cpp
     tests/exampleCourseUnit.hpp
+    tests/rest/ManageCourseUnitControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
     tests/rest/answerTest.cpp
     tests/rest/statusTest.cpp
