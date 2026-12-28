@@ -397,6 +397,40 @@ void registerRoutes(ManagePlanningController& controller) {
             });
         }
     );
+
+    addRoute(
+        drogon::Post,
+        "/api/course-units/{code}/assessments",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            answerJson(
+                std::move(callback),
+                [&] {
+                    return controller.addAssessment(code, readMessage(request));
+                },
+                created
+            );
+        }
+    );
+
+    addRoute(
+        drogon::Patch,
+        "/api/course-units/{code}/assessments/{partId}",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller
+                    .changeAssessment(code, partId, readMessage(request));
+            });
+        }
+    );
 }
 
 void registerRoutes(const CheckConsistencyController& controller) {

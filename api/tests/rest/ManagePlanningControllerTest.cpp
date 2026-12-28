@@ -90,3 +90,44 @@ TEST_F(ManagePlanningControllerTest, ChangesALessonAndReportsAConflict) {
         icde::rest::ConflictException
     );
 }
+
+TEST_F(ManagePlanningControllerTest, AddsAnAssessmentOfAKnownKind) {
+    Json::Value message;
+    message["name"] = "Exam";
+    message["kind"] = "TEST";
+    message["startWeek"] = 2;
+    message["deadlineWeek"] = 3;
+    message["criterionCodes"].append("C1");
+
+    const auto violations = controller.addAssessment("A", message);
+
+    EXPECT_TRUE(violations.isArray());
+    EXPECT_TRUE(violations.empty());
+    EXPECT_EQ(courseUnits.stored(), Texts{"A"});
+    message["kind"] = "QUIZ";
+    EXPECT_THROW(
+        (void)controller.addAssessment("A", message),
+        icde::rest::BadMessageException
+    );
+}
+
+TEST_F(ManagePlanningControllerTest, ChangesAnAssessmentAndReportsAConflict) {
+    Json::Value message;
+    message["field"] = "startWeek";
+    message["oldValue"] = "3";
+    message["newValue"] = "2";
+
+    static_cast<void>(
+        controller.changeAssessment("A", "A-ASSESSMENT", message)
+    );
+    EXPECT_EQ(
+        courseUnits.changes(),
+        Texts{"A-ASSESSMENT Assessment.startWeek 3 2"}
+    );
+
+    courseUnits.makeChangeFieldFail();
+    EXPECT_THROW(
+        (void)controller.changeAssessment("A", "A-ASSESSMENT", message),
+        icde::rest::ConflictException
+    );
+}
