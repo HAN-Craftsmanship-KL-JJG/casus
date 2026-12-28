@@ -6,6 +6,7 @@ import { useApi } from "./api/useApi";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
+import { DocumentTemplatesPage } from "./pages/DocumentTemplatesPage";
 
 // useApi needs the same function on every render. Inside a component these would be new ones.
 const loadStatus = () => api.GET("/api/status");
@@ -25,6 +26,7 @@ export function App() {
             Course units
           </NavLink>
           <NavLink to="/coverage">Coverage</NavLink>
+          <NavLink to="/document-templates">Document templates</NavLink>
         </nav>
         <Login />
       </header>
@@ -33,6 +35,7 @@ export function App() {
           <Route path="/" element={<CourseUnitsPage />} />
           <Route path="/course-units/:code/:tab?" element={<CourseUnitPage />} />
           <Route path="/coverage" element={<ViewCoveragePage />} />
+          <Route path="/document-templates" element={<DocumentTemplatesPage />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>
       </main>
