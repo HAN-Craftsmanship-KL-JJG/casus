@@ -105,23 +105,36 @@ A review checks those two.
 The layers follow the Layers pattern with the three layers of Fowler.
 `rest` is the presentation layer of the server, `application` and `domain` form the domain layer,
 and `data` is the data source layer.
-Each layer of ICDE uses these patterns from Patterns of Enterprise Application Architecture
-(PoEAA):
+The table gives the patterns of each layer, with the
+[requirement](10-quality-requirements.md#quality-requirements) that each pattern serves.
+Strategy and Adapter come from Design Patterns (Gang of Four).
+The other patterns come from Patterns of Enterprise Application Architecture (PoEAA).
 
-| Layer | Pattern | Where | Why |
-| --- | --- | --- | --- |
-| `rest` | Remote Facade | An endpoint per system operation | One network call per step of the user, not one per domain object |
-| `rest` | Data Transfer Object | The JSON message of an endpoint | The user interface gets only the data, not the domain objects |
-| `application` | Service Layer | The handlers | One entry per use case, which directs the domain objects and repositories |
-| `domain` | Domain Model | The domain classes | Rules such as BR5 and reuse (K6) need objects with behaviour and polymorphism |
-| `domain` | Separated Interface | The interfaces of the repositories and DocumentConverter | The domain does not know the implementation |
-| `data` | Repository | The Postgres repositories | The domain asks for objects without knowing SQL (K2) |
-| `data` | Data Mapper | The Postgres repositories | They turn rows into domain objects, and those stay free of SQL |
-| `data` | Identity Map | CourseUnitLoader, for one request | A part that two course units use is one object in memory (BR6) |
-| `data` | Gateway | HttpDocumentConverter | One class knows the HTTP request to the document server |
-| `data` | Optimistic Offline Lock | CourseUnitRepository.changeField | Two users can work at the same time without locking (K8) |
+| Layer | Pattern | Where | Why | Requirement |
+| --- | --- | --- | --- | --- |
+| `rest` | Remote Facade | The controllers, with an endpoint per system operation | One network call per step of the user, not one per domain object | A later connection |
+| `rest` | Data Transfer Object | The JSON message of an endpoint | The user interface gets only the data, not the domain objects | Replaceability |
+| `application` | Service Layer | The handlers | One entry per use case, which directs the domain objects and repositories | A later connection |
+| `domain` | Domain Model | The domain classes | Rules such as BR5 and reuse (K6) need objects with behaviour and polymorphism | Correctness |
+| `domain` | Strategy | ConsistencyRule, with a class per rule | A new rule changes no existing class (K4) | Extensible |
+| `domain` | Separated Interface | The interfaces of the repositories and DocumentConverter | The domain does not know the implementation | Replaceability |
+| `domain` | Identity Field | The id of CourseUnit, OutcomeUnit, CourseUnitPart and Criterion | It connects an object to its row, and shows that two objects are the same part | Share parts |
+| `data` | Repository | The Postgres repositories | The domain asks for objects without knowing SQL (K2) | Correctness |
+| `data` | Data Mapper | The Postgres repositories and CourseUnitLoader | They turn rows into domain objects, and those stay free of SQL | Replaceability |
+| `data` | Identity Map | CourseUnitLoader, for one request | A part that two course units use is one object in memory (BR6) | Share parts |
+| `data` | Foreign Key Mapping | A column such as `course_unit_id` | It stores a reference to one object | Correctness |
+| `data` | Association Table Mapping | Tables such as `lesson_criterion` and `reused_part` | They store a relation between many objects on both sides | Share parts |
+| `data` | Class Table Inheritance | The table `part`, with a table per kind of part | Reuse needs one foreign key for all kinds | Share parts |
+| `data` | Adapter | HttpDocumentConverter | It gives the document server the interface that the domain expects | Replaceability |
+| `data` | Gateway | HttpDocumentConverter | One class knows the HTTP request to the document server | Replaceability |
+| `data` | Optimistic Offline Lock | changeField of CourseUnitRepository | Two users can work at the same time without locking (K8) | Working together |
+| tests | Service Stub | The fake repositories | A test of a handler needs no database | Correctness |
 
 According to Larman, a handler also belongs to the GRASP pattern Controller (K1).
+The [Principles](08-concepts.md#principles) give the other GRASP patterns.
+
+Each C++, TypeScript and SQL file has a comment `Pattern:` at the top.
+It names the pattern that the file belongs to or uses, with the names of this chapter.
 
 Not used:
 
@@ -142,6 +155,20 @@ A screen that manages items has the name of the class, such as DocumentTemplates
 Each other screen has the name of its use case, such as ReusePartTab for UC07.
 The document server is one endpoint that starts Pandoc or Typst.
 For these two programs, a division into layers only adds files.
+
+They do use patterns:
+
+| Program | Pattern | Where | Why |
+| --- | --- | --- | --- |
+| User interface | Gateway | `api/client.ts` and `api/call.ts` | One place for every call to the server and for its failures |
+| User interface | Data Transfer Object | `api/types.ts` | The types come from the contract of the API, without rules |
+| User interface | Optimistic Offline Lock | `useDraft.ts` | It sends the original value with each change, and shows a conflict (K8) |
+| User interface | Service Stub | `stub.ts` | The screens work without the server |
+| Document server | Remote Facade | `main.cpp` | One request makes one file |
+| Document server | Gateway | `convert.cpp` | One file knows the commands of Pandoc and Typst |
+
+The choice between the real API and the stub, in `main.tsx`, is similar to the Plugin pattern.
+A real Plugin chooses when the program starts, and Vite chooses when it builds the program.
 
 ## Level 3: classes of application and domain
 

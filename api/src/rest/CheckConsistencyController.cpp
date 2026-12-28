@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC05.
+
 #include "CheckConsistencyController.hpp"
 
 #include <json/value.h>

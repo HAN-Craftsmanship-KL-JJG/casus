@@ -1,3 +1,5 @@
+// Pattern: Domain Model, the kinds of an assessment.
+
 #ifndef API_DOMAIN_ASSESSMENTKIND_HPP
 #define API_DOMAIN_ASSESSMENTKIND_HPP
 

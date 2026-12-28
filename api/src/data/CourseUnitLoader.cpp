@@ -1,3 +1,5 @@
+// Pattern: Data Mapper and Identity Map, from rows to course units.
+
 #include "CourseUnitLoader.hpp"
 
 #include <drogon/orm/DbClient.h>
@@ -19,8 +21,6 @@
 #include "Lesson.hpp"
 #include "Level.hpp"
 #include "OutcomeUnit.hpp"
-#include "Planning.hpp"
-#include "Rubric.hpp"
 #include "joinTexts.hpp"
 
 namespace icde::data {
@@ -66,10 +66,7 @@ domain::PartData partData(const drogon::orm::Row& row) {
 // collected here first.
 struct CourseUnitLoader::Contents {
     std::vector<domain::OutcomeUnitPtr> outcomeUnits;
-    std::vector<domain::LearningOutcomePtr> reusedLearningOutcomes;
-    std::vector<domain::DimensionPtr> dimensions;
-    std::vector<domain::DimensionPtr> reusedDimensions;
-    domain::PlanningData planning;
+    domain::CourseUnitParts parts;
 };
 
 CourseUnitLoader::CourseUnitLoader(drogon::orm::DbClient& database)
@@ -92,17 +89,10 @@ std::vector<domain::CourseUnitPtr> CourseUnitLoader::loadCourseUnits(
                     .name = text(row, "name"),
                     .programmeName = text(row, "programme_name"),
                     .credits = number(row, "credits"),
+                    .numberOfWeeks = number(row, "number_of_weeks"),
                 },
                 content.outcomeUnits,
-                std::make_shared<domain::Rubric>(
-                    content.dimensions,
-                    content.reusedDimensions
-                ),
-                std::make_shared<domain::Planning>(
-                    number(row, "number_of_weeks"),
-                    content.planning
-                ),
-                content.reusedLearningOutcomes
+                content.parts
             )
         );
     }
@@ -184,11 +174,11 @@ void CourseUnitLoader::addOwnPart(
     const std::string& partId
 ) const {
     if (dimensions_.contains(partId)) {
-        contents.dimensions.push_back(dimensions_.at(partId));
+        contents.parts.dimensions.push_back(dimensions_.at(partId));
     } else if (lessons_.contains(partId)) {
-        contents.planning.lessons.push_back(lessons_.at(partId));
+        contents.parts.planning.lessons.push_back(lessons_.at(partId));
     } else {
-        contents.planning.assessments.push_back(assessments_.at(partId));
+        contents.parts.planning.assessments.push_back(assessments_.at(partId));
     }
 }
 
@@ -197,13 +187,17 @@ void CourseUnitLoader::addReusedPart(
     const std::string& partId
 ) const {
     if (learningOutcomes_.contains(partId)) {
-        contents.reusedLearningOutcomes.push_back(learningOutcomes_.at(partId));
+        contents.parts.reusedLearningOutcomes.push_back(
+            learningOutcomes_.at(partId)
+        );
     } else if (dimensions_.contains(partId)) {
-        contents.reusedDimensions.push_back(dimensions_.at(partId));
+        contents.parts.reusedDimensions.push_back(dimensions_.at(partId));
     } else if (lessons_.contains(partId)) {
-        contents.planning.reusedLessons.push_back(lessons_.at(partId));
+        contents.parts.planning.reusedLessons.push_back(lessons_.at(partId));
     } else {
-        contents.planning.reusedAssessments.push_back(assessments_.at(partId));
+        contents.parts.planning.reusedAssessments.push_back(
+            assessments_.at(partId)
+        );
     }
 }
 

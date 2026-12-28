@@ -1,3 +1,5 @@
+// Pattern: Domain Model, the result of a consistency rule (Strategy).
+
 #include "Violation.hpp"
 
 #include <algorithm>

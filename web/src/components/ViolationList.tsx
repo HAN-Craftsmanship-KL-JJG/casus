@@ -1,3 +1,4 @@
+// Pattern: shows Data Transfer Objects.
 // The consistency rules that a course unit breaks, as found by the server.
 import type { Violation } from "../api/types";
 import { Message } from "./Message";

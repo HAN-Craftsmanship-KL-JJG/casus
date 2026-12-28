@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC08.
+
 #ifndef API_REST_VIEWCOVERAGECONTROLLER_HPP
 #define API_REST_VIEWCOVERAGECONTROLLER_HPP
 

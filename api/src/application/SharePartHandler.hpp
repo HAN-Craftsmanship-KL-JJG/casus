@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC09 (K1).
+
 #ifndef API_APPLICATION_SHAREPARTHANDLER_HPP
 #define API_APPLICATION_SHAREPARTHANDLER_HPP
 

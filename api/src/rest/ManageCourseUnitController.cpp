@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC01.
+
 #include "ManageCourseUnitController.hpp"
 
 #include <json/value.h>

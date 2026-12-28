@@ -1,3 +1,5 @@
+// Pattern: Strategy, the consistency rule for BR4 (K4).
+
 #ifndef API_DOMAIN_CRITERIONASSESSEDRULE_HPP
 #define API_DOMAIN_CRITERIONASSESSEDRULE_HPP
 

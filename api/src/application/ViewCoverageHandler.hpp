@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC08 (K1).
+
 #ifndef API_APPLICATION_VIEWCOVERAGEHANDLER_HPP
 #define API_APPLICATION_VIEWCOVERAGEHANDLER_HPP
 

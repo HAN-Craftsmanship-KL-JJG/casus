@@ -1,3 +1,5 @@
+// Pattern: Domain Model, a kind of CourseUnitPart.
+
 #ifndef API_DOMAIN_LEARNINGOUTCOME_HPP
 #define API_DOMAIN_LEARNINGOUTCOME_HPP
 

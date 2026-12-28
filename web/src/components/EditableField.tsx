@@ -1,3 +1,4 @@
+// Pattern: uses Optimistic Offline Lock, through useDraft.
 // A field that saves when the user leaves it. Escape brings the old value back.
 import type { ChangeEvent, KeyboardEvent } from "react";
 

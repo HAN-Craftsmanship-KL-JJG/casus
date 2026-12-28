@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC09.
+
 #ifndef API_REST_SHAREPARTCONTROLLER_HPP
 #define API_REST_SHAREPARTCONTROLLER_HPP
 

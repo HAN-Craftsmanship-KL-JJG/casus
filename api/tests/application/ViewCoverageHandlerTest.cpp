@@ -1,3 +1,5 @@
+// Pattern: tests the Service Layer, with a Service Stub as Repository.
+
 #include "ViewCoverageHandler.hpp"
 
 #include <gtest/gtest.h>

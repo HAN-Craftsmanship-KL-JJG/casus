@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // The menu, the logged-in user and the version around every screen.
 import { NavLink, Route, Routes } from "react-router";
 

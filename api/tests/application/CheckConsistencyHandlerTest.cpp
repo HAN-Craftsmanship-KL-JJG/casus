@@ -1,3 +1,6 @@
+// Pattern: tests the Service Layer with a Strategy of its own, and a Service
+// Stub as Repository.
+
 #include "CheckConsistencyHandler.hpp"
 
 #include <gtest/gtest.h>

@@ -1,3 +1,5 @@
+// Pattern: Data Transfer Object, the version of the API.
+
 #ifndef API_REST_STATUS_HPP
 #define API_REST_STATUS_HPP
 

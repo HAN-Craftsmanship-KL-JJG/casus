@@ -1,3 +1,5 @@
+// Pattern: tests the Remote Facade.
+
 #include "answer.hpp"
 
 #include <gtest/gtest.h>

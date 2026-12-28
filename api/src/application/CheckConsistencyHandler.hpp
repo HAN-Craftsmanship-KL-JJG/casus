@@ -1,3 +1,6 @@
+// Pattern: Service Layer and GRASP Controller, for UC05 (K1).
+// Pattern: Strategy, this handler runs all rules (K4).
+
 #ifndef API_APPLICATION_CHECKCONSISTENCYHANDLER_HPP
 #define API_APPLICATION_CHECKCONSISTENCYHANDLER_HPP
 

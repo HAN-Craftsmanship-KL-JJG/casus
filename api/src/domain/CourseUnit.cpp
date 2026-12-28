@@ -1,3 +1,7 @@
+// Pattern: Domain Model, Creator of its outcome units, rubric and planning
+// (K7).
+// Pattern: Identity Field for the id.
+
 #include "CourseUnit.hpp"
 
 #include <algorithm>
@@ -25,14 +29,24 @@ namespace icde::domain {
 CourseUnit::CourseUnit(
     CourseUnitData data,
     std::vector<OutcomeUnitPtr> outcomeUnits,
-    RubricPtr rubric,
-    PlanningPtr planning,
-    std::vector<LearningOutcomePtr> reused
+    CourseUnitParts parts
 )
     : id_(std::move(data.id)), code_(std::move(data.code)),
       programmeName_(std::move(data.programmeName)),
-      outcomeUnits_(std::move(outcomeUnits)), rubric_(std::move(rubric)),
-      planning_(std::move(planning)), reused_(std::move(reused)) {
+      outcomeUnits_(std::move(outcomeUnits)),
+      rubric_(
+          std::make_shared<Rubric>(
+              std::move(parts.dimensions),
+              std::move(parts.reusedDimensions)
+          )
+      ),
+      planning_(
+          std::make_shared<Planning>(
+              data.numberOfWeeks,
+              std::move(parts.planning)
+          )
+      ),
+      reused_(std::move(parts.reusedLearningOutcomes)) {
     requireNotEmpty("The code", code_);
     changeName(data.name);
     changeCredits(data.credits);

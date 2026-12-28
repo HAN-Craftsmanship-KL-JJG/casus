@@ -1,3 +1,5 @@
+// Pattern: Gateway, the only code that knows the commands of Pandoc and Typst.
+
 #include "convert.hpp"
 
 #include <spawn.h>

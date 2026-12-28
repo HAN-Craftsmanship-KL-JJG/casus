@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC06.
+
 #ifndef API_REST_GENERATEDOCUMENTCONTROLLER_HPP
 #define API_REST_GENERATEDOCUMENTCONTROLLER_HPP
 

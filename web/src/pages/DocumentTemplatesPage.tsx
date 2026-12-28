@@ -1,3 +1,4 @@
+// Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // UC10: the templates for documents, with the parts to show and the layout.
 import { api } from "../api/client";
 import type { Change, DocumentTemplate } from "../api/types";

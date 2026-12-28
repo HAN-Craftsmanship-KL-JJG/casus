@@ -1,3 +1,6 @@
+// Pattern: Domain Model, Pure Fabrication that takes the dimensions out of
+// CourseUnit (K9).
+
 #include "Rubric.hpp"
 
 #include <algorithm>

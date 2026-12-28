@@ -1,3 +1,5 @@
+// Pattern: Repository and Data Mapper, for document templates.
+
 #ifndef API_DATA_POSTGRESDOCUMENTTEMPLATEREPOSITORY_HPP
 #define API_DATA_POSTGRESDOCUMENTTEMPLATEREPOSITORY_HPP
 

@@ -1,3 +1,4 @@
+// Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // UC03: the rubric of a course unit, with a table of criteria per dimension.
 import { api } from "../api/client";
 import type { Change, CourseUnit, Criterion } from "../api/types";

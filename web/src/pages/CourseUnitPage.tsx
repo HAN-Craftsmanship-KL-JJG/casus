@@ -1,3 +1,4 @@
+// Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // One course unit. The page loads it and passes it to the open tab.
 // The tabs do not know each other (Low Coupling).
 import { type ComponentType, useCallback } from "react";

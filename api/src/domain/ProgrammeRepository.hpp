@@ -1,3 +1,6 @@
+// Pattern: Repository and Separated Interface: the data layer implements it
+// (K2).
+
 #ifndef API_DOMAIN_PROGRAMMEREPOSITORY_HPP
 #define API_DOMAIN_PROGRAMMEREPOSITORY_HPP
 

@@ -1,3 +1,5 @@
+// Pattern: Data Transfer Object, the logged-in user.
+
 #include "user.hpp"
 
 #include <json/value.h>

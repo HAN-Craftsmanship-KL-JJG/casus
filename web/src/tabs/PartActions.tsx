@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // The buttons to share (UC09) and remove a part.
 // They work for all four kinds of part, because each one is a CourseUnitPart (D2).
 import { api } from "../api/client";

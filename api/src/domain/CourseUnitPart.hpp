@@ -1,3 +1,7 @@
+// Pattern: Domain Model, the base class of the four kinds of part
+// (Polymorphism, K6).
+// Pattern: Identity Field for the id.
+
 #ifndef API_DOMAIN_COURSEUNITPART_HPP
 #define API_DOMAIN_COURSEUNITPART_HPP
 
@@ -30,7 +34,9 @@ public:
     void share();
 
     // Each kind chooses the list of the course unit it belongs in.
-    // So no other class tests the kind (Polymorphism, design choice K6).
+    // So the handler does not test the kind (Polymorphism, design
+    // choice K6).
+    // Only the data layer knows the kinds, because each has its own table.
     virtual void reuseIn(CourseUnit& courseUnit) = 0;
 
     // For the user interface: the kind, such as LESSON, and a text to

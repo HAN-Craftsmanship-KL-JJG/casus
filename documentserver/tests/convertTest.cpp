@@ -1,3 +1,5 @@
+// Pattern: tests the Gateway.
+
 #include "convert.hpp"
 
 #include <gtest/gtest.h>

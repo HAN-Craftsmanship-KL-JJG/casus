@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC01 and UC02 (K1).
+
 #include "ManageCourseUnitHandler.hpp"
 
 #include <charconv>

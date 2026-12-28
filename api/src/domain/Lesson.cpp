@@ -1,3 +1,5 @@
+// Pattern: Domain Model, Information Expert for its own criteria (BR2).
+
 #include "Lesson.hpp"
 
 #include <algorithm>

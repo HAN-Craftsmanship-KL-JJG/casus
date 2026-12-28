@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC04 and UC11 (K1).
+
 #include "ManagePlanningHandler.hpp"
 
 #include <string>

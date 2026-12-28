@@ -1,3 +1,5 @@
+// Pattern: Domain Model, Creator of course units (K7).
+
 #ifndef API_DOMAIN_PROGRAMME_HPP
 #define API_DOMAIN_PROGRAMME_HPP
 

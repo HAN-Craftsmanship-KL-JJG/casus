@@ -1,3 +1,6 @@
+// Pattern: Separated Interface: HttpDocumentConverter in the data layer
+// implements it (Adapter, K5).
+
 #ifndef API_DOMAIN_DOCUMENTCONVERTER_HPP
 #define API_DOMAIN_DOCUMENTCONVERTER_HPP
 

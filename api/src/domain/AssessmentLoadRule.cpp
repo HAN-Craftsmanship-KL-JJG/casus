@@ -1,3 +1,5 @@
+// Pattern: Strategy, the consistency rule for BR5 (K4).
+
 #include "AssessmentLoadRule.hpp"
 
 #include <algorithm>

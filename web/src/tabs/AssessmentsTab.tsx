@@ -1,3 +1,4 @@
+// Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // UC11: the assessments of a course unit.
 import { api } from "../api/client";
 import type { Change, CourseUnit, Violation } from "../api/types";

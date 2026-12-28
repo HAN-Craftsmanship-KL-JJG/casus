@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC07.
+
 #include "ReusePartController.hpp"
 
 #include <json/value.h>

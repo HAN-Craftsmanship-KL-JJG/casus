@@ -1,3 +1,5 @@
+// Pattern: Strategy, the consistency rule for BR4 (K4).
+
 #include "CriterionAssessedRule.hpp"
 
 #include <algorithm>

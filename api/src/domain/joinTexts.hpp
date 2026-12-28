@@ -1,3 +1,5 @@
+// Pattern: none, a helper function for texts.
+
 #ifndef API_DOMAIN_JOINTEXTS_HPP
 #define API_DOMAIN_JOINTEXTS_HPP
 

@@ -1,6 +1,7 @@
+// Pattern: Optimistic Offline Lock, the part in the browser (K8).
 // The text that a user types in a field, until the server accepts it.
 //
-// This is an Optimistic Offline Lock (K8): two users can edit the same field at once.
+// Two users can edit the same field at once.
 // Each change is sent with the value the user started from. If the server has a different value
 // by then, it answers 409 and the user picks one of the two.
 import { useState } from "react";

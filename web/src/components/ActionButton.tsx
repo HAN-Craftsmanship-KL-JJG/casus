@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // A button that calls the API, and shows why when the server refuses.
 import { type ReactNode, useState } from "react";
 

@@ -1,3 +1,5 @@
+// Pattern: tests a Data Transfer Object.
+
 #include "user.hpp"
 
 #include <gtest/gtest.h>

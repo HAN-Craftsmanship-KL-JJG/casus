@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // UC01: the course units of a programme.
 import { useCallback } from "react";
 import { Link, useNavigate } from "react-router";

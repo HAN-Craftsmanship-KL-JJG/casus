@@ -1,3 +1,5 @@
+// Pattern: Domain Model, Information Expert for its own criteria (BR2).
+
 #ifndef API_DOMAIN_LESSON_HPP
 #define API_DOMAIN_LESSON_HPP
 

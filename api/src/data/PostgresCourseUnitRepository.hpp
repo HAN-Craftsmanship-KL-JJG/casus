@@ -1,3 +1,6 @@
+// Pattern: Repository and Data Mapper, for course units.
+// Pattern: Optimistic Offline Lock in changeField (K8).
+
 #ifndef API_DATA_POSTGRESCOURSEUNITREPOSITORY_HPP
 #define API_DATA_POSTGRESCOURSEUNITREPOSITORY_HPP
 

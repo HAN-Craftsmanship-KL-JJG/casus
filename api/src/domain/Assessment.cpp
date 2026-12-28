@@ -1,3 +1,5 @@
+// Pattern: Domain Model, Information Expert for its own weeks (BR14).
+
 #include "Assessment.hpp"
 
 #include <algorithm>

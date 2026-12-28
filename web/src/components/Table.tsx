@@ -1,3 +1,4 @@
+// Pattern: none, a React component for the layout.
 // A table with a heading per column, or a sentence when there are no rows.
 import type { ReactElement } from "react";
 

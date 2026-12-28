@@ -1,3 +1,4 @@
+// Pattern: none, a React component for the layout.
 // A warning or an error. The role makes a screen reader read it out at once.
 import type { ReactNode } from "react";
 

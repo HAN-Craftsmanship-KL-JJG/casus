@@ -1,3 +1,6 @@
+// Pattern: Domain Model, Creator of lessons and assessments (K7).
+// Pattern: Pure Fabrication that takes them out of CourseUnit (K9).
+
 #include "Planning.hpp"
 
 #include <algorithm>

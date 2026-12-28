@@ -1,3 +1,4 @@
+// Pattern: Service Stub, its example data.
 // The example data of the stub. A reload of the page resets it.
 // Learning outcome 2 has no criteria on purpose: the coverage screen needs a gap to show.
 import type { CourseUnit, DocumentTemplate } from "../api/types";

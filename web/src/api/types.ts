@@ -1,5 +1,6 @@
+// Pattern: Data Transfer Object, the messages of the API without rules.
+// The rules are on the server (A1).
 // Short names for the messages in the contract.
-// They are Data Transfer Objects: data without rules. The rules are on the server (A1).
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];

@@ -1,3 +1,6 @@
+// Pattern: Domain Model, Pure Fabrication that takes the dimensions out of
+// CourseUnit (K9).
+
 #ifndef API_DOMAIN_RUBRIC_HPP
 #define API_DOMAIN_RUBRIC_HPP
 

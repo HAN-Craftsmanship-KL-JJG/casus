@@ -1,3 +1,4 @@
+// Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // UC01 and UC02: the learning outcomes of a course unit, and the units that group them.
 import { api } from "../api/client";
 import type { Change, CourseUnit } from "../api/types";

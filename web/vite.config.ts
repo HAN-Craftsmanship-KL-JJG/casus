@@ -1,3 +1,5 @@
+// Pattern: none, settings for the build.
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 

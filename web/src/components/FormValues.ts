@@ -1,3 +1,4 @@
+// Pattern: none, a helper class for forms.
 // Reads the fields of a form by name, as the types in the contract.
 // FormData itself gives only text.
 export class FormValues {

@@ -1,3 +1,5 @@
+// Pattern: Dependency Injection, makes all objects and connects them.
+
 #include <drogon/HttpAppFramework.h>
 #include <drogon/orm/DbClient.h>
 

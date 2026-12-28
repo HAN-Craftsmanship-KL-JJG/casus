@@ -1,3 +1,5 @@
+// Pattern: Strategy, the interface of all consistency rules (K4).
+
 #ifndef API_DOMAIN_CONSISTENCYRULE_HPP
 #define API_DOMAIN_CONSISTENCYRULE_HPP
 

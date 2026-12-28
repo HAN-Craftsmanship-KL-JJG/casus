@@ -1,3 +1,5 @@
+// Pattern: passes a Data Transfer Object to each tab.
+
 import type { CourseUnit } from "../api/types";
 
 // The props of every tab.

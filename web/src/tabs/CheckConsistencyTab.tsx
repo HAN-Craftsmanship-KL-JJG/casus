@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // UC05: the consistency check of a course unit.
 // The server applies the rules. A new rule there needs no change on this screen (K4).
 import { useCallback } from "react";

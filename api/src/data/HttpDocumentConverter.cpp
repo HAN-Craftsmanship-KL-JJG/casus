@@ -1,3 +1,5 @@
+// Pattern: Adapter and Gateway, for the documentserver (A2).
+
 #include "HttpDocumentConverter.hpp"
 
 #include <drogon/HttpClient.h>

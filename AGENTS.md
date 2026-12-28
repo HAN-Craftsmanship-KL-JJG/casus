@@ -77,6 +77,12 @@ Wire the formatter into a hook or task so it runs on every file.
 A formatter that nobody runs gives no coverage.
 Let it own layout decisions.
 
+Start each C++, TypeScript and SQL file with a comment `Pattern:` that names its design pattern.
+In a migration, the comment comes after `-- migrate:up`.
+Use the names of the section Patterns per layer in `docs/design/05-building-blocks.md`.
+Write `Pattern: none` with the role of the file when no pattern fits, because a false name teaches
+students the wrong pattern.
+
 Limit hand-written lines to 100 characters.
 Generated and vendored files are exempt.
 In source, only unbreakable tokens (URLs, hashes) may exceed the limit.

@@ -1,3 +1,5 @@
+// Pattern: Service Layer, the first step of most handlers.
+
 #ifndef API_APPLICATION_FINDCOURSEUNIT_HPP
 #define API_APPLICATION_FINDCOURSEUNIT_HPP
 

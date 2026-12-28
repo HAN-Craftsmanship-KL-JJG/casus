@@ -1,3 +1,5 @@
+// Pattern: Data Mapper and Identity Map, from rows to course units.
+
 #ifndef API_DATA_COURSEUNITLOADER_HPP
 #define API_DATA_COURSEUNITLOADER_HPP
 

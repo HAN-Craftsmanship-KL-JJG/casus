@@ -1,3 +1,5 @@
+// Pattern: Domain Model, Information Expert for the content of a document (K5).
+
 #ifndef API_DOMAIN_DOCUMENTTEMPLATE_HPP
 #define API_DOMAIN_DOCUMENTTEMPLATE_HPP
 

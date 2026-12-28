@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC01.
+
 #ifndef API_REST_MANAGECOURSEUNITCONTROLLER_HPP
 #define API_REST_MANAGECOURSEUNITCONTROLLER_HPP
 

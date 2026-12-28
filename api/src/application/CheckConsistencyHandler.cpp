@@ -1,3 +1,6 @@
+// Pattern: Service Layer and GRASP Controller, for UC05 (K1).
+// Pattern: Strategy, this handler runs all rules (K4).
+
 #include "CheckConsistencyHandler.hpp"
 
 #include <string>

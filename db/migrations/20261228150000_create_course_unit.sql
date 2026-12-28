@@ -1,5 +1,8 @@
 -- migrate:up
 
+-- Pattern: Identity Field and Foreign Key Mapping, for the objects and their references.
+-- Pattern: Association Table Mapping, for the many-to-many relations.
+-- Pattern: Class Table Inheritance, for the kinds of part.
 -- The tables for the classes of the chapter Building blocks of the design document.
 -- The checks repeat the most important validation rules of the domain.
 -- They are a safety net: the domain gives the user a message, the database only refuses.

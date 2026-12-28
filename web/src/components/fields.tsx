@@ -1,3 +1,4 @@
+// Pattern: none, a React component for the layout.
 // The fields of a form. `name` is the name of the field in the contract.
 
 interface FieldProps {

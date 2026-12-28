@@ -1,3 +1,7 @@
+// Pattern: Domain Model, the base class of the four kinds of part
+// (Polymorphism, K6).
+// Pattern: Identity Field for the id.
+
 #include "CourseUnitPart.hpp"
 
 #include <string>

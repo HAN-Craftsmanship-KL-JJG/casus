@@ -1,3 +1,5 @@
+// Pattern: Domain Model, the refusal of an unknown object.
+
 #ifndef API_DOMAIN_NOTFOUNDEXCEPTION_HPP
 #define API_DOMAIN_NOTFOUNDEXCEPTION_HPP
 

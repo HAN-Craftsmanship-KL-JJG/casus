@@ -1,5 +1,7 @@
 -- migrate:up
 
+-- Pattern: Data Mapper, the table for PostgresDocumentTemplateRepository.
+
 CREATE TABLE document_template (
     document_template_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name text NOT NULL UNIQUE,

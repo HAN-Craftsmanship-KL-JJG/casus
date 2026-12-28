@@ -1,3 +1,5 @@
+// Pattern: Gateway, the only code that knows the commands of Pandoc and Typst.
+
 #ifndef DOCUMENTSERVER_CONVERT_HPP
 #define DOCUMENTSERVER_CONVERT_HPP
 

@@ -1,3 +1,5 @@
+// Pattern: Service Layer, the first step of most handlers.
+
 #include "findCourseUnit.hpp"
 
 #include <string>

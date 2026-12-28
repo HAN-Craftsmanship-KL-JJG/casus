@@ -1,3 +1,6 @@
+// Pattern: Domain Model, the interface of the parts that can be copied
+// (Polymorphism, K6).
+
 #ifndef API_DOMAIN_COPYABLE_HPP
 #define API_DOMAIN_COPYABLE_HPP
 

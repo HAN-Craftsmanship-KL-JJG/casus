@@ -1,3 +1,5 @@
+// Pattern: Domain Model, a kind of CourseUnitPart.
+
 #include "LearningOutcome.hpp"
 
 #include <memory>
