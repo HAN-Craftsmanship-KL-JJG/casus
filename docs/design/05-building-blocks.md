@@ -163,12 +163,8 @@ They do use patterns:
 | User interface | Gateway | `api/client.ts` and `api/call.ts` | One place for every call to the server and for its failures |
 | User interface | Data Transfer Object | `api/types.ts` | The types come from the contract of the API, without rules |
 | User interface | Optimistic Offline Lock | `useDraft.ts` | It sends the original value with each change, and shows a conflict (K8) |
-| User interface | Service Stub | `stub.ts` | The screens work without the server |
 | Document server | Remote Facade | `main.cpp` | One request makes one file |
 | Document server | Gateway | `convert.cpp` | One file knows the commands of Pandoc and Typst |
-
-The choice between the real API and the stub, in `main.tsx`, is similar to the Plugin pattern.
-A real Plugin chooses when the program starts, and Vite chooses when it builds the program.
 
 ## Level 3: classes of application and domain
 
