@@ -132,6 +132,8 @@ add_library(rest
     src/rest/GenerateDocumentController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
+    src/rest/ManagePlanningController.cpp
+    src/rest/ManagePlanningController.hpp
     src/rest/ManageRubricController.cpp
     src/rest/ManageRubricController.hpp
     src/rest/ReusePartController.cpp
@@ -149,7 +151,9 @@ add_library(rest
     src/rest/status.cpp
     src/rest/status.hpp
     src/rest/user.cpp
-    src/rest/user.hpp)
+    src/rest/user.hpp
+    src/rest/violationJson.cpp
+    src/rest/violationJson.hpp)
 target_include_directories(rest PUBLIC src/rest)
 target_compile_definitions(rest PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 target_link_libraries(rest PUBLIC application JsonCpp::JsonCpp PRIVATE Drogon::Drogon)
@@ -165,6 +169,7 @@ add_executable(icde_tests
     tests/application/CheckConsistencyHandlerTest.cpp
     tests/application/GenerateDocumentHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
+    tests/application/ManagePlanningHandlerTest.cpp
     tests/application/ManageRubricHandlerTest.cpp
     tests/application/ReusePartHandlerTest.cpp
     tests/application/SharePartHandlerTest.cpp
@@ -178,6 +183,7 @@ add_executable(icde_tests
     tests/rest/CheckConsistencyControllerTest.cpp
     tests/rest/GenerateDocumentControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
+    tests/rest/ManagePlanningControllerTest.cpp
     tests/rest/ManageRubricControllerTest.cpp
     tests/rest/ReusePartControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp

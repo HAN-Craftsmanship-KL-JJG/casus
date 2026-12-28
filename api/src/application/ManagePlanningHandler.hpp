@@ -3,6 +3,7 @@
 #ifndef API_APPLICATION_MANAGEPLANNINGHANDLER_HPP
 #define API_APPLICATION_MANAGEPLANNINGHANDLER_HPP
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -20,20 +21,32 @@ class ManagePlanningHandler {
 public:
     explicit ManagePlanningHandler(
         domain::CourseUnitRepository& courseUnits,
-        domain::LessonContributesRule& lessonRule,
-        domain::AssessmentLoadRule& assessmentLoadRule
+        const domain::LessonContributesRule& lessonRule,
+        const domain::AssessmentLoadRule& assessmentLoadRule
     );
 
     [[nodiscard]] std::vector<domain::CriterionPtr> getCriteria(
         const std::string& courseUnitCode
     ) const;
 
+    // Gives the violations of the new lesson. The lesson is also stored when
+    // there are some (flow 6A).
     [[nodiscard]] std::vector<domain::Violation> addLesson(
         const std::string& courseUnitCode,
         const std::string& name,
         int week,
         const std::string& description,
         const std::vector<std::string>& criterionCodes
+    );
+
+    // Changes the name, week or description, and gives the same as addLesson.
+    // Gives nothing when another user changed the field first (K8).
+    [[nodiscard]] std::optional<std::vector<domain::Violation>> changeLesson(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& field,
+        const std::string& oldValue,
+        const std::string& newValue
     );
 
     [[nodiscard]] std::vector<domain::Violation> addAssessment(
@@ -47,8 +60,8 @@ public:
 
 private:
     domain::CourseUnitRepository* courseUnits_;
-    domain::ConsistencyRule* lessonRule_;
-    domain::ConsistencyRule* assessmentLoadRule_;
+    const domain::ConsistencyRule* lessonRule_;
+    const domain::ConsistencyRule* assessmentLoadRule_;
 };
 
 } // namespace icde::application

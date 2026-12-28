@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -118,11 +119,25 @@ DimensionPtr Rubric::findDimension(const std::string& name) const {
     return found == dimensions_.end() ? nullptr : *found;
 }
 
-// Unfinished instance operation from the class diagram.
-std::vector<CriterionPtr>
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-Rubric::findCriteria(const std::vector<std::string>& /*codes*/) const {
-    return {};
+std::vector<CriterionPtr> Rubric::findCriteria(
+    const std::vector<std::string>& codes
+) const {
+    const auto all = getCriteria();
+    std::vector<CriterionPtr> found;
+    // A set, so a code that the user gives twice counts once.
+    for (const auto& code : std::set<std::string>{codes.begin(), codes.end()}) {
+        const auto match =
+            std::ranges::find_if(all, [&code](const auto& criterion) {
+                return criterion->code() == code;
+            });
+        if (match == all.end()) {
+            throw InvalidInputException{
+                "The course unit has no criterion with the code " + code + "."
+            };
+        }
+        found.push_back(*match);
+    }
+    return found;
 }
 
 std::vector<CriterionPtr> Rubric::getCriteria() const {

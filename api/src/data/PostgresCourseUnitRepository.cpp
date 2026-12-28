@@ -71,6 +71,23 @@ const std::map<std::string, std::string>& updates() {
             "AND description IS NOT DISTINCT FROM $2",
         },
         {
+            "Lesson.name",
+            "UPDATE lesson SET name = $3 "
+            "WHERE part_id::text = $1 AND name IS NOT DISTINCT FROM $2",
+        },
+        {
+            "Lesson.week",
+            "UPDATE lesson SET week = $3::text::integer "
+            "WHERE part_id::text = $1 AND week::text IS NOT DISTINCT FROM $2",
+        },
+        // The user sees a description without value as an empty text.
+        {
+            "Lesson.description",
+            "UPDATE lesson SET description = $3 "
+            "WHERE part_id::text = $1 "
+            "AND COALESCE(description, '') = $2",
+        },
+        {
             "Criterion.name",
             "UPDATE criterion SET name = $3 "
             "WHERE criterion_id::text = $1 AND name IS NOT DISTINCT FROM $2",

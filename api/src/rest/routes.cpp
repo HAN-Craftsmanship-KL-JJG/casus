@@ -15,6 +15,7 @@
 #include "CheckConsistencyController.hpp"
 #include "GenerateDocumentController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "ManagePlanningController.hpp"
 #include "ManageRubricController.hpp"
 #include "ReusePartController.hpp"
 #include "SharePartController.hpp"
@@ -48,10 +49,11 @@ drogon::HttpResponsePtr makeResponse(const Answer& answer) {
 // Answers with the JSON of the action.
 void answerJson(
     Callback&& callback,
-    const std::function<Json::Value()>& action
+    const std::function<Json::Value()>& action,
+    int status = succeeded
 ) {
     const Callback respond = std::move(callback);
-    respond(makeResponse(run(succeeded, action)));
+    respond(makeResponse(run(status, action)));
 }
 
 // Runs an action that changes something, and answers without JSON.
@@ -342,6 +344,56 @@ void registerRoutes(ManageRubricController& controller) {
         ) {
             change(std::move(callback), deleted, [&] {
                 controller.removeCriterion(code, dimensionName, criterionCode);
+            });
+        }
+    );
+}
+
+void registerRoutes(ManagePlanningController& controller) {
+    addRoute(
+        drogon::Get,
+        "/api/course-units/{code}/criteria",
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller.getCriteria(code);
+            });
+        }
+    );
+
+    addRoute(
+        drogon::Post,
+        "/api/course-units/{code}/lessons",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            answerJson(
+                std::move(callback),
+                [&] {
+                    return controller.addLesson(code, readMessage(request));
+                },
+                created
+            );
+        }
+    );
+
+    addRoute(
+        drogon::Patch,
+        "/api/course-units/{code}/lessons/{partId}",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller
+                    .changeLesson(code, partId, readMessage(request));
             });
         }
     );

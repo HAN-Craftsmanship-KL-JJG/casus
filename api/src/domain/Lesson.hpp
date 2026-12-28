@@ -36,6 +36,12 @@ public:
 
     [[nodiscard]] bool covers(const Criterion& criterion) const;
 
+    // Change one field, with the same rules as for a new lesson (BR11).
+    // Planning changes the week, because it knows the duration.
+    void changeName(const std::string& name);
+    void changeWeek(int week);
+    void changeDescription(const std::string& description);
+
     [[nodiscard]] const std::string& name() const;
     [[nodiscard]] int week() const;
     [[nodiscard]] const std::string& description() const;
