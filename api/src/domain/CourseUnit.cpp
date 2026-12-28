@@ -152,6 +152,7 @@ void CourseUnit::reuse(const LearningOutcomePtr& learningOutcome) {
 // part, so there is no if per kind of part here (K9).
 void CourseUnit::remove(const CourseUnitPart& part) {
     requireNoCriterionNeeds(part);
+    requireNoReusedPartNeeds(part);
     if (!removeLearningOutcome(part) && !rubric_->remove(part) &&
         !planning_->remove(part)) {
         throw NotFoundException{"This course unit does not have this part."};
@@ -167,6 +168,29 @@ void CourseUnit::requireNoCriterionNeeds(const CourseUnitPart& part) const {
                 "Criterion " + criterion->code() +
                 " tests only this learning outcome."
             };
+        }
+    }
+}
+
+// The criteria of a reused lesson or assessment belong to the other course
+// unit, so this course unit cannot take them away (BR7).
+void CourseUnit::requireNoReusedPartNeeds(const CourseUnitPart& part) const {
+    const auto refuse = [](const std::string& name) {
+        throw InvalidInputException{
+            "\"" + name + "\" uses a criterion of this part. Remove \"" + name +
+            "\" from the course unit first."
+        };
+    };
+    for (const auto& criterion : rubric_->getCriteriaOf(part)) {
+        for (const auto& lesson : planning_->reusedLessons()) {
+            if (lesson->covers(*criterion)) {
+                refuse(lesson->name());
+            }
+        }
+        for (const auto& assessment : planning_->reusedAssessments()) {
+            if (assessment->assesses(*criterion)) {
+                refuse(assessment->name());
+            }
         }
     }
 }

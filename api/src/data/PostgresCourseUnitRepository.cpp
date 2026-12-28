@@ -565,6 +565,58 @@ void PostgresCourseUnitRepository::removePart(
     });
 }
 
+// Only the links of own parts go: other course units keep theirs.
+// A learning outcome has links from criteria, and a dimension from lessons and
+// assessments. Each statement does nothing for another kind of part, so there
+// is no if per kind here.
+void PostgresCourseUnitRepository::removeReusedPart(
+    const domain::CourseUnit& courseUnit,
+    const domain::CourseUnitPart& part
+) {
+    inTransaction(
+        *database_,
+        [&courseUnit, &part](drogon::orm::DbClient& transaction) {
+            transaction.execSqlSync(
+                R"(DELETE FROM criterion_learning_outcome
+                   WHERE learning_outcome_id = $2 AND criterion_id IN (
+                       SELECT criterion_id
+                       FROM criterion
+                       JOIN dimension ON dimension_id = part_id
+                       WHERE course_unit_id = $1))",
+                courseUnit.id(),
+                part.id()
+            );
+            transaction.execSqlSync(
+                R"(DELETE FROM lesson_criterion
+                   WHERE criterion_id IN (
+                       SELECT criterion_id FROM criterion
+                       WHERE dimension_id = $2)
+                   AND lesson_id IN (
+                       SELECT part_id FROM lesson WHERE course_unit_id = $1))",
+                courseUnit.id(),
+                part.id()
+            );
+            transaction.execSqlSync(
+                R"(DELETE FROM assessment_criterion
+                   WHERE criterion_id IN (
+                       SELECT criterion_id FROM criterion
+                       WHERE dimension_id = $2)
+                   AND assessment_id IN (
+                       SELECT part_id FROM assessment
+                       WHERE course_unit_id = $1))",
+                courseUnit.id(),
+                part.id()
+            );
+            transaction.execSqlSync(
+                "DELETE FROM reused_part "
+                "WHERE course_unit_id = $1 AND part_id = $2",
+                courseUnit.id(),
+                part.id()
+            );
+        }
+    );
+}
+
 // The levels first, because the database does not delete them with the
 // criterion. It does delete the links to lessons, assessments and
 // learning outcomes.

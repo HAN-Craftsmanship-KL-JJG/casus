@@ -4,6 +4,9 @@
 
 #include <gtest/gtest.h>
 
+#include <string>
+#include <vector>
+
 #include "FakeCourseUnitRepository.hpp"
 #include "InvalidInputException.hpp"
 #include "Lesson.hpp"
@@ -123,4 +126,46 @@ TEST(ReusePartHandlerTest, RefusesACopyThatDoesNotFit) {
     EXPECT_THROW(handler.copyPart("B", "A-LO"), InvalidInputException);
     EXPECT_THROW(handler.copyPart("B", "A-DIM"), InvalidInputException);
     EXPECT_TRUE(courseUnits.stored().empty());
+}
+
+// Flow 1A.
+TEST(ReusePartHandlerTest, RemovesOnlyTheReference) {
+    FakeCourseUnitRepository courseUnits{
+        {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B")}
+    };
+    ReusePartHandler handler{courseUnits};
+    handler.reusePart("B", "A-LO");
+
+    handler.removeReusedPart("B", "A-LO");
+
+    EXPECT_EQ(courseUnits.deleted(), std::vector<std::string>{"B reuses A-LO"});
+    EXPECT_TRUE(courseUnits.find("B")->listReusedParts().empty());
+    EXPECT_NE(courseUnits.find("A")->findPart("A-LO"), nullptr);
+}
+
+// Flow 1A2A: the reused lesson and assessment need a criterion of the
+// dimension.
+TEST(ReusePartHandlerTest, KeepsADimensionThatAReusedPartNeeds) {
+    FakeCourseUnitRepository courseUnits{
+        {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B", exampleWeeks)}
+    };
+    ReusePartHandler handler{courseUnits};
+    handler.reusePart("B", "A-DIM");
+    handler.reusePart("B", "A-LESSON");
+    handler.reusePart("B", "A-ASSESSMENT");
+
+    EXPECT_THROW(handler.removeReusedPart("B", "A-DIM"), InvalidInputException);
+    handler.removeReusedPart("B", "A-LESSON");
+    EXPECT_THROW(handler.removeReusedPart("B", "A-DIM"), InvalidInputException);
+    handler.removeReusedPart("B", "A-ASSESSMENT");
+    EXPECT_NO_THROW(handler.removeReusedPart("B", "A-DIM"));
+}
+
+TEST(ReusePartHandlerTest, RemovesNoPartThatIsNotReused) {
+    FakeCourseUnitRepository courseUnits{{makeExampleCourseUnit("A")}};
+    ReusePartHandler handler{courseUnits};
+
+    EXPECT_THROW(handler.removeReusedPart("A", "A-LO"), NotFoundException);
+    EXPECT_THROW(handler.removeReusedPart("X", "A-LO"), NotFoundException);
+    EXPECT_TRUE(courseUnits.deleted().empty());
 }

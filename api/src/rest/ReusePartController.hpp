@@ -22,6 +22,8 @@ public:
 
     void reusePart(const std::string& code, const std::string& partId);
 
+    void removeReusedPart(const std::string& code, const std::string& partId);
+
     void copyPart(const std::string& code, const Json::Value& message);
 
 private:

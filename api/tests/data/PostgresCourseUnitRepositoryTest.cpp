@@ -248,6 +248,71 @@ TEST_F(PostgresCourseUnitRepositoryTest, SharesAndReusesALesson) {
     );
 }
 
+// TEST-B has a lesson of its own with a criterion of the reused dimension.
+// That link goes with the reference, and TEST-A keeps everything (K11).
+TEST_F(PostgresCourseUnitRepositoryTest, RemovesAReferenceAndItsLinks) {
+    addDimension();
+    auto planning = makePlanningHandler();
+    static_cast<void>(planning.addLesson("TEST-A", "UML", 2, "", {"C1"}));
+    const auto dimensionId =
+        courseUnits().find("TEST-A")->rubric().ownDimensions().at(0)->id();
+    icde::application::SharePartHandler{courseUnits()}.share(
+        "TEST-A",
+        dimensionId
+    );
+    icde::application::ReusePartHandler reuse{courseUnits()};
+    reuse.reusePart("TEST-B", dimensionId);
+    static_cast<void>(planning.addLesson("TEST-B", "Own", 2, "", {"C1"}));
+    static_cast<void>(planning.addAssessment(
+        "TEST-B",
+        "Exam",
+        icde::domain::AssessmentKind::TEST,
+        2,
+        4,
+        {"C1"}
+    ));
+
+    reuse.removeReusedPart("TEST-B", dimensionId);
+
+    const auto reusing = courseUnits().find("TEST-B");
+    EXPECT_TRUE(reusing->listReusedParts().empty());
+    EXPECT_FALSE(reusing->planning().ownLessons().at(0)->hasCriteria());
+    EXPECT_TRUE(reusing->planning().ownAssessments().at(0)->criteria().empty());
+    const auto origin = courseUnits().find("TEST-A");
+    EXPECT_TRUE(origin->planning().ownLessons().at(0)->hasCriteria());
+    EXPECT_FALSE(courseUnits().isReused(dimensionId));
+}
+
+// An own criterion tests a learning outcome of its own and a reused one.
+TEST_F(PostgresCourseUnitRepositoryTest, RemovesAReusedLearningOutcome) {
+    handler().addLearningOutcome("TEST-A", "Design", 1, "Draw a diagram");
+    handler().addLearningOutcome("TEST-B", "Design", 2, "Build");
+    const auto partId =
+        courseUnits().find("TEST-A")->getLearningOutcomes().at(0)->id();
+    icde::application::SharePartHandler{courseUnits()}.share("TEST-A", partId);
+    icde::application::ReusePartHandler reuse{courseUnits()};
+    reuse.reusePart("TEST-B", partId);
+    icde::application::ManageRubricHandler{courseUnits()}.addDimension(
+        "TEST-B",
+        "Diagrams",
+        "C1",
+        "Class diagram",
+        weight,
+        4,
+        "",
+        {{4, "Enough"}},
+        {1, 2}
+    );
+
+    reuse.removeReusedPart("TEST-B", partId);
+
+    const auto criterion =
+        courseUnits().find("TEST-B")->rubric().getCriteria().at(0);
+    ASSERT_EQ(criterion->learningOutcomes().size(), 1);
+    EXPECT_EQ(criterion->learningOutcomes().at(0)->number(), 2);
+    EXPECT_FALSE(courseUnits().isReused(partId));
+}
+
 // The database keeps a course unit that still has criteria or levels, so
 // remove() must delete those rows first.
 TEST_F(PostgresCourseUnitRepositoryTest, RemovesACourseUnitWithARubric) {

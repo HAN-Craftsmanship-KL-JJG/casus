@@ -59,6 +59,12 @@ public:
     // deleted from one that another user added.
     // One operation for all kinds of part (Polymorphism).
     virtual void removePart(const CourseUnitPart& part) = 0;
+    // Removes the reference to a reused part, and the links from own parts of
+    // the course unit to it. The part itself stays (K11).
+    virtual void removeReusedPart(
+        const CourseUnit& courseUnit,
+        const CourseUnitPart& part
+    ) = 0;
     virtual void removeCriterion(const Criterion& criterion) = 0;
     virtual void removeOutcomeUnit(const OutcomeUnit& outcomeUnit) = 0;
 };

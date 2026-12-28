@@ -68,6 +68,11 @@ public:
 
     [[nodiscard]] std::vector<CriterionPtr> getCriteria() const;
 
+    // The criteria of one dimension, own or reused. Empty for another part.
+    [[nodiscard]] std::vector<CriterionPtr> getCriteriaOf(
+        const CourseUnitPart& part
+    ) const;
+
     // Own and reused dimensions together, so the caller does not see
     // the difference (K3).
     [[nodiscard]] std::vector<DimensionPtr> listDimensions() const;
