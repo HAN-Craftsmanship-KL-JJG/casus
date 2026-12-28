@@ -1,0 +1,80 @@
+@startuml domain-model
+hide circle
+hide methods
+hide empty members
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+
+class Programme {
+  name
+}
+class CourseUnit {
+  code
+  name
+  credits
+  numberOfWeeks
+}
+class OutcomeUnit {
+  name
+  credits
+}
+abstract class CourseUnitPart {
+  shared
+}
+class LearningOutcome {
+  number
+  description
+}
+class Dimension {
+  name
+}
+class Criterion {
+  code
+  name
+  weight
+  minimumScore
+  explanation
+}
+class Level {
+  score
+  description
+}
+class Lesson {
+  name
+  week
+  description
+}
+class Assessment {
+  name
+  kind
+  startWeek
+  deadlineWeek
+}
+class DocumentTemplate {
+  name
+  documentKind
+  parts
+  order
+  layout
+}
+
+Programme "1" -- "0..*" CourseUnit : offers >
+CourseUnit "1" -- "1..*" OutcomeUnit : consists of >
+OutcomeUnit "1" -- "0..*" LearningOutcome : groups >
+CourseUnit "1" -- "0..*" Dimension : assesses with >
+Dimension "1" -- "1..*" Criterion : consists of >
+Criterion "1" -- "1..*" Level : distinguishes >
+CourseUnit "1" -- "0..*" Lesson : plans >
+CourseUnit "1" -- "0..*" Assessment : plans >
+
+Criterion "0..*" -- "1..*" LearningOutcome : tests >
+Lesson "0..*" -- "0..*" Criterion : contributes to >
+Assessment "0..*" -- "0..*" Criterion : assesses >
+
+CourseUnitPart <|-- LearningOutcome
+CourseUnitPart <|-- Dimension
+CourseUnitPart <|-- Lesson
+CourseUnitPart <|-- Assessment
+CourseUnit "0..*" -- "0..*" CourseUnitPart : reuses >
+@enduml

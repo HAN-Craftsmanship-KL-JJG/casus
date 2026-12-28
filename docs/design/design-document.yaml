@@ -1,0 +1,10 @@
+# Pandoc metadata for the merged design document PDF.
+# The workflow in .github/workflows/design-document.yml reads this file.
+# The layout is in design-document.typ.
+title: Design document ICDE
+subtitle: Integrated Course Design Environment
+lang: en-GB
+papersize: a4
+margin:
+  x: 2cm
+  y: 2cm

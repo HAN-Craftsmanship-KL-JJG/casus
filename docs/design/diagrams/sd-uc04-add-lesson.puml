@@ -1,0 +1,65 @@
+@startuml sd-uc04-add-lesson
+' Sequence diagram of the system operation addLesson (UC04, Add lesson, steps 3 to 6).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":ManagePlanning\nHandler" as handler
+participant "courseUnits :\nCourseUnitRepository" as courseUnits
+participant "courseUnit : CourseUnit" as courseUnit
+participant "rubric : Rubric" as rubric
+participant "planning :\nPlanning" as planning
+participant "lesson : Lesson" as lesson
+participant "lessonRule :\nConsistencyRule" as rule
+participant "all[i] :\nViolation" as violation
+
+developer -> handler : violations =\naddLesson(courseUnitCode, name,\n\
+week, description,\ncriterionCodes)
+activate handler
+handler -> courseUnits : courseUnit = find(courseUnitCode)
+activate courseUnits
+deactivate courseUnits
+handler -> courseUnit : rubric = getRubric()
+activate courseUnit
+deactivate courseUnit
+handler -> courseUnit : planning = getPlanning()
+activate courseUnit
+deactivate courseUnit
+handler -> rubric : criteria = findCriteria(criterionCodes)
+activate rubric
+deactivate rubric
+handler -> planning : lesson = addLesson(name, week,\ndescription, criteria)
+activate planning
+planning -> planning : checkWeek(week)
+create lesson
+planning -> lesson : create(name, week,\ndescription, criteria)
+deactivate planning
+handler -> courseUnits : save(courseUnit)
+activate courseUnits
+deactivate courseUnits
+handler -> rule : all = check(courseUnit)
+activate rule
+deactivate rule
+loop for each violation in all
+  handler -> violation : concerns(lesson)
+  activate violation
+  deactivate violation
+end
+handler --> developer : violations
+deactivate handler
+note over rubric, lesson
+  4A: checkWeek, findCriteria and create
+  throw an InvalidInputException for
+  invalid data [BR11].
+  Then the handler saves nothing.
+end note
+note over rule, violation
+  violations: the violations
+  that concern lesson.
+  Not empty means 6A: lesson saved,
+  but it breaks BR2.
+end note
+@enduml

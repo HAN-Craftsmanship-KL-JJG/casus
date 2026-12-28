@@ -1,0 +1,168 @@
+@startuml class-diagram-handlers
+' Design class diagram of ICDE: use case controllers, repositories and DocumentConverter.
+' Explanation: docs/design/05-building-blocks.md
+' The domain classes are complete in the class diagrams course-unit, rubric, planning and part.
+' References to repositories and rules are attributes, not lines (Larman 7.4).
+' The colour of a class is the colour of the diagram that shows it completely.
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+hide empty members
+left to right direction
+
+package application {
+  class ManageCourseUnitHandler {
+    - programmes : ProgrammeRepository
+    - courseUnits : CourseUnitRepository
+    + createCourseUnit(programmeName : String,\n    \
+code : String,\n    \
+name : String,\n    \
+credits : int,\n    \
+numberOfWeeks : int,\n    \
+outcomeUnitName : String,\n    \
+outcomeUnitCredits : int) : void
+    + addOutcomeUnit(courseUnitCode : String,\n    \
+name : String,\n    \
+credits : int) : void
+    + addLearningOutcome(courseUnitCode : String,\n    \
+outcomeUnitName : String,\n    \
+number : int,\n    \
+description : String) : void
+    + removePart(courseUnitCode : String,\n    \
+partId : UUID) : void
+    + removeOutcomeUnit(courseUnitCode : String,\n    \
+outcomeUnitName : String) : void
+    + removeCourseUnit(courseUnitCode : String) : void
+  }
+  class ManageRubricHandler {
+    - courseUnits : CourseUnitRepository
+    + addDimension(courseUnitCode : String,\n    \
+name : String,\n    \
+criterionCode : String,\n    \
+criterionName : String,\n    \
+weight : int,\n    \
+minimumScore : int,\n    \
+explanation : String,\n    \
+levels : Map<Integer, String>,\n    \
+learningOutcomeNumbers : List<Integer>) : void
+    + addCriterion(courseUnitCode : String,\n    \
+dimensionName : String,\n    \
+code : String,\n    \
+name : String,\n    \
+weight : int,\n    \
+minimumScore : int,\n    \
+explanation : String,\n    \
+levels : Map<Integer, String>,\n    \
+learningOutcomeNumbers : List<Integer>) : void
+    + removeCriterion(courseUnitCode : String,\n    \
+dimensionName : String,\n    \
+code : String) : void
+  }
+  class ManagePlanningHandler {
+    - courseUnits : CourseUnitRepository
+    - lessonRule : ConsistencyRule
+    - assessmentLoadRule : ConsistencyRule
+    + getCriteria(courseUnitCode : String) : List<Criterion>
+    + addLesson(courseUnitCode : String,\n    \
+name : String,\n    \
+week : int,\n    \
+description : String,\n    \
+criterionCodes : List<String>) : List<Violation>
+    + addAssessment(courseUnitCode : String,\n    \
+name : String,\n    \
+kind : AssessmentKind,\n    \
+startWeek : int,\n    \
+deadlineWeek : int,\n    \
+criterionCodes : List<String>) : List<Violation>
+  }
+  class CheckConsistencyHandler {
+    - courseUnits : CourseUnitRepository
+    - rules : List<ConsistencyRule>
+    + check(courseUnitCode : String) : List<Violation>
+  }
+  class GenerateDocumentHandler {
+    - courseUnits : CourseUnitRepository
+    - templates : DocumentTemplateRepository
+    - converter : DocumentConverter
+    + getTemplates() : List<DocumentTemplate>
+    + generate(courseUnitCode : String,\n    \
+templateName : String,\n    \
+parts : List<String>,\n    \
+fileType : FileType) : byte[]
+  }
+  class ReusePartHandler {
+    - courseUnits : CourseUnitRepository
+    + getSharedParts(courseUnitCode : String) : List<CourseUnitPart>
+    + reusePart(courseUnitCode : String,\n    \
+partId : UUID) : void
+    + copyPart(courseUnitCode : String,\n    \
+partId : UUID) : void
+  }
+  class ViewCoverageHandler {
+    - programmes : ProgrammeRepository
+    + getProgrammes() : List<Programme>
+    + getCoverage(programmeName : String) : List<Coverage>
+  }
+  class SharePartHandler {
+    - courseUnits : CourseUnitRepository
+    + share(courseUnitCode : String,\n    \
+partId : UUID) : void
+  }
+  class ManageDocumentTemplateHandler {
+    - templates : DocumentTemplateRepository
+    + addTemplate(name : String,\n    \
+kind : DocumentKind,\n    \
+parts : List<String>,\n    \
+layout : String) : void
+  }
+}
+
+package domain {
+  interface CourseUnitRepository <<interface>> {
+    + find(code : String) : CourseUnit
+    + findSharedParts() : List<CourseUnitPart>
+    + findSharedPart(partId : UUID) : CourseUnitPart
+    + isReused(partId : UUID) : boolean
+    + save(courseUnit : CourseUnit) : void
+    + changeField(objectId : UUID,\n    \
+field : String,\n    \
+oldValue : String,\n    \
+newValue : String) : boolean
+    + remove(courseUnit : CourseUnit) : void
+  }
+  interface ProgrammeRepository <<interface>> {
+    + find(name : String) : Programme
+    + findAll() : List<Programme>
+  }
+  interface DocumentTemplateRepository <<interface>> {
+    + find(name : String) : DocumentTemplate
+    + findAll() : List<DocumentTemplate>
+    + save(documentTemplate : DocumentTemplate) : void
+  }
+  interface DocumentConverter <<interface>> {
+    + convert(content : String,\n    \
+layout : String,\n    \
+fileType : FileType) : byte[]
+  }
+  interface ConsistencyRule <<interface>> #E4DFEC {
+    + check(courseUnit : CourseUnit) : List<Violation>
+  }
+}
+
+' Invisible lines put each handler next to its repositories.
+ManageCourseUnitHandler -[hidden]-> ProgrammeRepository
+ManageCourseUnitHandler -[hidden]-> CourseUnitRepository
+ManageRubricHandler -[hidden]-> CourseUnitRepository
+ManagePlanningHandler -[hidden]-> CourseUnitRepository
+CheckConsistencyHandler -[hidden]-> CourseUnitRepository
+CheckConsistencyHandler -[hidden]-> ConsistencyRule
+ManagePlanningHandler -[hidden]-> ConsistencyRule
+GenerateDocumentHandler -[hidden]-> CourseUnitRepository
+GenerateDocumentHandler -[hidden]-> DocumentTemplateRepository
+GenerateDocumentHandler -[hidden]-> DocumentConverter
+ReusePartHandler -[hidden]-> CourseUnitRepository
+ViewCoverageHandler -[hidden]-> ProgrammeRepository
+SharePartHandler -[hidden]-> CourseUnitRepository
+ManageDocumentTemplateHandler -[hidden]-> DocumentTemplateRepository
+@enduml

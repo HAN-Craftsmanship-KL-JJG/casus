@@ -1,0 +1,34 @@
+@startuml class-diagram-part
+' Design class diagram of ICDE: CourseUnitPart and reuse. Explanation: docs/design/05-building-blocks.md
+' Getters and setters are left out, as Larman does (7.6).
+' A class without attributes and operations is complete in another class diagram.
+' The colour of a class is the colour of the diagram that shows it completely.
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+hide empty members
+
+abstract class CourseUnitPart #FCE4D6 {
+  - id : UUID
+  - shared : boolean
+  + share() : void
+  + {abstract} reuseIn(courseUnit : CourseUnit) : void
+}
+
+interface Copyable <<interface>> #FCE4D6 {
+  + copyTo(planning : Planning) : CourseUnitPart
+}
+
+class LearningOutcome #DDEBF7
+class Dimension #E2F0D9
+class Lesson #FFF2CC
+class Assessment #FFF2CC
+
+CourseUnitPart <|-- LearningOutcome
+CourseUnitPart <|-- Dimension
+CourseUnitPart <|-- Lesson
+CourseUnitPart <|-- Assessment
+Copyable <|.. Lesson
+Copyable <|.. Assessment
+@enduml

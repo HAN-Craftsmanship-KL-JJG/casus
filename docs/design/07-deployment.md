@@ -1,27 +1,27 @@
 # Deployment
 
-Dit hoofdstuk toont waar de programma's van ICDE draaien.
+This chapter shows where the programs of ICDE run.
 
-![Deployment diagram van ICDE](diagrams/deploymentdiagram.svg)
+![Deployment diagram of ICDE](diagrams/deployment-diagram.svg)
 
-Elk programma uit [niveau 1](05-bouwstenen.md#niveau-1-programmas) van de bouwstenen is een
+Each program from [level 1](05-building-blocks.md#level-1-programs) of the building blocks is a
 container.
-De webserver met Caddy levert de gebruikersinterface en stuurt `/api` door naar de
-applicatieserver.
-Eén server draait twee omgevingen, elk met de vier containers en een eigen database.
+The web server with Caddy serves the user interface and passes `/api` on to the application server.
+One server runs two environments, each with the four containers and its own database.
 
-| Omgeving | Adres | Branch |
+| Environment | Address | Branch |
 | --- | --- | --- |
-| Productie (prd) | `https://icde.nl` | `main` |
-| Ontwikkeling (dev) | `https://dev.icde.nl` | `develop` |
+| Production (prd) | `https://icde.nl` | `main` |
+| Development (dev) | `https://dev.icde.nl` | `develop` |
 
-- Alleen de proxy is open voor het internet.
-  Hij regelt HTTPS en stuurt elk adres naar de webserver van de juiste omgeving.
-- De applicatieserver, de documentserver en de database zijn alleen bereikbaar binnen hun eigen
-  omgeving.
-  pgAdmin is de enige uitzondering: het beheerprogramma voor de database, achter een login.
-- Na een merge naar `main` of `develop` bouwt de workflow CI de images en zet ze op `ghcr.io`.
-  Daarna meldt de workflow de nieuwe versie aan doco-cd, dat de images ophaalt en uitrolt.
-- Vanaf `main` rolt doco-cd ook het vaste deel `infra` uit: de proxy, het inloggen en doco-cd
-  zelf.
-- Een ontwikkelaar start dezelfde vier containers op een laptop met `compose.yaml`.
+- Only the proxy is open to the internet.
+  It handles HTTPS and sends each address to the web server of the right environment.
+- The application server, the document server and the database can be reached only within their own
+  environment.
+  pgAdmin is the only exception: the management program for the database, behind a login.
+- After a merge to `main` or `develop`, the workflow CI builds the images and puts them on
+  `ghcr.io`.
+  Then the workflow reports the new version to doco-cd, which gets the images and deploys them.
+- From `main`, doco-cd also deploys the fixed part `infra`: the proxy, the login and doco-cd
+  itself.
+- A developer starts the same four containers on a laptop with `compose.yaml`.

@@ -1,0 +1,200 @@
+# Concepts
+
+This chapter describes the concepts that return in several parts of ICDE.
+
+## Domain model
+
+The domain model records the terms from the use cases and their relations, and checks the model
+against the use cases.
+
+### Diagram
+
+![Domain model of ICDE](diagrams/domain-model.svg)
+
+### Concepts of the domain
+
+The concepts come from Noun Phrase Identification: the nouns in the case, the module description
+and the use case descriptions.
+Synonyms, roles and things outside the system drop out.
+The model has 11 concepts: only the concepts that a use case needs.
+The [Glossary](12-glossary.md#dutch-terms) gives the Dutch nouns of the case.
+
+| Noun | Decision | Meaning or reason |
+| --- | --- | --- |
+| programme | concept Programme | A bachelor programme, such as HBO-ICT. UC08 chooses a programme. |
+| course unit, module | concept CourseUnit | A unit of education, such as OOSE-DT. |
+| unit of learning outcomes | concept OutcomeUnit | A section of a course unit. ICDE generates the outcome unit description. |
+| learning outcome, learning goal | concept LearningOutcome | What a student can do after the course unit. |
+| dimension | concept Dimension | A group of criteria in the rubric. |
+| assessment criterion | concept Criterion | A requirement in the rubric, the core of the consistency check. |
+| level | concept Level | A score on a criterion, with a description. |
+| lesson, lesson plan | concept Lesson | A lesson. The lesson plan is the collection of lessons. |
+| test, assignment, assessment | concept Assessment | A test or assignment in the assessment plan. |
+| part, part of the education | concept CourseUnitPart | Abstract: a learning outcome, dimension, lesson or assessment that can be shared (D2). |
+| document template, document format, template | concept DocumentTemplate | The form of a kind of document, separate from the content. |
+| profile, programme profile | no concept | The HAN has no profiles, see D3. |
+| rubric | no concept | A dimension with criteria and levels. |
+| assessment plan | no concept | The collection of assessments. |
+| teaching week | attribute | A week number without properties of its own. |
+| developer, coordinator, administrator | no concept | Roles of actors, not domain knowledge. |
+| course unit description, assessment form | no concept | Output of UC06, not stored. |
+| PDF, Word | no concept | File type that the user chooses in UC06. |
+| student, grade | no concept | ICDE records no grades. |
+| inconsistency, coverage overview | no concept | Output of UC05 and UC08. |
+| version, version control | no concept | A non-functional requirement for working together. |
+| Brightspace, Osiris | no concept | External systems without a connection in the prototype. |
+| didactics | no concept | A way of working, not a thing with data. |
+
+Explanation of some attributes:
+
+- numberOfWeeks of CourseUnit is the duration in teaching weeks, see BR8.
+- week of Lesson is a teaching week.
+- weight and minimumScore come from the rubric.
+- kind of Assessment is test or assignment.
+- documentKind is course unit description, outcome unit description, assessment plan or assessment
+  form.
+- shared says if other course units can reuse the part (UC09).
+- parts, order and layout of DocumentTemplate set which data the document shows, in which order and
+  how.
+  The file type (PDF or Word) is not an attribute, because the user chooses it for each document in
+  UC06.
+
+### Associations
+
+A multiplicity is next to the concept that it counts.
+The question per association: how many Bs does an A have to do with, during the whole life of A?
+
+| Association | Multiplicity | Reason |
+| --- | --- | --- |
+| Programme offers CourseUnit | 1 : 0..* | A course unit belongs to one programme, the owner. |
+| CourseUnit consists of OutcomeUnit | 1 : 1..* | The case: a course unit consists of one or more outcome units. |
+| OutcomeUnit groups LearningOutcome | 1 : 0..* | UC05 reports a course unit without learning outcomes (2A). |
+| CourseUnit assesses with Dimension | 1 : 0..* | A new course unit has no rubric yet. |
+| Dimension consists of Criterion | 1 : 1..* | BR10, group of criteria. |
+| Criterion distinguishes Level | 1 : 1..* | Without a level there is nothing to score. |
+| CourseUnit plans Lesson | 1 : 0..* | A new course unit has no lessons yet. |
+| CourseUnit plans Assessment | 1 : 0..* | A new course unit has no assessments yet. |
+| Criterion tests LearningOutcome | 0..* : 1..* | BR1 checks the side 0..*. |
+| Lesson contributes to Criterion | 0..* : 0..* | BR2 and BR3. |
+| Assessment assesses Criterion | 0..* : 0..* | BR4. |
+| CourseUnit reuses CourseUnitPart | 0..* : 0..* | UC07, BR6, BR7, BR13. |
+
+Read 0..* : 1..* at tests like this: a criterion tests at least one learning outcome, and a
+learning outcome is tested by zero or more criteria.
+
+The model uses no composition: almost no concept exists without its course unit, so composition
+would be everywhere without adding anything.
+
+DocumentTemplate has no association, because a template holds for all course units.
+UC06 combines template and course unit only when it generates the document.
+
+### Constraints that the diagram does not show
+
+These rules also hold, but a multiplicity cannot show them.
+The codes refer to the [business rules](01-introduction-and-goals.md#business-rules).
+A part of the course unit is an own or a reused part.
+
+- A criterion tests only learning outcomes of the course unit of its dimension.
+- A lesson and an assessment link only criteria of their course unit (BR11, BR14).
+- week, startWeek and deadlineWeek are within numberOfWeeks of the course unit (BR11, BR14).
+- A course unit reuses only parts of another course unit with shared = yes.
+
+### Validation
+
+The table shows that the domain model contains the data of each use case.
+
+| Use case | Rules | Data | In the model |
+| --- | --- | --- | --- |
+| UC01 Manage course unit | BR8, BR13 | Course unit with programme and outcome units | CourseUnit, offers, consists of |
+| UC02 Manage learning outcomes | BR9, BR13 | Learning outcome with outcome unit | LearningOutcome, groups |
+| UC03 Manage assessment criteria | BR10, BR13 | Rubric, tested learning outcomes | Dimension, Criterion, Level, tests |
+| UC04 Manage lesson plan | BR2, BR11, BR13 | Lesson with criteria | Lesson, plans, contributes to |
+| UC05 Check consistency of course unit | BR1 to BR5 | Links and weeks | tests, contributes to, assesses, startWeek, deadlineWeek |
+| UC06 Generate document | BR12 | Template and content of the course unit | DocumentTemplate, CourseUnit with its parts |
+| UC07 Reuse shared part | BR6, BR7, BR13 | Shared part | CourseUnitPart, shared, reuses |
+| UC08 View coverage overview | BR1, BR3, BR4 | The criteria, assessments and lessons per learning outcome | offers, consists of, groups, tests, contributes to, assesses |
+| UC09 Share course unit part | | Learning outcome or rubric | CourseUnitPart, shared |
+| UC10 Manage document template | BR12 | Template | DocumentTemplate |
+| UC11 Manage assessment plan | BR5, BR13, BR14 | Assessment with criteria | Assessment, plans, assesses |
+
+Each flow fits the multiplicities:
+
+- UC04 flow 6A saves a lesson without criteria, which is possible because of contributes to 0..*.
+- UC05 and UC08 flow 2A report a course unit without learning outcomes, which is possible because
+  of groups 0..*.
+- A rubric is a Dimension with its criteria and levels.
+
+## API conventions
+
+The REST API of the application server is a Remote Facade on the handlers.
+Each endpoint calls one system operation.
+The OpenAPI contract of the application server lists all endpoints, with their system operation.
+This section gives the rules that each endpoint follows (A6).
+
+Rules for the path:
+
+- Each path starts with `/api`, because the web server sends only those paths to the application
+  server.
+- A path names a thing, never an action.
+  The HTTP method is the action: `/lessons`, not `/addLesson`.
+- The words come from the class diagram, in lowercase and in the plural, with a hyphen between two
+  words: `/course-units`, `/shared-parts`.
+- A path uses the key that the system operation gets: the code of a course unit, the name of a
+  programme or the id (UUID) of a part.
+
+| Method | Meaning | Example |
+| --- | --- | --- |
+| GET | Read, changes nothing | `getCriteria`: `GET /api/course-units/{code}/criteria` |
+| POST | Add, or another change | `addLesson`: `POST /api/course-units/{code}/lessons` |
+| PATCH | Change one field (K8) | `PATCH /api/course-units/{code}/lessons/{partId}` |
+| PUT | Set a state that stays the same when repeated | `share`: `PUT /api/course-units/{code}/parts/{partId}/shared` |
+| DELETE | Remove | `removePart`: `DELETE /api/course-units/{code}/parts/{partId}` |
+
+A system operation that adds nothing gets a path that names its result.
+`check` is `GET /api/course-units/{code}/violations`, and `generate` is
+`POST /api/course-units/{code}/documents`.
+
+Rules for JSON:
+
+- The fields have the names of the parameters and attributes in the class diagram, such as
+  `startWeek` and `criterionCodes`.
+- A value of an enumeration is the name from the class diagram, such as `ASSESSMENT_PLAN`.
+- A UUID is in lowercase, without braces.
+- With GET, the other parameters are in the query string, with POST and PATCH in the body.
+- PATCH sends `field`, `oldValue` and `newValue` (K8).
+- `generate` returns the file, not JSON.
+  The header `Accept` chooses PDF or Word, so another file type needs no new path.
+
+A successful call gives 200.
+A POST that makes something gives 201, also when the answer contains warnings (Violation).
+A DELETE gives 204.
+The error codes are in [Errors](08-concepts.md#errors).
+An error gives an object with the field `message`.
+
+The API has no version number in the path.
+The user interface and the application server come from the same commit, so they always match.
+A version number is only needed when another system uses the API, such as Brightspace.
+
+## Errors
+
+Each layer gives errors at its own level.
+An error from a lower layer does not leak to the layers above.
+
+- The domain throws an InvalidInputException when input breaks a validation rule.
+- The data layer turns an error of Drogon into a `std::runtime_error`.
+  So no Drogon type comes above the data layer.
+- `rest` turns the errors into an HTTP status code:
+
+| Error | Status code |
+| --- | --- |
+| The JSON message is invalid | 400 |
+| The course unit or the part does not exist | 404 |
+| CourseUnitRepository.changeField returns false (K8) | 409 |
+| An InvalidInputException, with the message in the answer | 422 |
+| Any other error | 500 |
+
+## Working at the same time
+
+Several developers change the same course unit at the same time.
+A change is about one field, and the data layer refuses it when someone else has already changed
+that field (K8).

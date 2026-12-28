@@ -1,0 +1,65 @@
+@startuml class-diagram-rubric
+' Design class diagram of ICDE: the rubric. Explanation: docs/design/05-building-blocks.md
+' Getters and setters are left out, as Larman does (7.6).
+' A class without attributes and operations is complete in another class diagram.
+' The colour of a class is the colour of the diagram that shows it completely.
+' Two arrows to the same class: own and reused parts (K6).
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Rubric #E2F0D9 {
+  + addDimension(name : String,\n    \
+criterionCode : String,\n    \
+criterionName : String,\n    \
+weight : int,\n    \
+minimumScore : int,\n    \
+explanation : String,\n    \
+levels : Map<Integer, String>,\n    \
+learningOutcomes : List<LearningOutcome>) : Dimension
+  + reuse(dimension : Dimension) : void
+  + remove(part : CourseUnitPart) : boolean
+  + contains(part : CourseUnitPart) : boolean
+  + findPart(partId : UUID) : CourseUnitPart
+  + findDimension(name : String) : Dimension
+  + findCriteria(codes : List<String>) : List<Criterion>
+  + getCriteria() : List<Criterion>
+}
+
+class Dimension #E2F0D9 {
+  - name : String
+  + reuseIn(courseUnit : CourseUnit) : void
+  + addCriterion(code : String,\n    \
+name : String,\n    \
+weight : int,\n    \
+minimumScore : int,\n    \
+explanation : String,\n    \
+levels : Map<Integer, String>,\n    \
+learningOutcomes : List<LearningOutcome>) : Criterion
+  + removeCriterion(code : String) : void
+}
+
+class Criterion #E2F0D9 {
+  - code : String
+  - name : String
+  - weight : int
+  - minimumScore : int
+  - explanation : String
+  + tests(learningOutcome : LearningOutcome) : boolean
+}
+
+class Level #E2F0D9 {
+  - score : int
+  - description : String
+}
+
+class LearningOutcome #DDEBF7
+
+Rubric --> "0..* dimensions" Dimension
+Rubric ---> "0..* reused" Dimension
+Dimension --> "1..* criteria" Criterion
+Criterion --> "1..* levels" Level
+Criterion --> "1..* learningOutcomes" LearningOutcome
+@enduml

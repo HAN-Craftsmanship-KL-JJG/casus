@@ -1,0 +1,21 @@
+#ifndef API_APPLICATION_SHAREPARTHANDLER_HPP
+#define API_APPLICATION_SHAREPARTHANDLER_HPP
+
+#include <string>
+
+#include "CourseUnitRepository.hpp"
+
+namespace icde::application {
+
+class SharePartHandler {
+public:
+    explicit SharePartHandler(domain::CourseUnitRepository& courseUnits);
+    void share(const std::string& courseUnitCode, const std::string& partId);
+
+private:
+    domain::CourseUnitRepository* courseUnits_;
+};
+
+} // namespace icde::application
+
+#endif // API_APPLICATION_SHAREPARTHANDLER_HPP

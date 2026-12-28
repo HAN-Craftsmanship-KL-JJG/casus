@@ -11,9 +11,9 @@ Swagger UI shows the API contract and can call the API.
 On the server, log in to ICDE first.
 Swagger UI then sends your login with every call, so you do not need the button `Authorize`.
 
-1. Click the call you want to try, such as `GET /api/opleidingen`.
+1. Click the call you want to try, such as `GET /api/programmes`.
 
-   ![Swagger UI, with the call GET /api/opleidingen](images/developer-01-swagger-open.png)
+   ![Swagger UI, with the call GET /api/programmes](images/developer-01-swagger-open.png)
 
 2. Click `Try it out`.
 

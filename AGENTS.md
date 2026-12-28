@@ -37,8 +37,10 @@ When a feature exists in only one agent, keep the instruction readable without i
 ## Writing
 
 Write in plain English.
-Exception: the design document in `docs/design/` is in Dutch, because the client and the
-rubric are Dutch.
+This holds for all documentation, code, API names, screen texts and example data.
+The case, the client and the rubric use Dutch terms.
+Take the English name of a term from the table in `docs/design/12-glossary.md`, so one thing has
+one name everywhere.
 Readers are students who are not native English speakers.
 Use short sentences, common words, and the active voice.
 Start every sentence on a new line in all documentation, including `AGENTS.md`, README files,
@@ -84,11 +86,11 @@ In source, only unbreakable tokens (URLs, hashes) may exceed the limit.
 Each `docs/design/NN-*.md` file is one chapter of the design document.
 The chapters are the twelve sections of arc42, in the same order.
 Put new content in the matching chapter instead of adding a chapter, so the numbers stay equal.
-The workflow `.github/workflows/ontwerpdocument.yml` merges them into one PDF in filename order.
-When you rename a chapter, update the `Toelichting` comments in `docs/design/diagrams/*.puml`.
-Write each chapter as part of one document: say "dit hoofdstuk", not "dit document".
+The workflow `.github/workflows/design-document.yml` merges them into one PDF in filename order.
+When you rename a chapter, update the `Explanation` comments in `docs/design/diagrams/*.puml`.
+Write each chapter as part of one document: say "this chapter", not "this document".
 Link to another chapter with a heading anchor, such as
-`[Woordenlijst](12-woordenlijst.md#woordenlijst)`.
+`[Glossary](12-glossary.md#glossary)`.
 A link without an anchor, or a link to a file outside `docs/design/`, breaks in the PDF.
 
 ## Diagrams

@@ -1,0 +1,73 @@
+@startuml class-diagram-consistency
+' Design class diagram of ICDE: consistency rules and coverage (UC05, UC08).
+' Explanation: docs/design/05-building-blocks.md
+' CourseUnit, LearningOutcome, Criterion, Lesson and Assessment are complete in
+' the class diagrams course-unit, rubric and planning.
+' The colour of a class is the colour of the diagram that shows it completely.
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+hide empty members
+left to right direction
+skinparam nodesep 45
+
+interface ConsistencyRule <<interface>> #E4DFEC {
+  + check(courseUnit : CourseUnit) : List<Violation>
+}
+
+class LearningOutcomeTestedRule #E4DFEC {
+  + check(courseUnit : CourseUnit) : List<Violation>
+}
+class LessonContributesRule #E4DFEC {
+  + check(courseUnit : CourseUnit) : List<Violation>
+}
+class CriterionHasLessonRule #E4DFEC {
+  + check(courseUnit : CourseUnit) : List<Violation>
+}
+class CriterionAssessedRule #E4DFEC {
+  + check(courseUnit : CourseUnit) : List<Violation>
+}
+class AssessmentLoadRule #E4DFEC {
+  - maximum : int = 3
+  + check(courseUnit : CourseUnit) : List<Violation>
+}
+
+class Violation #E4DFEC {
+  - rule : String
+  - message : String
+  + concerns(part : CourseUnitPart) : boolean
+}
+
+class Coverage #E4DFEC {
+  + isComplete() : boolean
+  + merge(other : Coverage) : void
+}
+
+class CourseUnit #DDEBF7
+class Programme #DDEBF7
+class LearningOutcome #DDEBF7
+class Criterion #E2F0D9
+class Lesson #FFF2CC
+class Assessment #FFF2CC
+abstract class CourseUnitPart #FCE4D6
+
+ConsistencyRule <|.. LearningOutcomeTestedRule
+ConsistencyRule <|.. LessonContributesRule
+ConsistencyRule <|.. CriterionHasLessonRule
+ConsistencyRule <|.. CriterionAssessedRule
+ConsistencyRule <|.. AssessmentLoadRule
+
+ConsistencyRule ..> CourseUnit
+ConsistencyRule ..> Violation : <<create>>
+Violation --> "0..* parts" CourseUnitPart
+Violation --> "0..1 criterion" Criterion
+
+Programme ..> Coverage
+CourseUnit ..> Coverage : <<create>>
+' Longer lines give the role names at Coverage more space.
+Coverage ---> "1 learningOutcome" LearningOutcome
+Coverage ---> "0..* criteria" Criterion
+Coverage ---> "0..* assessments" Assessment
+Coverage ---> "0..* lessons" Lesson
+@enduml

@@ -1,0 +1,25 @@
+@startuml context-diagram
+' Context diagram of ICDE. Explanation: docs/design/03-context-and-scope.md
+' A dotted line is a connection for later, outside the prototype.
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+
+actor "Course developer" as developer
+actor "Programme\ncoordinator" as coordinator
+actor "Functional\nadministrator" as administrator
+
+rectangle ICDE as icde
+
+actor Brightspace as brightspace <<system>>
+actor Osiris as osiris <<system>>
+actor "HAN login service" as login <<system>>
+
+developer <--> icde : course unit data /\ndocuments,\ninconsistency messages
+coordinator <--> icde : share requests /\ncoverage overviews
+administrator --> icde : document formats
+
+icde ..> brightspace : course unit\ndescriptions
+icde ..> osiris : course unit data
+icde ..> login : check\nidentity
+@enduml

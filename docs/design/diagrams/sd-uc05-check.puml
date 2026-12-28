@@ -1,0 +1,44 @@
+@startuml sd-uc05-check
+' Sequence diagram of the system operation check (UC05, steps 1 to 3).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":CheckConsistency\nHandler" as handler
+participant "courseUnits :\nCourseUnitRepository" as courseUnits
+participant "courseUnit : CourseUnit" as courseUnit
+participant "rules[i] :\nConsistencyRule" as rule
+
+developer -> handler : violations = check(courseUnitCode)
+activate handler
+handler -> courseUnits : courseUnit = find(courseUnitCode)
+activate courseUnits
+deactivate courseUnits
+handler -> courseUnit : learningOutcomes = getLearningOutcomes()
+activate courseUnit
+deactivate courseUnit
+alt learningOutcomes is empty
+  handler --> developer : InvalidInputException (2A)
+else
+  loop for each rule in rules
+    handler -> rule : found = check(courseUnit)
+    activate rule
+    note right
+      Polymorphic message.
+      Each rule implements it
+      in its own way, see
+      the SDs of BR1 and BR5.
+    end note
+    deactivate rule
+  end
+  handler --> developer : violations
+end
+deactivate handler
+note over handler, courseUnits
+  violations: the violations found
+  by all rules together.
+end note
+@enduml

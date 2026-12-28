@@ -1,0 +1,67 @@
+@startuml sd-uc11-add-assessment
+' Sequence diagram of the system operation addAssessment (UC11, Add assessment, steps 3 to 6).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":ManagePlanning\nHandler" as handler
+participant "courseUnits :\nCourseUnitRepository" as courseUnits
+participant "courseUnit : CourseUnit" as courseUnit
+participant "rubric : Rubric" as rubric
+participant "planning :\nPlanning" as planning
+participant "a : Assessment" as assessment
+participant "assessmentLoadRule :\nConsistencyRule" as rule
+participant "all[i] :\nViolation" as violation
+
+developer -> handler : violations =\naddAssessment(courseUnitCode, name,\n\
+kind, startWeek, deadlineWeek,\ncriterionCodes)
+activate handler
+handler -> courseUnits : courseUnit = find(courseUnitCode)
+activate courseUnits
+deactivate courseUnits
+handler -> courseUnit : rubric = getRubric()
+activate courseUnit
+deactivate courseUnit
+handler -> courseUnit : planning = getPlanning()
+activate courseUnit
+deactivate courseUnit
+handler -> rubric : criteria = findCriteria(criterionCodes)
+activate rubric
+deactivate rubric
+handler -> planning : a = addAssessment(name, kind,\nstartWeek, deadlineWeek, criteria)
+activate planning
+planning -> planning : checkWeek(startWeek)
+planning -> planning : checkWeek(deadlineWeek)
+create assessment
+planning -> assessment : create(name, kind, startWeek,\ndeadlineWeek, criteria)
+deactivate planning
+handler -> courseUnits : save(courseUnit)
+activate courseUnits
+deactivate courseUnits
+handler -> rule : all = check(courseUnit)
+activate rule
+ref over rule : SD BR5 AssessmentLoadRule
+deactivate rule
+loop for each violation in all
+  handler -> violation : concerns(a)
+  activate violation
+  deactivate violation
+end
+handler --> developer : violations
+deactivate handler
+note over rubric, assessment
+  4A: checkWeek, findCriteria and create
+  throw an InvalidInputException for
+  invalid data [BR14].
+  create checks that startWeek is not
+  after deadlineWeek.
+end note
+note over rule, violation
+  violations: the weeks with too many
+  assessments in which a runs.
+  Not empty means 6A: warning.
+end note
+@enduml

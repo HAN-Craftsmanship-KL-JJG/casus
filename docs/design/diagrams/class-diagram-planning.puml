@@ -1,0 +1,68 @@
+@startuml class-diagram-planning
+' Design class diagram of ICDE: the planning. Explanation: docs/design/05-building-blocks.md
+' Getters and setters are left out, as Larman does (7.6).
+' A class without attributes and operations is complete in another class diagram.
+' The colour of a class is the colour of the diagram that shows it completely.
+' Two arrows to the same class: own and reused parts (K6).
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Planning #FFF2CC {
+  - numberOfWeeks : int
+  + addLesson(name : String,\n    \
+week : int,\n    \
+description : String,\n    \
+criteria : List<Criterion>) : Lesson
+  + addAssessment(name : String,\n    \
+kind : AssessmentKind,\n    \
+startWeek : int,\n    \
+deadlineWeek : int,\n    \
+criteria : List<Criterion>) : Assessment
+  + reuse(lesson : Lesson) : void
+  + reuse(assessment : Assessment) : void
+  + remove(part : CourseUnitPart) : boolean
+  + contains(part : CourseUnitPart) : boolean
+  + findPart(partId : UUID) : CourseUnitPart
+  + getLessons() : List<Lesson>
+  + getAssessments() : List<Assessment>
+  - checkWeek(week : int) : void
+}
+
+class Lesson #FFF2CC {
+  - name : String
+  - week : int
+  - description : String
+  + copyTo(planning : Planning) : CourseUnitPart
+  + reuseIn(courseUnit : CourseUnit) : void
+  + hasCriteria() : boolean
+  + covers(criterion : Criterion) : boolean
+}
+
+class Assessment #FFF2CC {
+  - name : String
+  - kind : AssessmentKind
+  - startWeek : int
+  - deadlineWeek : int
+  + copyTo(planning : Planning) : CourseUnitPart
+  + reuseIn(courseUnit : CourseUnit) : void
+  + assesses(criterion : Criterion) : boolean
+  + includes(week : int) : boolean
+}
+
+enum AssessmentKind <<enumeration>> #FFF2CC {
+  TEST
+  ASSIGNMENT
+}
+
+class Criterion #E2F0D9
+
+Planning --> "0..* lessons" Lesson
+Planning --> "0..* assessments" Assessment
+Planning ---> "0..* reusedLessons" Lesson
+Planning ---> "0..* reusedAssessments" Assessment
+Lesson --> "0..* criteria" Criterion
+Assessment --> "0..* criteria" Criterion
+@enduml

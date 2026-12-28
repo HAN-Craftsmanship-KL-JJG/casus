@@ -1,0 +1,57 @@
+@startuml sd-uc06-generate
+' Sequence diagram of the system operation generate (UC06, steps 3 to 5).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":GenerateDocument\nHandler" as handler
+participant "courseUnits :\nCourseUnitRepository" as courseUnits
+participant "templates :\nDocumentTemplate\nRepository" as templates
+participant "template :\nDocumentTemplate" as template
+participant "courseUnit : CourseUnit" as courseUnit
+participant "converter :\nDocumentConverter" as converter
+
+developer -> handler : document = generate(courseUnitCode,\ntemplateName, parts,\nfileType)
+activate handler
+handler -> courseUnits : courseUnit = find(courseUnitCode)
+activate courseUnits
+deactivate courseUnits
+handler -> templates : template = find(templateName)
+activate templates
+deactivate templates
+handler -> template : missing =\nfindMissingData(courseUnit, parts)
+activate template
+template -> courseUnit : get operations and getters
+activate courseUnit
+deactivate courseUnit
+deactivate template
+alt missing is not empty
+  handler --> developer : InvalidInputException\n(missing) (4A)
+else
+  handler -> template : content = createContent(courseUnit,\nparts)
+  activate template
+  template -> courseUnit : get operations and getters
+  activate courseUnit
+  deactivate courseUnit
+  deactivate template
+  handler -> template : layout = getLayout()
+  activate template
+  deactivate template
+  handler -> converter : document = convert(content,\nlayout, fileType)
+  activate converter
+  deactivate converter
+  handler --> developer : document
+end
+deactivate handler
+note over template, courseUnit
+  An empty list of parts means:
+  all parts of the template (3A).
+  The template reads only the data
+  of those parts.
+  The document server applies the
+  layout, behind DocumentConverter (A2).
+end note
+@enduml

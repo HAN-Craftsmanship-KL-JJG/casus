@@ -1,0 +1,47 @@
+@startuml deployment-diagram
+' Deployment diagram of ICDE: the containers and the server around them.
+' Explanation: docs/design/07-deployment.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+left to right direction
+
+node "Device of the user" as client {
+  artifact Browser
+}
+
+node GitHub as github {
+  artifact "Repository casus" as repo
+  artifact "Workflow CI" as ci
+  artifact "Images\nghcr.io" as images
+}
+
+node Server as server {
+  node "Fixed part: infra" as infra {
+    artifact "Proxy\nCaddy" as proxy
+    artifact "doco-cd" as dococd
+    artifact "Login\nOAuth2 Proxy and Pocket ID" as login
+  }
+  node "Environment: prd and dev" as env {
+    artifact "Web server\nCaddy with React" as web
+    artifact "Application server\nDrogon, C++" as api
+    artifact "Document server\nDrogon with Pandoc and Typst" as documents
+    database "Database\nPostgreSQL" as db
+  }
+}
+
+Browser --> proxy : HTTPS
+proxy --> login : logged in?
+proxy --> web
+web --> api : /api
+api --> db : SQL
+api --> documents : content
+repo --> ci : push to main or develop
+ci --> images : builds
+ci --> dococd : reports a new version
+dococd --> repo : gets the commit
+dococd --> images : gets the images
+dococd ..> env : deploys
+dococd ..> proxy : deploys from main
+dococd ..> login : deploys from main
+@enduml

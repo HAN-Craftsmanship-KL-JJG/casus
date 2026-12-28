@@ -10,11 +10,11 @@
 #include <iostream>
 #include <utility>
 
-#include "OpvragenDekkingController.hpp"
-#include "OpvragenDekkingHandler.hpp"
-#include "PostgresOpleidingRepository.hpp"
-#include "gebruiker.hpp"
+#include "PostgresProgrammeRepository.hpp"
+#include "ViewCoverageController.hpp"
+#include "ViewCoverageHandler.hpp"
 #include "status.hpp"
+#include "user.hpp"
 
 namespace {
 
@@ -29,27 +29,27 @@ void status(const drogon::HttpRequestPtr& /*request*/, Callback&& callback) {
 }
 
 // The user that the proxy has logged in, from its headers. See docs/login.md.
-void gebruiker(const drogon::HttpRequestPtr& request, Callback&& callback) {
+void user(const drogon::HttpRequestPtr& request, Callback&& callback) {
     const Callback respond = std::move(callback);
-    const icde::rest::IngelogdeGebruiker gebruiker{
+    const icde::rest::LoggedInUser user{
         .id = request->getHeader("X-Auth-Request-User"),
         .email = request->getHeader("X-Auth-Request-Email"),
-        .naam = request->getHeader("X-Auth-Request-Preferred-Username"),
-        .groepen = request->getHeader("X-Auth-Request-Groups"),
+        .name = request->getHeader("X-Auth-Request-Preferred-Username"),
+        .groups = request->getHeader("X-Auth-Request-Groups"),
     };
     // No header: the request did not pass the login.
-    if (gebruiker.id.empty()) {
+    if (user.id.empty()) {
         const auto response = drogon::HttpResponse::newHttpResponse();
         response->setStatusCode(drogon::k401Unauthorized);
         respond(response);
         return;
     }
-    respond(drogon::HttpResponse::newHttpJsonResponse(icde::rest::makeGebruiker(gebruiker)));
+    respond(drogon::HttpResponse::newHttpJsonResponse(icde::rest::makeUser(user)));
 }
 
 } // namespace
 
-// The only file that knows both rest and datalaag.
+// The only file that knows both the rest and the data layer.
 // It creates the repositories, hands them to the handlers, and registers the routes.
 int main() {
     // An exception that leaves main ends the program without a message, so log it here.
@@ -58,21 +58,21 @@ int main() {
         // The client has its own thread, so a handler may wait for it (design choice A3).
         const drogon::orm::DbClientPtr database = drogon::orm::DbClient::newPgClient("", 1);
 
-        icde::datalaag::PostgresOpleidingRepository opleidingen{database};
-        const icde::applicatie::OpvragenDekkingHandler opvragenDekking{opleidingen};
-        const icde::rest::OpvragenDekkingController opvragenDekkingController{opvragenDekking};
+        icde::data::PostgresProgrammeRepository programmes{database};
+        const icde::application::ViewCoverageHandler viewCoverage{programmes};
+        const icde::rest::ViewCoverageController viewCoverageController{viewCoverage};
 
         drogon::app().registerHandler("/api/status", &status, {drogon::Get});
-        drogon::app().registerHandler("/api/gebruiker", &gebruiker, {drogon::Get});
+        drogon::app().registerHandler("/api/user", &user, {drogon::Get});
 
         // When the database fails, Drogon logs the exception and answers 500.
         drogon::app().registerHandler(
-            "/api/opleidingen",
-            [&opvragenDekkingController](const drogon::HttpRequestPtr& /*request*/,
-                                         Callback&& callback) {
+            "/api/programmes",
+            [&viewCoverageController](const drogon::HttpRequestPtr& /*request*/,
+                                      Callback&& callback) {
                 const Callback respond = std::move(callback);
                 respond(drogon::HttpResponse::newHttpJsonResponse(
-                    opvragenDekkingController.geefOpleidingen()));
+                    viewCoverageController.getProgrammes()));
             },
             {drogon::Get});
 
@@ -80,8 +80,8 @@ int main() {
         drogon::app().setUploadPath("/tmp/uploads");
         drogon::app().addListener("0.0.0.0", port);
         drogon::app().run();
-    } catch (const std::exception& fout) {
-        std::cerr << "icde-api stops: " << fout.what() << '\n';
+    } catch (const std::exception& error) {
+        std::cerr << "icde-api stops: " << error.what() << '\n';
         return 1;
     } catch (...) {
         std::cerr << "icde-api stops: unknown exception" << '\n';

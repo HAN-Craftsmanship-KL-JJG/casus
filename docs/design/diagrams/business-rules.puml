@@ -1,0 +1,17 @@
+@startuml business-rules
+' The relations that the consistency rules BR1 to BR5 check.
+' Explanation: docs/design/01-introduction-and-goals.md
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+
+rectangle "Learning outcome" as lo
+rectangle Criterion as criterion
+rectangle Lesson as lesson
+rectangle Assessment as assessment
+
+lo --> criterion : tested by (BR1)
+lesson --> criterion : contributes to (BR2, BR3)
+criterion --> assessment : assessed in (BR4)
+assessment --> assessment : max. 3 per week (BR5)
+@enduml

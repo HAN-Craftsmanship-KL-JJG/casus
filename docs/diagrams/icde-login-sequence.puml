@@ -31,7 +31,7 @@ pocket --> o2p : ID token (sub, email, user name, groups) and refresh token
 o2p --> browser : encrypted cookie, redirect back to the first page
 
 == Every request ==
-browser -> proxy : GET /api/gebruiker, with the cookie
+browser -> proxy : GET /api/user, with the cookie
 proxy -> proxy : remove X-Auth-Request-* headers
 proxy -> o2p : /oauth2/auth, with the cookie
 opt cookie older than 5 minutes
