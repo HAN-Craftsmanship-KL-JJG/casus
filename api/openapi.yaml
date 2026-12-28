@@ -871,6 +871,7 @@ paths:
       description: |
         Calls ReusePartHandler.reusePart.
         Status 404 when the original is removed (UC07, 4A).
+        Status 422 when the part breaks a rule of the course unit (UC07, 4B).
       tags: [Reuse]
       security:
         - login: [course-developer]
@@ -883,6 +884,32 @@ paths:
           $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+    delete:
+      operationId: removeReusedPart
+      summary: Remove the reference to a reused part.
+      description: |
+        Calls ReusePartHandler.removeReusedPart.
+        The part stays in its own course unit (UC07, 1A).
+        Status 422 when another part needs the reused part (UC07, 1A2A).
+      tags: [Reuse]
+      security:
+        - login: [course-developer]
+      responses:
+        "204":
+          description: The reference is removed.
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
         "500":
           $ref: "#/components/responses/ServerError"
 

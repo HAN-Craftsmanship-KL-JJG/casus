@@ -100,7 +100,10 @@ inline domain::CourseUnitPtr makeExampleCourseUnit(const std::string& code) {
 }
 
 // A course unit with one outcome unit and nothing else.
-inline domain::CourseUnitPtr makeEmptyCourseUnit(const std::string& code) {
+inline domain::CourseUnitPtr makeEmptyCourseUnit(
+    const std::string& code,
+    int numberOfWeeks = 4
+) {
     return std::make_shared<domain::CourseUnit>(
         domain::CourseUnitData{
             .id = code + "-ID",
@@ -108,7 +111,7 @@ inline domain::CourseUnitPtr makeEmptyCourseUnit(const std::string& code) {
             .name = "Empty",
             .programmeName = "HBO-ICT",
             .credits = 4,
-            .numberOfWeeks = 4,
+            .numberOfWeeks = numberOfWeeks,
         },
         std::vector<domain::OutcomeUnitPtr>{
             std::make_shared<domain::OutcomeUnit>("", 4, "Basics"),

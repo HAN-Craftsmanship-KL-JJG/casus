@@ -28,6 +28,12 @@ public:
 
     void copyPart(const std::string& courseUnitCode, const std::string& partId);
 
+    // Removes the reference. The part stays in its own course unit (flow 1A).
+    void removeReusedPart(
+        const std::string& courseUnitCode,
+        const std::string& partId
+    );
+
 private:
     [[nodiscard]] domain::CourseUnitPartPtr findShared(
         const std::string& partId

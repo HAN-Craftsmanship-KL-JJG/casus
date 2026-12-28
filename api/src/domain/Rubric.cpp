@@ -81,6 +81,9 @@ void Rubric::requireFreeCriterionCode(const std::string& code) const {
 }
 
 void Rubric::reuse(const DimensionPtr& dimension) {
+    for (const auto& criterion : dimension->criteria()) {
+        requireFreeCriterionCode(criterion->code());
+    }
     reused_.push_back(dimension);
 }
 
@@ -140,6 +143,21 @@ std::vector<CriterionPtr> Rubric::findCriteria(
     return found;
 }
 
+void Rubric::requireCriteria(const std::vector<CriterionPtr>& criteria) const {
+    const auto all = getCriteria();
+    for (const auto& criterion : criteria) {
+        if (std::ranges::none_of(all, [&criterion](const auto& item) {
+                return item->isSameAs(*criterion);
+            })) {
+            throw InvalidInputException{
+                "The part uses criterion " + criterion->code() +
+                " of its own course unit. Reuse the dimension of that "
+                "criterion first."
+            };
+        }
+    }
+}
+
 std::vector<CriterionPtr> Rubric::getCriteria() const {
     std::vector<CriterionPtr> criteria;
     for (const auto& dimension : listDimensions()) {
@@ -150,6 +168,17 @@ std::vector<CriterionPtr> Rubric::getCriteria() const {
         );
     }
     return criteria;
+}
+
+std::vector<CriterionPtr> Rubric::getCriteriaOf(
+    const CourseUnitPart& part
+) const {
+    for (const auto& dimension : listDimensions()) {
+        if (dimension->isSameAs(part)) {
+            return dimension->criteria();
+        }
+    }
+    return {};
 }
 
 std::vector<DimensionPtr> Rubric::listDimensions() const {

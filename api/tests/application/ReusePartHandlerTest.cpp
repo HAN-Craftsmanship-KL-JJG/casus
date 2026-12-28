@@ -4,6 +4,9 @@
 
 #include <gtest/gtest.h>
 
+#include <string>
+#include <vector>
+
 #include "FakeCourseUnitRepository.hpp"
 #include "InvalidInputException.hpp"
 #include "Lesson.hpp"
@@ -18,6 +21,22 @@ using icde::tests::FakeCourseUnitRepository;
 using icde::tests::makeEmptyCourseUnit;
 using icde::tests::makeExampleCourseUnit;
 
+namespace {
+
+// As many weeks as the example course unit, so its assessment fits.
+constexpr int exampleWeeks = 8;
+
+bool refusesReuse(ReusePartHandler& handler, const std::string& partId) {
+    try {
+        handler.reusePart("B", partId);
+        return false;
+    } catch (const InvalidInputException&) {
+        return true;
+    }
+}
+
+} // namespace
+
 TEST(ReusePartHandlerTest, ShowsOnlyPartsThatTheCourseUnitDoesNotHave) {
     FakeCourseUnitRepository courseUnits{
         {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B")}
@@ -26,13 +45,13 @@ TEST(ReusePartHandlerTest, ShowsOnlyPartsThatTheCourseUnitDoesNotHave) {
 
     EXPECT_TRUE(handler.getSharedParts("A").empty());
     EXPECT_EQ(handler.getSharedParts("B").size(), 4);
-    handler.reusePart("B", "A-LESSON");
+    handler.reusePart("B", "A-LO");
     EXPECT_EQ(handler.getSharedParts("B").size(), 3);
 }
 
 TEST(ReusePartHandlerTest, ReusesEveryKindAsTheSameObject) {
     FakeCourseUnitRepository courseUnits{
-        {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B")}
+        {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B", exampleWeeks)}
     };
     ReusePartHandler handler{courseUnits};
 
@@ -64,6 +83,21 @@ TEST(ReusePartHandlerTest, RefusesAnUnknownPart) {
     EXPECT_TRUE(courseUnits.stored().empty());
 }
 
+// Flow 4B: nothing is stored.
+TEST(ReusePartHandlerTest, RefusesAPartThatBreaksARule) {
+    FakeCourseUnitRepository courseUnits{
+        {makeExampleCourseUnit("A"), makeExampleCourseUnit("B")}
+    };
+    ReusePartHandler handler{courseUnits};
+
+    for (const auto* const partId :
+         {"A-LO", "A-DIM", "A-LESSON", "A-ASSESSMENT"}) {
+        EXPECT_TRUE(refusesReuse(handler, partId)) << partId;
+    }
+    EXPECT_TRUE(courseUnits.find("B")->listReusedParts().empty());
+    EXPECT_TRUE(courseUnits.stored().empty());
+}
+
 TEST(ReusePartHandlerTest, CopiesALessonWithoutItsCriteria) {
     FakeCourseUnitRepository courseUnits{
         {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B")}
@@ -92,4 +126,46 @@ TEST(ReusePartHandlerTest, RefusesACopyThatDoesNotFit) {
     EXPECT_THROW(handler.copyPart("B", "A-LO"), InvalidInputException);
     EXPECT_THROW(handler.copyPart("B", "A-DIM"), InvalidInputException);
     EXPECT_TRUE(courseUnits.stored().empty());
+}
+
+// Flow 1A.
+TEST(ReusePartHandlerTest, RemovesOnlyTheReference) {
+    FakeCourseUnitRepository courseUnits{
+        {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B")}
+    };
+    ReusePartHandler handler{courseUnits};
+    handler.reusePart("B", "A-LO");
+
+    handler.removeReusedPart("B", "A-LO");
+
+    EXPECT_EQ(courseUnits.deleted(), std::vector<std::string>{"B reuses A-LO"});
+    EXPECT_TRUE(courseUnits.find("B")->listReusedParts().empty());
+    EXPECT_NE(courseUnits.find("A")->findPart("A-LO"), nullptr);
+}
+
+// Flow 1A2A: the reused lesson and assessment need a criterion of the
+// dimension.
+TEST(ReusePartHandlerTest, KeepsADimensionThatAReusedPartNeeds) {
+    FakeCourseUnitRepository courseUnits{
+        {makeExampleCourseUnit("A"), makeEmptyCourseUnit("B", exampleWeeks)}
+    };
+    ReusePartHandler handler{courseUnits};
+    handler.reusePart("B", "A-DIM");
+    handler.reusePart("B", "A-LESSON");
+    handler.reusePart("B", "A-ASSESSMENT");
+
+    EXPECT_THROW(handler.removeReusedPart("B", "A-DIM"), InvalidInputException);
+    handler.removeReusedPart("B", "A-LESSON");
+    EXPECT_THROW(handler.removeReusedPart("B", "A-DIM"), InvalidInputException);
+    handler.removeReusedPart("B", "A-ASSESSMENT");
+    EXPECT_NO_THROW(handler.removeReusedPart("B", "A-DIM"));
+}
+
+TEST(ReusePartHandlerTest, RemovesNoPartThatIsNotReused) {
+    FakeCourseUnitRepository courseUnits{{makeExampleCourseUnit("A")}};
+    ReusePartHandler handler{courseUnits};
+
+    EXPECT_THROW(handler.removeReusedPart("A", "A-LO"), NotFoundException);
+    EXPECT_THROW(handler.removeReusedPart("X", "A-LO"), NotFoundException);
+    EXPECT_TRUE(courseUnits.deleted().empty());
 }

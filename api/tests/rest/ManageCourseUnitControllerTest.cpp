@@ -76,6 +76,8 @@ TEST_F(ManageCourseUnitControllerTest, MarksAReusedPartAndGivesEmptyLists) {
     const icde::rest::ManageCourseUnitController otherController{otherHandler};
     EXPECT_TRUE(otherController.getCourseUnit("B")["lessons"].isArray());
 
+    // The lesson needs the criterion of the dimension (K10).
+    courseUnits.findSharedPart("A-DIM")->reuseIn(*courseUnit);
     const auto lesson = courseUnits.findSharedPart("A-LESSON");
     lesson->reuseIn(*courseUnit);
 

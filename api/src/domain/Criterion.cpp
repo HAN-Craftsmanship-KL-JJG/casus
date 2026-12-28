@@ -31,6 +31,11 @@ bool Criterion::tests(const LearningOutcome& learningOutcome) const {
     );
 }
 
+bool Criterion::isSameAs(const Criterion& other) const {
+    // Two new criteria both have an empty id, but they are not the same.
+    return this == &other || (!id_.empty() && id_ == other.id_);
+}
+
 void Criterion::changeName(const std::string& name) {
     requireNotEmpty("The name of the criterion", name);
     name_ = name;

@@ -45,6 +45,8 @@ void ReusePartHandler::reusePart(
     }
     // The part chooses the list it belongs in, so there is no if per kind
     // here (Polymorphism).
+    // It throws when the part breaks a rule of the course unit, and then
+    // nothing is saved (flow 4B, K10).
     part->reuseIn(*courseUnit);
     courseUnits_->save(*courseUnit);
 }
@@ -69,6 +71,27 @@ void ReusePartHandler::copyPart(
     }
     static_cast<void>(part->copyTo(courseUnit->planning()));
     courseUnits_->save(*courseUnit);
+}
+
+// The class diagram gives these parameters.
+void ReusePartHandler::removeReusedPart(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    for (const auto& part : courseUnit->listReusedParts()) {
+        if (part->id() == partId) {
+            // The same operation as for an own part, so the same rules hold
+            // (K11).
+            courseUnit->remove(*part);
+            courseUnits_->removeReusedPart(*courseUnit, *part);
+            return;
+        }
+    }
+    throw domain::NotFoundException{
+        "This course unit does not reuse this part."
+    };
 }
 
 domain::CourseUnitPartPtr ReusePartHandler::findShared(
