@@ -1,9 +1,10 @@
 @startuml database
-' Explanation: db/README.md
+' Database design of ICDE. Explanation: docs/design/08-concepts.md
 ' The tables of the schema public_en. The migrations in db/migrations/ make them.
 hide circle
 hide methods
 skinparam shadowing false
+skinparam defaultFontName Helvetica
 
 entity programme {
   * programme_id : uuid <<PK>>

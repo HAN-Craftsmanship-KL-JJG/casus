@@ -16,10 +16,12 @@ The name of a schema ends with the language of its table names.
 | Schema | Content |
 | --- | --- |
 | `public_en` | The tables of the API, with the English names of the design document |
-| `public_nl` | The same design with Dutch names, from issue #90, only on the development server |
+| `public_nl` | The original design with Dutch names, from issue #90, only on the development server |
 | `public` | Only `schema_migrations`, the administration of dbmate |
 
-![The tables of the schema public_en](../docs/diagrams/database.svg)
+The [database design](../docs/design/08-concepts.md#database-design) shows the tables and explains
+the keys and the delete rules.
+Change that section and its diagram together with the tables.
 
 The API sets `search_path` to `public_en` in `api/src/data/connectDatabase.cpp`, so its queries
 use a table name without the schema.
