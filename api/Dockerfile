@@ -54,7 +54,33 @@ RUN --mount=type=cache,id=api-build,target=/src/build \
     cmake --preset release -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed -DCMAKE_CXX_CLANG_TIDY= \
     && cmake --build --preset release \
     && ctest --preset release \
-    && cp build/icde-api /usr/local/bin/
+    && cp build/icde-api build/icde_integration_tests /usr/local/bin/
+
+
+# The integration tests. They need a database, so they cannot run during the build.
+# The job tests in .github/workflows/ci.yml runs this stage as a container.
+# documentserver/ has no such stage, because it uses no database.
+FROM alpine:3.25 AS tests
+
+RUN apk add --no-cache libstdc++
+
+COPY --from=build /usr/local/bin/ /usr/local/bin/
+
+# The tests start a fake documentserver at the second address.
+ENV API_URL=http://127.0.0.1:8080 \
+    DOCUMENTSERVER_URL=http://127.0.0.1:8081
+
+COPY --chmod=755 <<'EOF' /usr/local/bin/run-tests
+#!/bin/sh
+set -e
+icde-api &
+# Waits until the port of the API answers.
+timeout 30 sh -c 'until nc -z 127.0.0.1 8080; do sleep 1; done'
+icde_integration_tests
+EOF
+
+USER 65534:65534
+CMD ["run-tests"]
 
 
 # clang-tidy on the files in LINT_FILES, or on every file when it is "all".
