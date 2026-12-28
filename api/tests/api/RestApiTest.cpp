@@ -9,7 +9,6 @@
 
 #include "ApiClient.hpp"
 #include "FakeDocumentserver.hpp"
-#include "connectDatabase.hpp"
 
 namespace {
 
@@ -34,8 +33,6 @@ std::string unitB(const std::string& path = "") {
 // Integration tests of the whole application server: each call goes through
 // HTTP, the controller, the handler, the domain and PostgreSQL.
 // They need a running API, and API_URL with its address.
-// They also need PGHOST and so on, to delete the document template of the
-// test: the API has no endpoint for that.
 // Without API_URL they are skipped, like the tests of the repositories.
 // The domain rules have unit tests, so there is one test per use case here.
 class RestApiTest : public testing::Test {
@@ -358,10 +355,9 @@ TEST_F(RestApiTest, GeneratesADocument) {
 
 // UC10.
 TEST_F(RestApiTest, ManagesADocumentTemplate) {
-    const auto database = icde::data::connectDatabase(1);
-    const std::string cleanUp =
-        "DELETE FROM document_template WHERE name = 'API TEST'";
-    database->execSqlSync(cleanUp);
+    const std::string path = "/api/document-templates/API TEST";
+    // From an earlier run that stopped halfway.
+    (void)api().remove(path);
     const std::string documentTemplate =
         R"({"name": "API TEST", "documentKind": "ASSESSMENT_PLAN",
             "parts": ["assessments"], "layout": ""})";
@@ -369,16 +365,18 @@ TEST_F(RestApiTest, ManagesADocumentTemplate) {
     const auto first = api().post("/api/document-templates", documentTemplate);
     const auto second = api().post("/api/document-templates", documentTemplate);
     const auto changed = api().patch(
-        "/api/document-templates/API TEST",
+        path,
         R"({"field": "layout", "oldValue": "", "newValue": "#strong[Plan]"})"
     );
     const auto documentTemplates = api().get("/api/document-templates").json;
-    database->execSqlSync(cleanUp);
+    const auto removed = api().remove(path);
 
     EXPECT_EQ(first.status, created);
     EXPECT_EQ(second.status, invalidInput);
     EXPECT_EQ(changed.status, succeeded);
     EXPECT_GE(documentTemplates.size(), 2);
+    EXPECT_EQ(removed.status, deleted);
+    EXPECT_EQ(api().remove(path).status, notFound);
 }
 
 // The roles of the actors (C1).

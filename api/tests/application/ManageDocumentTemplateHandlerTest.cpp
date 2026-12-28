@@ -72,3 +72,10 @@ TEST_F(ManageDocumentTemplateHandlerTest, RefusesAnInvalidChange) {
         NotFoundException
     );
 }
+
+TEST_F(ManageDocumentTemplateHandlerTest, RemovesATemplate) {
+    handler.removeTemplate("Lessons");
+
+    EXPECT_EQ(templates.find("Lessons"), nullptr);
+    EXPECT_THROW(handler.removeTemplate("Lessons"), NotFoundException);
+}

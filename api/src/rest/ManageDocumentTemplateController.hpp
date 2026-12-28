@@ -30,6 +30,8 @@ public:
         const Json::Value& message
     );
 
+    void removeTemplate(const std::string& templateName);
+
 private:
     application::ManageDocumentTemplateHandler* handler_;
 };
