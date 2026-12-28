@@ -251,3 +251,17 @@ TEST(PlanningTest, KeepsTheDurationLongEnoughForThePlanning) {
     EXPECT_NO_THROW(courseUnit->planning().changeNumberOfWeeks(5));
     EXPECT_EQ(courseUnit->planning().numberOfWeeks(), 5);
 }
+
+TEST(PlanningTest, ChangesTheWeekOfALessonWithinTheDuration) {
+    const auto courseUnit = icde::tests::makeExampleCourseUnit("A");
+    const auto& planning = courseUnit->planning();
+    const auto lesson = planning.findOwnLesson("A-LESSON");
+    ASSERT_NE(lesson, nullptr);
+
+    planning.changeLessonWeek(*lesson, 4);
+
+    EXPECT_EQ(lesson->week(), 4);
+    EXPECT_THROW(planning.changeLessonWeek(*lesson, 9), InvalidInputException);
+    EXPECT_THROW(lesson->changeName(""), InvalidInputException);
+    EXPECT_EQ(planning.findOwnLesson("A-DIM"), nullptr);
+}

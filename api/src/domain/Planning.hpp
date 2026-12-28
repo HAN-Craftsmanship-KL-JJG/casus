@@ -44,6 +44,9 @@ public:
         const std::vector<CriterionPtr>& criteria
     );
 
+    // Throws when the week is outside the duration (BR11).
+    void changeLessonWeek(Lesson& lesson, int week) const;
+
     void reuse(const LessonPtr& lesson);
 
     void reuse(const AssessmentPtr& assessment);
@@ -53,6 +56,11 @@ public:
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
 
     [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
+
+    // Empty when no own lesson has this id.
+    // Without the reused ones, because only the course unit of origin
+    // may change those (BR7).
+    [[nodiscard]] LessonPtr findOwnLesson(const std::string& partId) const;
 
     [[nodiscard]] std::vector<LessonPtr> getLessons() const;
     [[nodiscard]] std::vector<AssessmentPtr> getAssessments() const;

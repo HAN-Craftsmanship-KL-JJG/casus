@@ -148,3 +148,12 @@ TEST_F(RubricTest, RemovesACriterionButNotTheLastOne) {
     EXPECT_THROW(design->removeCriterion("C1"), NotFoundException);
     EXPECT_THROW(design->removeCriterion("C2"), InvalidInputException);
 }
+
+TEST_F(RubricTest, FindsCriteriaByTheirCodes) {
+    addCriterion(*courseUnit, "Tests", {{4, "Enough"}}, {1});
+    const auto& rubric = courseUnit->rubric();
+
+    EXPECT_EQ(rubric.findCriteria({"C2", "C1", "C2"}).size(), 2);
+    EXPECT_TRUE(rubric.findCriteria({}).empty());
+    EXPECT_THROW((void)rubric.findCriteria({"C9"}), InvalidInputException);
+}

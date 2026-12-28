@@ -54,6 +54,7 @@ public:
     // may change those (BR7).
     [[nodiscard]] DimensionPtr findDimension(const std::string& name) const;
 
+    // Own and reused. Throws when one of the codes does not exist (BR11, BR14).
     [[nodiscard]] std::vector<CriterionPtr> findCriteria(
         const std::vector<std::string>& codes
     ) const;
