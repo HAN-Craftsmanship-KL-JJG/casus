@@ -25,7 +25,7 @@ export function RubricTab({ courseUnit, isEditing, reload }: TabProps) {
 
   return (
     <Section title={t("Rubric")} actions={<AddDimension courseUnit={courseUnit} reload={reload} />}>
-      {courseUnit.dimensions.length === 0 && <p>{t("There are no dimensions yet.")}</p>}
+      {courseUnit.dimensions.length === 0 && <p>{t("No dimensions yet")}</p>}
       {courseUnit.dimensions.map((dimension) => (
         <DimensionSection
           key={dimension.id}
@@ -84,7 +84,7 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
         columns={columns.map((column) => t(column))}
         widths={widths}
         hasActions={isEditing}
-        empty={t("There are no criteria yet.")}
+        empty={t("No criteria yet")}
         rows={dimension.criteria.map((criterion) => (
           <CriterionRow
             key={criterion.code}

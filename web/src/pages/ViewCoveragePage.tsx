@@ -34,7 +34,7 @@ function CoverageTable({ programmeName }: { programmeName: string }) {
       {(coverages) => (
         <>
           {coverages.every(({ complete }) => complete) && (
-            <p>{t("The programme covers all learning outcomes.")}</p>
+            <p>{t("All learning outcomes covered")}</p>
           )}
           <Table
             columns={[
@@ -44,7 +44,7 @@ function CoverageTable({ programmeName }: { programmeName: string }) {
               t("Lessons"),
               t("Coverage"),
             ]}
-            empty={t("There are no learning outcomes yet.")}
+            empty={t("No learning outcomes yet")}
             rows={coverages.map((coverage) => (
               <tr key={coverage.learningOutcome.id} className={coverage.complete ? "" : "gap"}>
                 <td>{coverage.learningOutcome.description}</td>

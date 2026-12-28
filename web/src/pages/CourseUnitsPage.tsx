@@ -45,7 +45,7 @@ function CourseUnitList({ programmeName }: { programmeName: string }) {
       {(courseUnits) => (
         <Table
           columns={[t("Code"), t("Name"), t("Credits"), t("Weeks")]}
-          empty={t("There are no course units yet.")}
+          empty={t("No course units yet")}
           rows={courseUnits.map(({ code, name, credits, numberOfWeeks }) => (
             <tr key={code}>
               <td>

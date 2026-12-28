@@ -29,7 +29,7 @@ export function LessonsTab({ courseUnit, isEditing, reload }: TabProps) {
       <Table
         columns={[t("Week"), t("Name"), t("Description"), t("Criteria")]}
         hasActions={isEditing}
-        empty={t("There are no lessons yet.")}
+        empty={t("No lessons yet")}
         rows={lessons.map((lesson) => (
           <LessonRow
             key={lesson.id}

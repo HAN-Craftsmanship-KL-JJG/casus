@@ -35,7 +35,7 @@ export function CheckConsistencyTab({ courseUnit, reload }: TabProps) {
       <Loaded state={state}>
         {(violations) => (
           <>
-            {violations.length === 0 && <p>{t("The course unit is consistent.")}</p>}
+            {violations.length === 0 && <p>{t("No problems found")}</p>}
             <ViolationList violations={violations} />
           </>
         )}

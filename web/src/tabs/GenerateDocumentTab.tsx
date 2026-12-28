@@ -36,7 +36,7 @@ export function GenerateDocumentTab({ courseUnit }: TabProps) {
       <Loaded state={state}>
         {(templates) =>
           templates.length === 0 ? (
-            <p>{t("There are no templates yet.")}</p>
+            <p>{t("No templates yet")}</p>
           ) : (
             <DocumentForm code={courseUnit.code} templates={templates} />
           )
@@ -95,14 +95,14 @@ function DocumentForm({ code, templates }: DocumentFormProps) {
       {/* The key clears the checked boxes when the template changes. */}
       <CheckboxGroup
         key={template.name}
-        label={t("Parts (no choice means all)")}
+        label={t("Parts (leave empty for all)")}
         name="parts"
         options={template.parts.map((part) => ({ value: part, text: part }))}
       />
       <Select label={t("File type")} name="fileType" options={fileTypes} />
       {message !== null && <Message>{message}</Message>}
       <button type="submit" className="primary">
-        {t("Generate document")}
+        {t("Generate")}
       </button>
     </form>
   );

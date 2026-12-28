@@ -55,7 +55,7 @@ export function App() {
           />
           <Route path="/programmes/:programmeName/coverage" element={<ViewCoveragePage />} />
           <Route path="/document-templates" element={<DocumentTemplatesPage />} />
-          <Route path="*" element={<PageHeading>{t("This page does not exist.")}</PageHeading>} />
+          <Route path="*" element={<PageHeading>{t("Page not found")}</PageHeading>} />
         </Routes>
       </main>
       <Version />

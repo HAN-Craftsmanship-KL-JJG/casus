@@ -71,7 +71,7 @@ export function CheckboxGroup({ label, name, options }: FieldProps & { options: 
   return (
     <fieldset>
       <legend>{label}</legend>
-      {options.length === 0 && <p>{t("There is nothing to choose from yet.")}</p>}
+      {options.length === 0 && <p>{t("No options yet")}</p>}
       {options.map(({ value, text }) => (
         <label key={value} className="checkbox">
           <input type="checkbox" name={name} value={value} />

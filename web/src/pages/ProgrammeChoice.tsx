@@ -40,7 +40,7 @@ export function ProgrammeChoice({ title, page, actions, children }: ProgrammeCho
       <Loaded state={state}>
         {(programmes) =>
           programmes.length === 0 ? (
-            <p>{t("There are no programmes yet.")}</p>
+            <p>{t("No programmes yet")}</p>
           ) : (
             <ProgrammeSelect page={page} names={programmes.map(({ name }) => name)}>
               {children}
@@ -67,7 +67,7 @@ function ProgrammeSelect({
     return <Navigate to={programmeUrl(names[0], page)} replace />;
   }
   if (!names.includes(chosen)) {
-    return <p>{t("This page does not exist.")}</p>;
+    return <p>{t("Page not found")}</p>;
   }
 
   return (

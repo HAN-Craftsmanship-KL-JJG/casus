@@ -33,7 +33,7 @@ export function AssessmentsTab({ courseUnit, isEditing, reload }: TabProps) {
       <Table
         columns={[t("Name"), t("Kind"), t("Start week"), t("Deadline week"), t("Criteria")]}
         hasActions={isEditing}
-        empty={t("There are no assessments yet.")}
+        empty={t("No assessments yet")}
         rows={assessments.map((assessment) => (
           <AssessmentRow
             key={assessment.id}

@@ -29,7 +29,7 @@ export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps)
         <Table
           columns={[t("Name"), t("Credits")]}
           hasActions={isEditing}
-          empty={t("There are no units yet.")}
+          empty={t("No units yet")}
           rows={courseUnit.outcomeUnits.map((unit) => (
             <OutcomeUnitRow
               key={unit.name}
@@ -48,7 +48,7 @@ export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps)
         <Table
           columns={[t("Number"), t("Description"), ...(hasUnits ? [t("Unit")] : [])]}
           hasActions={isEditing}
-          empty={t("There are no learning outcomes yet.")}
+          empty={t("No learning outcomes yet")}
           rows={courseUnit.learningOutcomes.map((learningOutcome) => (
             <LearningOutcomeRow
               key={learningOutcome.id}
@@ -178,7 +178,7 @@ function AddLearningOutcome({ courseUnit, reload }: CourseUnitProps) {
 
   return (
     <AddForm title={t("Add a learning outcome")} send={add} onSaved={reload}>
-      <Select label={t("Unit of learning outcomes")} name="outcomeUnitName" options={units} />
+      <Select label={t("Unit")} name="outcomeUnitName" options={units} />
       <NumberField label={t("Number")} name="number" />
       <TextArea label={t("Description")} name="description" />
     </AddForm>
