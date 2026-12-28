@@ -4,11 +4,13 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Route, Routes, useLocation, useMatch } from "react-router";
 
 import { api } from "./api/client";
-import { useApi } from "./api/useApi";
+import type { User } from "./api/types";
+import { type State, useApi } from "./api/useApi";
 import { DarkModeButton } from "./components/DarkModeButton";
 import { LanguageChoice } from "./components/LanguageChoice";
 import { PageHeading } from "./components/PageHeading";
 import { StatusMessage } from "./components/StatusMessage";
+import { UserContext } from "./components/useHasRole";
 import { useScrollToActive } from "./components/useScrollToActive";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
@@ -26,9 +28,10 @@ const logoutUrl =
 
 export function App() {
   const { t } = useTranslation();
+  const { state: user } = useApi(loadUser);
 
   return (
-    <>
+    <UserContext value={user}>
       <a href="#main" className="skip-link">
         {t("Skip the menu")}
       </a>
@@ -39,7 +42,7 @@ export function App() {
           <LanguageChoice />
           <DarkModeButton />
         </div>
-        <Login />
+        <Login user={user} />
       </header>
       <main id="main" tabIndex={-1}>
         <Routes>
@@ -57,7 +60,7 @@ export function App() {
       </main>
       <Version />
       <StatusMessage />
-    </>
+    </UserContext>
   );
 }
 
@@ -93,19 +96,18 @@ function MainMenu() {
 
 // This fails when the login has expired, and always with `docker compose up` on a laptop.
 // See docs/login.md.
-function Login() {
+function Login({ user }: { user: State<User> }) {
   const { t } = useTranslation();
-  const { state } = useApi(loadUser);
 
-  if (state.kind === "loading") {
+  if (user.kind === "loading") {
     return null;
   }
-  if (state.kind === "failed") {
+  if (user.kind === "failed") {
     return <span>{t("Not logged in")}</span>;
   }
   return (
     <span>
-      {state.data.name} <a href={logoutUrl}>{t("log out")}</a>
+      {user.data.name} <a href={logoutUrl}>{t("log out")}</a>
     </span>
   );
 }

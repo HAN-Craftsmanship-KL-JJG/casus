@@ -10,17 +10,22 @@ import { FormValues } from "./FormValues";
 import { PlusIcon } from "./icons";
 import { Message } from "./Message";
 import { announceSaved } from "./StatusMessage";
+import { developer, type Role, useHasRole } from "./useHasRole";
 
 interface AddFormProps<T> {
   title: string;
+  // Without one of these roles, the user does not see it.
+  // They are equal to the roles of the call in api/openapi.yaml.
+  roles?: Role[];
   children: ReactNode;
   send: (form: FormValues) => ApiCall<T>;
   onSaved: (data: T) => unknown;
 }
 
-export function AddForm<T>({ title, children, send, onSaved }: AddFormProps<T>) {
+export function AddForm<T>({ title, roles = developer, children, send, onSaved }: AddFormProps<T>) {
   const { t } = useTranslation();
   const [message, setMessage] = useState<string | null>(null);
+  const isAllowed = useHasRole(roles);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -41,6 +46,10 @@ export function AddForm<T>({ title, children, send, onSaved }: AddFormProps<T>) 
   function clear() {
     formRef.current?.reset();
     setMessage(null);
+  }
+
+  if (!isAllowed) {
+    return null;
   }
 
   return (

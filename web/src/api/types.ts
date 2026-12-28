@@ -11,5 +11,6 @@ export type SharedPart = Schemas["SharedPart"];
 export type NewAssessment = Schemas["NewAssessment"];
 export type CourseUnit = Schemas["CourseUnit"];
 export type CourseUnitPart = Schemas["CourseUnitPart"];
+export type User = Schemas["User"];
 export type Violation = Schemas["Violation"];
 export type Change = Schemas["Change"];

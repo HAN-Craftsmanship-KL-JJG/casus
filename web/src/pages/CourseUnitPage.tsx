@@ -136,7 +136,11 @@ function CourseUnitHeading({
       <div className={isEditing ? "heading sticky" : "heading"}>
         <PageHeading part={tabTitle}>{`${courseUnit.code} · ${courseUnit.name}`}</PageHeading>
         <div className="actions">
-          <EditButton isEditing={isEditing} onChange={onEdit} />
+          <EditButton
+            roles={["course-developer", "programme-coordinator"]}
+            isEditing={isEditing}
+            onChange={onEdit}
+          />
           <ActionButton
             subject={courseUnit.code}
             confirm={t("Remove {{code}} with all its parts?", { code: courseUnit.code })}

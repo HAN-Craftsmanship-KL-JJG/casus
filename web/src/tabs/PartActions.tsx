@@ -26,6 +26,7 @@ export function PartActions({ courseUnit, reload, part, name }: PartActionsProps
         <ActionButton
           subject={name}
           icon={<ShareIcon />}
+          roles={["programme-coordinator"]}
           send={() => api.PUT("/api/course-units/{code}/parts/{partId}/shared", { params })}
           onDone={reload}
         >

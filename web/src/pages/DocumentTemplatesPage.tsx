@@ -12,10 +12,12 @@ import { EditableField } from "../components/EditableField";
 import { Select, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
 import { type DocumentKind, documentKinds, toOptions } from "../components/kinds";
+import type { Role } from "../components/useHasRole";
 import { Loaded } from "../components/Loaded";
 import { PageHeading } from "../components/PageHeading";
 import { Table } from "../components/Table";
 
+const administrator: Role[] = ["functional-administrator"];
 const loadTemplates = () => api.GET("/api/document-templates");
 
 export function DocumentTemplatesPage() {
@@ -29,10 +31,10 @@ export function DocumentTemplatesPage() {
         <PageHeading>{t("Document templates")}</PageHeading>
         <div className="actions">
           <AddTemplate onSaved={reload} />
-          <EditButton isEditing={isEditing} onChange={setIsEditing} />
+          <EditButton roles={administrator} isEditing={isEditing} onChange={setIsEditing} />
         </div>
       </div>
-      {isEditing && <EditHint />}
+      {isEditing && <EditHint roles={administrator} />}
       <Loaded state={state}>
         {(templates) => (
           <Table
@@ -72,6 +74,7 @@ function TemplateRow({ template, isEditing, reload }: TemplateRowProps) {
         <EditableField
           label={t("Layout")}
           field="layout"
+          roles={administrator}
           value={template.layout}
           isEditing={isEditing}
           save={(body: Change) =>
@@ -98,7 +101,7 @@ function AddTemplate({ onSaved }: { onSaved: () => Promise<void> }) {
     });
 
   return (
-    <AddForm title={t("Add a template")} send={add} onSaved={onSaved}>
+    <AddForm roles={administrator} title={t("Add a template")} send={add} onSaved={onSaved}>
       <TextField label={t("Name")} name="name" />
       <Select
         label={t("Kind of document")}

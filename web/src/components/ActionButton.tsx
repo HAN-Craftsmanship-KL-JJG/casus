@@ -6,6 +6,7 @@ import { type ApiCall, call } from "../api/call";
 import { BinIcon } from "./icons";
 import { Message } from "./Message";
 import { announceSaved } from "./StatusMessage";
+import { developer, type Role, useHasRole } from "./useHasRole";
 import { useKeepFocus } from "./useKeepFocus";
 
 interface ActionButtonProps {
@@ -17,6 +18,9 @@ interface ActionButtonProps {
   subject: string;
   // Asked before an action that cannot be undone. The button then also looks different.
   confirm?: string;
+  // Without one of these roles, the user does not see it.
+  // They are equal to the roles of the call in api/openapi.yaml.
+  roles?: Role[];
   send: () => ApiCall<unknown>;
   onDone: () => unknown;
 }
@@ -26,11 +30,13 @@ export function ActionButton({
   icon,
   subject,
   confirm,
+  roles = developer,
   send,
   onDone,
 }: ActionButtonProps) {
   const [message, setMessage] = useState<string | null>(null);
   const rememberPlace = useKeepFocus();
+  const isAllowed = useHasRole(roles);
 
   async function run(button: HTMLElement) {
     if (confirm !== undefined && !window.confirm(confirm)) {
@@ -45,6 +51,10 @@ export function ActionButton({
     setMessage(null);
     announceSaved();
     await onDone();
+  }
+
+  if (!isAllowed) {
+    return null;
   }
 
   const isDanger = confirm !== undefined;
