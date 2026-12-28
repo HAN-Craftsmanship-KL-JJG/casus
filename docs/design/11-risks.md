@@ -5,14 +5,13 @@ design takes on purpose.
 
 ## Consistency with the requirements
 
-The check goes in two directions, like the
-[validation of the domain model](08-concepts.md#validation).
+The check goes in two directions.
 Each use case, business rule and requirement has a class and an operation.
 Each class and operation serves a use case, rule or requirement.
 
 ### What is correct
 
-- Each use case has a handler, see the [traceability](05-building-blocks.md#traceability).
+- Each use case has a handler.
 - Each business rule has a class that checks it.
   Eight rules are also in a sequence diagram.
 - Each system operation from the SSDs is an operation of a handler, with the same name and
@@ -39,8 +38,8 @@ The class diagram has no user or role.
 Alternative: each system operation gets the user as a parameter.
 Then a client can pretend to be another user.
 
-Improvement: Pocket ID and OAuth2 Proxy handle the login, in front of the web server (A7).
-The proxy passes on the user and their groups in headers, which a client cannot forge.
+Improvement: the proxy passes on the user and their groups in headers, which a client cannot forge
+(A7).
 A group in Pocket ID is a role, and an account can have several roles.
 The remote facade checks the role before each system operation, and answers 403 without it.
 The check is per operation and not per handler, because a guest shares three handlers with other

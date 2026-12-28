@@ -17,7 +17,7 @@ The concepts come from Noun Phrase Identification: the nouns in the case, the mo
 and the use case descriptions.
 Synonyms, roles and things outside the system drop out.
 The model has 11 concepts: only the concepts that a use case needs.
-The [Glossary](12-glossary.md#dutch-terms) gives the Dutch nouns of the case.
+The Glossary gives the Dutch nouns of the case.
 
 | Noun | Decision | Meaning or reason |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ The [Glossary](12-glossary.md#dutch-terms) gives the Dutch nouns of the case.
 | assessment plan | no concept | The collection of assessments. |
 | teaching week | attribute | A week number without properties of its own. |
 | developer, coordinator, administrator, guest | no concept | Roles of actors, not domain knowledge. |
-| course unit description, assessment form | no concept | Output of UC06, not stored. |
+| course unit description, assessment form | no concept | Output of UC06, not stored (A9). |
 | PDF, Word | no concept | File type that the user chooses in UC06. |
 | student, grade | no concept | ICDE records no grades. |
 | inconsistency, coverage overview | no concept | Output of UC05 and UC08. |
@@ -91,7 +91,7 @@ UC06 combines template and course unit only when it generates the document.
 ### Constraints that the diagram does not show
 
 These rules also hold, but a multiplicity cannot show them.
-The codes refer to the [business rules](01-introduction-and-goals.md#business-rules).
+The codes refer to the business rules.
 A part of the course unit is an own or a reused part.
 
 - A criterion tests only learning outcomes of the course unit of its dimension.
@@ -111,7 +111,7 @@ The table shows that the domain model contains the data of each use case.
 | UC04 Manage lesson plan | BR2, BR11, BR13 | Lesson with criteria | Lesson, plans, contributes to |
 | UC05 Check consistency of course unit | BR1 to BR5 | Links and weeks | tests, contributes to, assesses, startWeek, deadlineWeek |
 | UC06 Generate document | BR12 | Template and content of the course unit | DocumentTemplate, CourseUnit with its parts |
-| UC07 Reuse shared part | BR6, BR7, BR13 | Shared part | CourseUnitPart, shared, reuses |
+| UC07 Reuse shared part | BR6, BR7, BR9, BR11, BR13, BR14 | Shared part | CourseUnitPart, shared, reuses |
 | UC08 View coverage overview | BR1, BR3, BR4 | The criteria, assessments and lessons per learning outcome | offers, consists of, groups, tests, contributes to, assesses |
 | UC09 Share course unit part | | Learning outcome or rubric | CourseUnitPart, shared |
 | UC10 Manage document template | BR12 | Template | DocumentTemplate |
@@ -161,10 +161,11 @@ These classes have no table:
   The dimensions, lessons and assessments point to the course unit itself.
 - Violation and Coverage, because ICDE determines them again for each question.
 
+A generated document has no table either, because ICDE makes it again for each request (A9).
+
 ### From class to table
 
-Each rule is a pattern of the data layer, see
-[Patterns per layer](05-building-blocks.md#patterns-per-layer).
+Each rule is a pattern of the data layer.
 
 | In the class diagram | In the database | Pattern |
 | --- | --- | --- |
@@ -181,8 +182,10 @@ Each rule is a pattern of the data layer, see
 - The code of a course unit is unique (BR8), and so are the number of a learning outcome within its
   outcome unit and the code of a criterion within its dimension.
 - A foreign key in the table of a class has an index, and so has `part_id` in `reused_part`.
+- A code has at most 50 characters and a name at most 255.
+  The domain checks the same maximum, so the user gets a message (K13).
 - `weight`, `minimum_score` and `score` have two decimals.
-  The domain uses whole numbers.
+  The domain uses whole numbers, from 1 to 999999.
 - `parts` of `document_template` is a JSON list, because the order counts and nothing refers to
   one part of a template.
 
@@ -198,6 +201,47 @@ Each rule is a pattern of the data layer, see
 The repository therefore deletes from the bottom up, in one transaction: levels, criteria, parts,
 outcome units, and then the course unit.
 A mistake in the code then gives an error, and does not silently delete a whole rubric.
+
+### Tables per endpoint
+
+An endpoint does not read or write a table itself.
+It calls a handler, the handler works with objects, and the repository turns those into rows.
+The table below shows which rows change.
+Each path starts with `/api/course-units/{code}`, except the last row.
+
+| Path | POST or PUT adds rows to | PATCH changes one column of | DELETE removes rows from |
+| --- | --- | --- | --- |
+| The course unit itself | `course_unit`, `outcome_unit` | `course_unit` | All tables with its own rows |
+| `/outcome-units` | `outcome_unit` | - | `outcome_unit` |
+| `/learning-outcomes` | `part`, `learning_outcome` | `learning_outcome` | See `/parts` |
+| `/dimensions` | `part`, `dimension`, and the tables of `/criteria` | - | See `/parts` |
+| `/dimensions/{dimensionName}/criteria` | `criterion`, `level`, `criterion_learning_outcome` | `criterion` | `level`, `criterion` |
+| `/lessons` | `part`, `lesson`, `lesson_criterion` | `lesson` | See `/parts` |
+| `/assessments` | `part`, `assessment`, `assessment_criterion` | `assessment` | See `/parts` |
+| `/lessons/{partId}/criteria` | `lesson_criterion` | - | `lesson_criterion` |
+| `/assessments/{partId}/criteria` | `assessment_criterion` | - | `assessment_criterion` |
+| `/parts/{partId}` | - | - | `level`, `criterion`, `part` |
+| `/parts/{partId}/shared` | Sets the column `shared` of `part` | - | - |
+| `/reused-parts` | `reused_part` | - | `reused_part`, and links to criteria of the part |
+| `/copies` | `part`, and `lesson` or `assessment` | - | - |
+| `/api/document-templates` | `document_template` | `document_template` | `document_template` |
+
+A path in the first column also covers the paths of one row, such as `/lessons/{partId}`.
+
+GET changes nothing.
+A GET of a course unit, its criteria or its violations reads all tables except
+`document_template`, also for the parts that the course unit reuses.
+The other endpoints of a course unit read the same before they change a row, because the domain
+checks the rules on the objects.
+
+An example, `POST /api/course-units/OOSE-DT/lessons`:
+
+1. The repository reads the course unit with its rubric and planning.
+2. Planning checks the week (BR11) and Rubric finds the criteria.
+   A mistake gives status 422, and no row changes.
+3. The repository adds a row to `part`, a row to `lesson` with the same id, and a row to
+   `lesson_criterion` per criterion, in one transaction.
+4. The answer has status 201, with the violations of BR2.
 
 ### Rules that the database does not check
 
@@ -258,7 +302,7 @@ Rules for JSON:
 
 A successful call gives 200.
 A POST that makes something gives 201, also when the answer contains warnings (Violation).
-A DELETE gives 204.
+A DELETE gives 204, or 200 when the answer contains warnings (K12).
 The error codes are in [Errors](08-concepts.md#errors).
 An error gives an object with the field `message`.
 
@@ -289,12 +333,13 @@ An error from a lower layer does not leak to the layers above.
 ## Working at the same time
 
 Several developers change the same course unit at the same time.
-A change is about one field, and the data layer refuses it when someone else has already changed
-that field (K8).
+A change is about one field or one link, so two changes meet only when they are about the same
+field.
+The data layer then refuses the second change (K8, K12).
 
 ## Principles
 
-The [patterns](05-building-blocks.md#patterns-per-layer) give the structure.
+The patterns of the layers give the structure.
 These principles decide which class gets a task.
 The first six are GRASP patterns of Larman, the next five are the SOLID principles.
 

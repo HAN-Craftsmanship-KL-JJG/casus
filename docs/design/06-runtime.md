@@ -1,7 +1,7 @@
 # Runtime
 
 This chapter shows how the classes work together during a use case, and in this way checks the
-class diagram of [level 3](05-building-blocks.md#level-3-classes-of-application-and-domain).
+class diagram.
 
 ## Approach of the sequence diagrams
 
@@ -77,12 +77,17 @@ CourseUnitRepository finds only shared parts.
 If the original has been removed, 4A follows.
 The part itself chooses the list it goes into (`reuseIn`), and that list holds a reference, not a
 copy (BR6).
+Before that, the course unit checks that the part follows its rules (4B, K10).
+The diagram shows a lesson.
 
 ![SD reusePart](diagrams/sd-uc07-reuse-part.svg)
 
 A copy (3A) goes through the add operation of Planning (S3).
 
 ![SD copyPart](diagrams/sd-uc07-copy-part.svg)
+
+Removing a reference (1A) has no SD, because it goes through CourseUnit.remove, as with an own part
+(K11).
 
 ### UC08 Viewing the coverage overview
 

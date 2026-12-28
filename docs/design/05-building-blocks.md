@@ -4,8 +4,7 @@ This chapter describes the module structure of ICDE in three levels.
 Level 1 divides ICDE into programs, each on its own server.
 Level 2 divides the application server into layers.
 Level 3 works out the layers application and domain as a class diagram.
-The choices A1 to A5 in the chapter [Design choices](09-design-choices.md#design-choices) give the
-reasons for the structure.
+The choices A1 to A5 give the reasons for the structure.
 
 ## Level 1: programs
 
@@ -105,8 +104,7 @@ A review checks those two.
 The layers follow the Layers pattern with the three layers of Fowler.
 `rest` is the presentation layer of the server, `application` and `domain` form the domain layer,
 and `data` is the data source layer.
-The table gives the patterns of each layer, with the
-[requirement](10-quality-requirements.md#quality-requirements) that each pattern serves.
+The table gives the patterns of each layer, with the requirement that each pattern serves.
 Strategy and Adapter come from Design Patterns (Gang of Four).
 The other patterns come from Patterns of Enterprise Application Architecture (PoEAA).
 
@@ -131,7 +129,7 @@ The other patterns come from Patterns of Enterprise Application Architecture (Po
 | tests | Service Stub | The fake repositories and FakeDocumentserver | A test needs no database, or no Pandoc and Typst | Correctness |
 
 According to Larman, a handler also belongs to the GRASP pattern Controller (K1).
-The [Principles](08-concepts.md#principles) give the other GRASP patterns.
+The chapter Concepts gives the other GRASP patterns.
 
 Each C++, TypeScript and SQL file has a comment `Pattern:` at the top.
 It names the pattern that the file belongs to or uses, with the names of this chapter.
@@ -174,8 +172,7 @@ Level 3 works out the layers application and domain as a design class diagram (D
 
 An association has no name.
 Multiplicity and role name are only at the target side (Larman 7.4).
-The system operations come from the
-[system sequence diagrams](06-runtime.md#system-sequence-diagrams).
+The system operations come from the system sequence diagrams.
 The GRASP patterns divide the responsibilities, and the sequence diagrams check the design.
 
 ### Class diagrams
@@ -259,17 +256,14 @@ lessons of a criterion and CourseUnitRepository.isReused for BR13.
 | UC01 | ManageCourseUnitHandler | Programme.createCourseUnit, CourseUnit.addOutcomeUnit, CourseUnit.removeOutcomeUnit |
 | UC02 | ManageCourseUnitHandler | CourseUnit.addLearningOutcome, OutcomeUnit.addLearningOutcome |
 | UC03 | ManageRubricHandler | CourseUnit.findLearningOutcomes, Rubric.addDimension, Dimension.addCriterion |
-| UC04 | ManagePlanningHandler | Rubric.findCriteria, Planning.addLesson, LessonContributesRule |
+| UC04 | ManagePlanningHandler | Rubric.findCriteria, Planning.addLesson, Lesson.addCriterion, LessonContributesRule |
 | UC05 | CheckConsistencyHandler | ConsistencyRule with five rules, Violation |
 | UC06 | GenerateDocumentHandler | DocumentTemplate.createContent, DocumentConverter.convert |
-| UC07 | ReusePartHandler | CourseUnit.contains, CourseUnitPart.reuseIn, copyTo |
+| UC07 | ReusePartHandler | CourseUnit.contains, CourseUnitPart.reuseIn, copyTo, CourseUnit.remove |
 | UC08 | ViewCoverageHandler | Programme.determineCoverage, CourseUnit.determineCoverage, Coverage.merge |
 | UC09 | SharePartHandler | CourseUnitPart.share |
 | UC10 | ManageDocumentTemplateHandler | DocumentTemplate |
-| UC11 | ManagePlanningHandler | Planning.addAssessment, AssessmentLoadRule |
-
-The names of the use cases are in the
-[overview of the use cases](01-introduction-and-goals.md#overview-of-the-use-cases).
+| UC11 | ManagePlanningHandler | Planning.addAssessment, Assessment.addCriterion, AssessmentLoadRule |
 
 Removing works like this:
 
@@ -278,18 +272,22 @@ Removing works like this:
   One operation is enough, because each of them is a CourseUnitPart.
   CourseUnit passes the question on to OutcomeUnit, Rubric and Planning (K9).
   It refuses to remove the only learning outcome of a criterion, because a criterion tests at least
-  one ([Associations](08-concepts.md#associations)).
+  one.
+- The reference to a reused part: ReusePartHandler.removeReusedPart, CourseUnit.remove and
+  CourseUnitRepository.removeReusedPart (K11).
 - A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion,
   Dimension.removeCriterion and CourseUnitRepository.removeCriterion.
 - An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit,
   CourseUnit.removeOutcomeUnit and CourseUnitRepository.removeOutcomeUnit.
 - A course unit: ManageCourseUnitHandler.removeCourseUnit and CourseUnitRepository.remove.
+- A document template: ManageDocumentTemplateHandler.removeTemplate and
+  DocumentTemplateRepository.remove.
+  No other object refers to a template, so there is nothing to check (A9).
 
 #### Per business rule
 
 For each rule, the class that checks it, and the sequence diagram (SD) that shows it.
-The rules without an SD belong to CRUD use cases, see the
-[approach of the sequence diagrams](06-runtime.md#approach-of-the-sequence-diagrams).
+The rules without an SD belong to CRUD use cases.
 
 | Rule | Class and operation | SD |
 | --- | --- | --- |
@@ -301,12 +299,12 @@ The rules without an SD belong to CRUD use cases, see the
 | BR6 | CourseUnitPart.reuseIn keeps a reference, not a copy | reusePart |
 | BR7 | Only the CourseUnit that has the part in its own lists changes it | - |
 | BR8 | Programme.createCourseUnit with the first outcome unit, CourseUnit.removeOutcomeUnit, CourseUnitRepository.find | - |
-| BR9 | OutcomeUnit.addLearningOutcome, with CourseUnit for a unique number | - |
+| BR9 | OutcomeUnit.addLearningOutcome, with CourseUnit for a unique number, also in CourseUnit.reuse (K10) | - |
 | BR10 | Rubric.addDimension, Dimension.addCriterion, removeCriterion | - |
-| BR11 | Planning.addLesson, checkWeek, Rubric.findCriteria | addLesson, copyPart |
+| BR11 | Planning.addLesson, checkWeek, Rubric.findCriteria, Rubric.requireCriteria (K10) | addLesson, copyPart, reusePart |
 | BR12 | ManageDocumentTemplateHandler, with DocumentTemplateRepository.find | - |
 | BR13 | removePart, removeCriterion, removeCourseUnit, CourseUnitRepository.isReused | - |
-| BR14 | Planning.addAssessment, checkWeek, Rubric.findCriteria | addAssessment |
+| BR14 | Planning.addAssessment, checkWeek, Rubric.findCriteria, Rubric.requireCriteria (K10) | addAssessment |
 
 ### What the diagrams leave out
 
@@ -316,6 +314,8 @@ The rules without an SD belong to CRUD use cases, see the
   A handler checks a new value with the same rules as when adding.
   Then it changes one field with CourseUnitRepository.changeField (K8).
   The objectId is the UUID under which the data layer stores the object.
+  The diagrams do show the change of the criteria of a lesson or assessment, because that is a list
+  (K12).
 - Error messages: a validation rule or exceptional flow throws an InvalidInputException, such as
   flow 2A of UC05 and flow 4A of UC04, UC06, UC07 and UC11.
 - The user interface and the implementation of the repositories and of DocumentConverter.

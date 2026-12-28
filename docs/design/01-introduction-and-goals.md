@@ -36,17 +36,15 @@ image.
 | 2 | Extensible with rules and document formats | ICDE must be usable in the whole HAN |
 | 3 | Working together without version conflicts | Several developers work on the same course unit |
 
-The chapter [Quality requirements](10-quality-requirements.md#quality-requirements) works these
-goals out.
+The chapter Quality requirements works these goals out.
 
 ## Stakeholders
 
-The stakeholders and their goals are in [Actors](03-context-and-scope.md#actors).
+The chapter Context and scope describes the actors and their goals.
 
 ## Use cases
 
-This section derives the use cases from the actors and the scope in
-[Context and scope](03-context-and-scope.md#context-and-scope), and explains the choices.
+This section derives the use cases from the actors and the scope, and explains the choices.
 
 ### Use case diagram
 
@@ -109,8 +107,7 @@ A logged-in user with the role of the primary actor is a precondition of each us
 
 Working together without version conflicts is a property of each use case that changes data, not a
 goal of an actor.
-It is a non-functional requirement, see
-[What ICDE does](03-context-and-scope.md#what-icde-does).
+It is a non-functional requirement (K8).
 
 #### Priority
 
@@ -252,13 +249,14 @@ Exceptional flows:
   - Course developer: wants to use an existing part instead of writing it again.
   - Programme coordinator: wants improvements to a shared part to reach each course unit that
     reuses it.
-- Cross references: BR6, BR7, BR13, UC09 makes a part shared.
+- Cross references: BR6, BR7, BR9, BR11, BR13, BR14, UC09 makes a part shared.
 - Brief description: The developer includes a shared part in their own course unit, as a reference
   or as a copy.
   Only a lesson or assessment can be copied.
   A learning outcome or rubric stays a reference, so each course unit uses the same version.
-- Preconditions: There is at least one shared part that the course unit does not contain yet.
+- Preconditions: There is at least one shared part.
 - Postconditions on success: The course unit contains the chosen part, as a reference or as a copy.
+  After flow 1A, the course unit no longer contains the reused part.
 - Postconditions on failure: The course unit has not changed.
 
 Main success scenario:
@@ -272,6 +270,11 @@ Main success scenario:
 
 Alternate flows:
 
+- 1A. [The developer wants to remove a reused part from the course unit]
+  - 1A1. The developer chooses the reused part and confirms.
+  - 1A2. The system removes the reference.
+    The part stays in its own course unit.
+  - 1A3. End of use case.
 - 3A. [The developer wants to adapt a lesson or assessment to their own course unit]
   - 3A1. The developer chooses a copy.
   - 3A2. The system includes a copy, which no longer depends on the original.
@@ -280,12 +283,18 @@ Alternate flows:
 
 Exceptional flows:
 
+- 1A2A. [Another part of the course unit needs the reused part]
+  - 1A2A1. The system reports which part needs it, and keeps the reference.
+  - 1A2A2. End of use case.
 - 3A2A. [The week of the copy is outside the duration of the own course unit]
   - 3A2A1. The system reports which week is invalid and includes no copy [BR11, BR14].
   - 3A2A2. Go to step 2.
 - 4A. [The original has been removed since step 2]
   - 4A1. The system reports that the part no longer exists.
   - 4A2. Go to step 2.
+- 4B. [The part breaks a validation rule of the own course unit]
+  - 4B1. The system reports the problem and includes no reference [BR9, BR11, BR14].
+  - 4B2. Go to step 2.
 
 ### UC08 View coverage overview
 

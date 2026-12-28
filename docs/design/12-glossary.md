@@ -1,7 +1,7 @@
 # Glossary
 
 This chapter explains the terms and abbreviations that the design document uses.
-The [domain model](08-concepts.md#domain-model) describes the terms from the case further.
+The domain model in the chapter Concepts describes the terms from the case further.
 
 ## Terms
 
@@ -50,8 +50,11 @@ The design and the code use one English name for each of them.
 | Abbreviation | Meaning |
 | --- | --- |
 | BR | Business rule |
+| CRUD | Create, read, update and delete |
 | DCD | Design class diagram |
+| GRASP | General Responsibility Assignment Software Patterns |
 | MVCC | Multi-Version Concurrency Control |
+| OER | Onderwijs- en examenregeling, the education and examination regulations |
 | PoEAA | Patterns of Enterprise Application Architecture |
 | SD | Sequence diagram |
 | SSD | System sequence diagram |

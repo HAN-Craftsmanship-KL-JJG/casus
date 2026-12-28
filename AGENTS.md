@@ -98,8 +98,9 @@ Put new content in the matching chapter instead of adding a chapter, so the numb
 The workflow `.github/workflows/design-document.yml` merges them into one PDF in filename order.
 When you rename a chapter, update the `Explanation` comments in `docs/design/diagrams/*.puml`.
 Write each chapter as part of one document: say "this chapter", not "this document".
-Link to another chapter with a heading anchor, such as
-`[Glossary](12-glossary.md#glossary)`.
+Only the table of chapters in the introduction links to other chapters.
+In the text, name the chapter, such as "the chapter Glossary", or the code of a choice or rule.
+A link needs a heading anchor, such as `[Glossary](12-glossary.md#glossary)`.
 A link without an anchor, or a link to a file outside `docs/design/`, breaks in the PDF.
 
 ## Diagrams

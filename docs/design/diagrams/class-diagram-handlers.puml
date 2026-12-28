@@ -75,6 +75,18 @@ kind : AssessmentKind,\n    \
 startWeek : int,\n    \
 deadlineWeek : int,\n    \
 criterionCodes : List<String>) : List<Violation>
+    + addLessonCriterion(courseUnitCode : String,\n    \
+partId : UUID,\n    \
+criterionCode : String) : List<Violation>
+    + removeLessonCriterion(courseUnitCode : String,\n    \
+partId : UUID,\n    \
+criterionCode : String) : List<Violation>
+    + addAssessmentCriterion(courseUnitCode : String,\n    \
+partId : UUID,\n    \
+criterionCode : String) : List<Violation>
+    + removeAssessmentCriterion(courseUnitCode : String,\n    \
+partId : UUID,\n    \
+criterionCode : String) : List<Violation>
   }
   class CheckConsistencyHandler {
     - courseUnits : CourseUnitRepository
@@ -98,6 +110,8 @@ fileType : FileType) : byte[]
 partId : UUID) : void
     + copyPart(courseUnitCode : String,\n    \
 partId : UUID) : void
+    + removeReusedPart(courseUnitCode : String,\n    \
+partId : UUID) : void
   }
   class ViewCoverageHandler {
     - programmes : ProgrammeRepository
@@ -115,6 +129,7 @@ partId : UUID) : void
 kind : DocumentKind,\n    \
 parts : List<String>,\n    \
 layout : String) : void
+    + removeTemplate(name : String) : void
   }
 }
 
@@ -130,8 +145,18 @@ package domain {
 field : String,\n    \
 oldValue : String,\n    \
 newValue : String) : boolean
+    + linkCriterion(lesson : Lesson,\n    \
+criterion : Criterion) : void
+    + unlinkCriterion(lesson : Lesson,\n    \
+criterion : Criterion) : void
+    + linkCriterion(assessment : Assessment,\n    \
+criterion : Criterion) : void
+    + unlinkCriterion(assessment : Assessment,\n    \
+criterion : Criterion) : void
     + remove(courseUnit : CourseUnit) : void
     + removePart(part : CourseUnitPart) : void
+    + removeReusedPart(courseUnit : CourseUnit,\n    \
+part : CourseUnitPart) : void
     + removeCriterion(criterion : Criterion) : void
     + removeOutcomeUnit(outcomeUnit : OutcomeUnit) : void
   }
@@ -143,6 +168,7 @@ newValue : String) : boolean
     + find(name : String) : DocumentTemplate
     + findAll() : List<DocumentTemplate>
     + save(documentTemplate : DocumentTemplate) : void
+    + remove(documentTemplate : DocumentTemplate) : void
   }
   interface DocumentConverter <<interface>> {
     + convert(content : String,\n    \
@@ -154,19 +180,17 @@ fileType : FileType) : byte[]
   }
 }
 
-' Invisible lines put each handler next to its repositories.
-ManageCourseUnitHandler -[hidden]-> ProgrammeRepository
-ManageCourseUnitHandler -[hidden]-> CourseUnitRepository
-ManageRubricHandler -[hidden]-> CourseUnitRepository
+' Invisible lines make three columns: two with handlers, one with interfaces.
+' One column of handlers makes the text too small on a page.
+ManageCourseUnitHandler -[hidden]-> ManagePlanningHandler
+ManageRubricHandler -[hidden]-> ReusePartHandler
+ManageRubricHandler -[hidden]-> GenerateDocumentHandler
+CheckConsistencyHandler -[hidden]-> ViewCoverageHandler
+SharePartHandler -[hidden]-> ManageDocumentTemplateHandler
 ManagePlanningHandler -[hidden]-> CourseUnitRepository
-CheckConsistencyHandler -[hidden]-> CourseUnitRepository
-CheckConsistencyHandler -[hidden]-> ConsistencyRule
 ManagePlanningHandler -[hidden]-> ConsistencyRule
-GenerateDocumentHandler -[hidden]-> CourseUnitRepository
-GenerateDocumentHandler -[hidden]-> DocumentTemplateRepository
-GenerateDocumentHandler -[hidden]-> DocumentConverter
 ReusePartHandler -[hidden]-> CourseUnitRepository
+GenerateDocumentHandler -[hidden]-> DocumentConverter
 ViewCoverageHandler -[hidden]-> ProgrammeRepository
-SharePartHandler -[hidden]-> CourseUnitRepository
 ManageDocumentTemplateHandler -[hidden]-> DocumentTemplateRepository
 @enduml

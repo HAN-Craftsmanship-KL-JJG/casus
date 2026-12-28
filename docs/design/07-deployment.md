@@ -4,8 +4,7 @@ This chapter shows where the programs of ICDE run.
 
 ![Deployment diagram of ICDE](diagrams/deployment-diagram.svg)
 
-Each program from [level 1](05-building-blocks.md#level-1-programs) of the building blocks is a
-container.
+Each program of ICDE is a container.
 The web server with Caddy serves the user interface and passes `/api` on to the application server.
 One server runs two environments, each with the four containers and its own database.
 

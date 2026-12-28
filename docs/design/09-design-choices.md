@@ -46,8 +46,7 @@ The attribute shared records that, and a shared part is visible to each other co
 
 ### D4 Lesson and Assessment belong to the CourseUnit, not to an OutcomeUnit
 
-Problem: the [terms](12-glossary.md#terms) say that an outcome unit groups learning outcomes and
-the assessments that assess them.
+Problem: an outcome unit groups learning outcomes and the assessments that assess them.
 The lesson plan of OOSE-DT also gives an outcome unit for each lesson.
 
 Alternative: a direct association from Lesson and Assessment to OutcomeUnit.
@@ -118,6 +117,9 @@ Alternatives:
 - Coroutines of Drogon: the code reads like normal code, but each repository and handler returns
   `drogon::Task`.
   Then domain and application depend on Drogon, and the build can no longer check the layers.
+- A promise type in standard C++: the layers stay free of Drogon.
+  But each repository and handler returns that type, and each student must learn it before writing a
+  handler.
 
 Choice: the repository waits for the answer, with `execSqlSync` of Drogon.
 A repository returns normal C++ types, such as `std::vector<Programme>`.
@@ -143,8 +145,7 @@ Alternatives:
   The build then sees no forbidden include, and only a review finds a mistake.
 
 Choice: a module per layer, as its own CMake library.
-Each library may use only the layers of the
-[communication rules](05-building-blocks.md#communication-rules).
+Each library may use only the layers that the communication rules allow.
 A forbidden include stops the build.
 
 Consequence: a new use case touches four folders: `rest`, `application`, `domain` and `data`.
@@ -184,10 +185,9 @@ Alternatives:
   Then the handler is easy to find, but the API is RPC and not REST.
   The HTTP method then has no meaning any more.
 
-Choice: English names from the class diagram, and paths that name a thing, according to the
-[API conventions](08-concepts.md#api-conventions).
+Choice: English names from the class diagram, and paths that name a thing.
 One name holds in the domain model, the code and the API.
-The [Glossary](12-glossary.md#dutch-terms) links each name to the Dutch term of the case.
+The Glossary links each name to the Dutch term of the case.
 The OpenAPI contract links each path to its system operation, so the handler is still easy to find.
 
 ### A7 Who handles the login?
@@ -242,7 +242,33 @@ Inheritance).
 
 Consequence: a part is in two tables.
 The repository stores both rows in one statement, and reading a part needs a join.
-The [Database design](08-concepts.md#database-design) shows the tables.
+
+### A9 Where are the generated documents stored?
+
+Problem: UC06 makes a PDF or Word file.
+Must ICDE keep that file?
+
+Alternatives:
+
+- In the database, in a column of the type `bytea`.
+  Then the file and the data are in one backup and one transaction.
+  But the database grows with each document, and a stored file is out of date after the next change.
+- On the file system, with the path in the database.
+  Then the database stays small.
+  But the files need their own backup, and a file and its row can contradict each other.
+
+Choice: ICDE does not store generated documents.
+It makes the file again for each request and sends it to the user.
+
+- A document always shows the current data of the course unit.
+- All data is in PostgreSQL, so there is one backup and nothing to clean up.
+- The layout of a template is text, so it fits in a normal column of `document_template`.
+
+Consequences:
+
+- ICDE cannot show an earlier version of a document.
+  A user who needs one keeps the file.
+- No document refers to its template, so a functional administrator can remove a template (UC10).
 
 ## Choices for the class diagram
 
@@ -405,7 +431,7 @@ Choice: the class that contains the part.
 | Rubric | Dimension with the first criterion |
 | Planning | Lesson and Assessment |
 | OutcomeUnit | LearningOutcome |
-| Dimension | Criterion |
+| Dimension | Criterion with its levels |
 
 Consequences:
 
@@ -482,11 +508,112 @@ Choice: split CourseUnit by task, with the behaviour next to the data.
 
 Rubric and Planning are Pure Fabrication: the domain model does not have them.
 Their names do come from the case: the rubric of a course unit and the assessment plan.
-CourseUnit now has 10 operations, Rubric 8 and Planning 10.
+CourseUnit now has 10 operations, Rubric 10 and Planning 10.
 
 Consequence: the domain model has one association reuses to CourseUnitPart.
 The design splits it into a list per kind, in the class that manages that kind.
 CourseUnitPart.reuseIn chooses the list, so the handler does not test the kind (K6).
+
+### K10 A reference follows the rules of the course unit
+
+Problem: a reused part comes from another course unit.
+Its number, weeks or criteria can break a rule of the course unit that reuses it.
+
+Alternatives:
+
+- Allow the reference, and report the problem in UC05.
+  Then UC05 needs new consistency rules for something that ICDE can prevent.
+- Allow the reference without a message.
+  Then the number of a learning outcome no longer points to one learning outcome.
+
+Choice: refuse the reference, with a message that names the problem (UC07, 4B).
+The class with the data checks it, when `reuseIn` adds the part (S1).
+
+| Part | Check | Class |
+| --- | --- | --- |
+| LearningOutcome | The number is free (BR9) | CourseUnit |
+| Dimension | The codes of its criteria are free, because a lesson finds a criterion by its code | Rubric |
+| Lesson, Assessment | The weeks are within the duration (BR11, BR14) | Planning |
+| Lesson, Assessment | The course unit has all its criteria, own or reused (BR11, BR14) | Rubric |
+
+Rubric.requireCriteria compares the criteria themselves and not their codes, because two course
+units can use the same code.
+
+Consequences:
+
+- A developer first reuses the dimension, and then the lesson or assessment that uses its criteria.
+  A copy has no criteria, so it does not need the dimension (K6).
+- ICDE checks at the moment of reuse.
+  A reference shows each later change of the original (BR6), and such a change can still break a
+  rule.
+
+### K11 Remove a reference
+
+Problem: a developer reuses a part by mistake, or does not need it any more.
+The reference also stops the owner from removing the part (BR13).
+
+Alternative: a reference is permanent.
+Then one mistake blocks two course units.
+
+Choice: ReusePartHandler.removeReusedPart removes the reference (UC07, 1A).
+The part stays in its own course unit.
+
+- The path is the same as for reusing:
+  `DELETE /api/course-units/{code}/reused-parts/{partId}`.
+- CourseUnit.remove already searches the reused parts, and checks the same rules as for an own part.
+  It refuses to remove the only learning outcome of a criterion.
+- CourseUnitRepository.removeReusedPart removes the reference, and the links from own parts of the
+  course unit to the reused part.
+  Those links also go when a developer removes an own part, and UC05 reports what is missing.
+- CourseUnit.remove refuses a dimension when a reused lesson or assessment uses its criteria.
+  Those links belong to the other course unit (BR7).
+  The developer first removes the reference to that lesson or assessment.
+  Rubric.getCriteriaOf gives the criteria of the dimension (Information Expert).
+
+### K12 Link criteria one at a time
+
+Problem: the criteria of an existing lesson or assessment can change (UC04, UC11).
+A copy even starts without criteria (K6).
+changeField changes one value, not a list (K8).
+
+Alternative: one operation replaces the whole list.
+Then two developers who each link another criterion get a conflict, and K8 needs a second form for
+lists.
+
+Choice: an operation to add one criterion, and an operation to remove one.
+
+- ManagePlanningHandler has addLessonCriterion and removeLessonCriterion, and the same two for an
+  assessment.
+- The paths are `PUT` and `DELETE` on
+  `/api/course-units/{code}/lessons/{partId}/criteria/{criterionCode}`, and the same below
+  `/assessments`.
+  Repeating a call gives the same result, so two developers do not get in each other's way.
+- Rubric.findCriteria finds the criterion, so only an own or reused criterion of the course unit can
+  be linked (BR11, BR14).
+- Only an own lesson or assessment can change (BR7).
+- The handler returns the violations of the part, as when adding.
+  Removing the last criterion of a lesson is possible, and gives a violation of BR2.
+
+### K13 The domain checks the maximum of a text and a number
+
+Problem: the database allows at most 50 characters for a code and 255 for a name.
+A longer text gives status 500, without a message that helps the user.
+
+Alternative: columns of the type `text`, without a maximum.
+Then no check is needed, but a name of any length breaks the screens and the documents.
+
+Choice: the domain checks the length in `domain/validation`, next to `requireNotEmpty`.
+A text that is too long gives an InvalidInputException, so status 422 with a message.
+
+The check counts characters and not bytes, as PostgreSQL does.
+In UTF-8, a letter such as é takes two bytes.
+
+The largest number is 999999, because the columns for a weight and a score hold no more.
+This maximum also applies to other numbers.
+Without it, a document per week for a course unit of a billion weeks keeps the server busy.
+
+Consequence: the maximum is in the domain and in the database.
+A change of one needs a change of the other.
 
 ## Choices for the sequence diagrams
 
