@@ -113,6 +113,8 @@ add_library(data
     src/data/PostgresDocumentTemplateRepository.hpp
     src/data/PostgresProgrammeRepository.cpp
     src/data/PostgresProgrammeRepository.hpp
+    src/data/connectDatabase.cpp
+    src/data/connectDatabase.hpp
     src/data/transaction.cpp
     src/data/transaction.hpp)
 target_include_directories(data PUBLIC src/data)

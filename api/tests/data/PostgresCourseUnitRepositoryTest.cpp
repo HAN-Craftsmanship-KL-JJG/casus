@@ -19,6 +19,7 @@
 #include "PostgresProgrammeRepository.hpp"
 #include "ReusePartHandler.hpp"
 #include "SharePartHandler.hpp"
+#include "connectDatabase.hpp"
 
 namespace {
 
@@ -40,7 +41,7 @@ protected:
             GTEST_SKIP()
                 << "PGHOST is not set, so there is no database to test with";
         }
-        database_ = drogon::orm::DbClient::newPgClient("", 1);
+        database_ = icde::data::connectDatabase(1);
         programmes_ = std::make_unique<icde::data::PostgresProgrammeRepository>(
             database_
         );
