@@ -23,6 +23,8 @@ tags:
     description: UC03, dimensions and criteria.
   - name: Planning
     description: UC04 and UC11, lessons and assessments.
+  - name: Consistency
+    description: UC05, the consistency rules.
   - name: Login
     description: The logged-in user.
 
@@ -602,6 +604,36 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/violations:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    get:
+      operationId: checkConsistency
+      summary: Check a course unit on BR1 to BR5.
+      description: |
+        Calls CheckConsistencyHandler.check.
+        Status 422 means no learning outcomes (UC05, 2A).
+      tags: [Consistency]
+      responses:
+        "200":
+          description: |
+            The violations.
+            An empty list means consistent.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/InvalidInput"
         "500":
