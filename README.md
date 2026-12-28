@@ -84,6 +84,19 @@ The frontend makes its TypeScript client from the contract.
 `npm run dev`, `lint`, `build` and `format` do that automatically at the start.
 Start `npm run dev` again after a change in the contract.
 
+### Frontend without the API
+
+The API does not have every endpoint of the contract yet.
+Run the frontend with example data instead, without the API, the database or a login:
+
+```sh
+cd web && npm install && npm run dev:stub
+```
+
+Open <http://localhost:5173>.
+A stub in the browser answers the calls, see [web/src/stub/stub.ts](web/src/stub/stub.ts).
+A reload of the page resets the example data.
+
 ## Lint and format
 
 Each pull request runs the workflow CI.

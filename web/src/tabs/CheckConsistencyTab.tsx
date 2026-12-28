@@ -1,0 +1,34 @@
+// UC05: the consistency check of a course unit.
+// The server applies the rules. A new rule there needs no change on this screen (K4).
+import { useCallback } from "react";
+
+import { api } from "../api/client";
+import { useApi } from "../api/useApi";
+import { Loaded } from "../components/Loaded";
+import { ViolationList } from "../components/ViolationList";
+import type { TabProps } from "./tab";
+
+export function CheckConsistencyTab({ courseUnit: { code } }: TabProps) {
+  const load = useCallback(
+    () => api.GET("/api/course-units/{code}/violations", { params: { path: { code } } }),
+    [code],
+  );
+  const { state, reload } = useApi(load);
+
+  return (
+    <>
+      <h2>Consistency check</h2>
+      <Loaded state={state}>
+        {(violations) => (
+          <>
+            {violations.length === 0 && <p>The course unit is consistent.</p>}
+            <ViolationList violations={violations} />
+          </>
+        )}
+      </Loaded>
+      <button type="button" onClick={() => void reload()}>
+        Check again
+      </button>
+    </>
+  );
+}

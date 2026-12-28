@@ -1,0 +1,94 @@
+// UC01: the course units of a programme.
+import { useCallback } from "react";
+import { Link, useNavigate } from "react-router";
+
+import { api } from "../api/client";
+import { useApi } from "../api/useApi";
+import { AddForm } from "../components/AddForm";
+import { NumberField, TextField } from "../components/fields";
+import type { FormValues } from "../components/FormValues";
+import { Loaded } from "../components/Loaded";
+import { Table } from "../components/Table";
+import { ProgrammeChoice } from "./ProgrammeChoice";
+
+const courseUnitUrl = (code: string) => `/course-units/${encodeURIComponent(code)}`;
+
+export function CourseUnitsPage() {
+  return (
+    <>
+      <h1>Course units</h1>
+      <ProgrammeChoice>
+        {/* Without the key, the list of the previous programme stays up while loading. */}
+        {(name) => <CourseUnitList key={name} programmeName={name} />}
+      </ProgrammeChoice>
+    </>
+  );
+}
+
+function CourseUnitList({ programmeName }: { programmeName: string }) {
+  const load = useCallback(
+    () =>
+      api.GET("/api/programmes/{programmeName}/course-units", {
+        params: { path: { programmeName } },
+      }),
+    [programmeName],
+  );
+  const { state } = useApi(load);
+
+  return (
+    <>
+      <Loaded state={state}>
+        {(courseUnits) => (
+          <Table
+            columns={["Code", "Name", "Credits", "Weeks"]}
+            empty="There are no course units yet."
+            rows={courseUnits.map(({ code, name, credits, numberOfWeeks }) => (
+              <tr key={code}>
+                <td>
+                  <Link to={courseUnitUrl(code)}>{code}</Link>
+                </td>
+                <td>{name}</td>
+                <td>{credits}</td>
+                <td>{numberOfWeeks}</td>
+              </tr>
+            ))}
+          />
+        )}
+      </Loaded>
+      <AddCourseUnit programmeName={programmeName} />
+    </>
+  );
+}
+
+function AddCourseUnit({ programmeName }: { programmeName: string }) {
+  const navigate = useNavigate();
+
+  async function add(form: FormValues) {
+    const code = form.text("code");
+    const answer = await api.POST("/api/course-units", {
+      body: {
+        programmeName,
+        code,
+        name: form.text("name"),
+        credits: form.number("credits"),
+        numberOfWeeks: form.number("numberOfWeeks"),
+        outcomeUnitName: form.text("outcomeUnitName"),
+        outcomeUnitCredits: form.number("outcomeUnitCredits"),
+      },
+    });
+    // The answer is empty. onSaved needs the code to open the new course unit.
+    return { ...answer, data: code };
+  }
+
+  return (
+    <AddForm title="Add a course unit" send={add} onSaved={(code) => navigate(courseUnitUrl(code))}>
+      <TextField label="Code" name="code" />
+      <TextField label="Name" name="name" />
+      <NumberField label="Credits" name="credits" />
+      <NumberField label="Number of weeks" name="numberOfWeeks" />
+      <p>A course unit has at least one unit of learning outcomes. Fill in the first one here.</p>
+      <TextField label="Name of the unit" name="outcomeUnitName" />
+      <NumberField label="Credits of the unit" name="outcomeUnitCredits" />
+    </AddForm>
+  );
+}
