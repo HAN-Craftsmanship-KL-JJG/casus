@@ -107,6 +107,8 @@ nav {
 }
 
 nav a {
+  /* Keeps the hidden text of a tab inside the tab. */
+  position: relative;
   padding: 4px 10px;
   color: var(--text);
   font-weight: 600;
@@ -124,6 +126,15 @@ nav a.active {
 
 .tabs {
   border-bottom: var(--border);
+}
+
+.count {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 2px solid;
+  background: var(--warning);
+  color: var(--text);
+  font-size: 13px;
 }
 
 .heading {

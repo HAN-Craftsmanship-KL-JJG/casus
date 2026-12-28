@@ -112,5 +112,6 @@
   "Skip the menu": "Menü überspringen",
   "Main menu": "Hauptmenü",
   "Parts of the course unit": "Teile des Moduls",
-  "Dark mode": "Dunkelmodus"
+  "Dark mode": "Dunkelmodus",
+  "(problems: {{number}})": "(Probleme: {{number}})"
 }

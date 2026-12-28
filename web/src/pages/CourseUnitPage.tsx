@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { api } from "../api/client";
-import type { Change } from "../api/types";
+import type { Change, CourseUnit } from "../api/types";
 import { useApi } from "../api/useApi";
 import { ActionButton } from "../components/ActionButton";
 import { EditableField } from "../components/EditableField";
@@ -15,6 +15,7 @@ import { PageHeading } from "../components/PageHeading";
 import type { Text } from "../language/i18n";
 import { AssessmentsTab } from "../tabs/AssessmentsTab";
 import { CheckConsistencyTab } from "../tabs/CheckConsistencyTab";
+import { ConsistencyCount } from "../tabs/ConsistencyCount";
 import { GenerateDocumentTab } from "../tabs/GenerateDocumentTab";
 import { LearningOutcomesTab } from "../tabs/LearningOutcomesTab";
 import { LessonsTab } from "../tabs/LessonsTab";
@@ -22,14 +23,22 @@ import { ReusePartTab } from "../tabs/ReusePartTab";
 import { RubricTab } from "../tabs/RubricTab";
 import type { TabProps } from "../tabs/tab";
 
+interface TabItem {
+  path: string;
+  title: Text;
+  Tab: ComponentType<TabProps>;
+  // Shown after the title.
+  Badge?: ComponentType<{ courseUnit: CourseUnit }>;
+}
+
 // A new tab needs one line here and no change in the other tabs (Open/Closed Principle).
-const tabs: { path: string; title: Text; Tab: ComponentType<TabProps> }[] = [
+const tabs: TabItem[] = [
   { path: "learning-outcomes", title: "Learning outcomes", Tab: LearningOutcomesTab },
   { path: "rubric", title: "Rubric", Tab: RubricTab },
   { path: "assessments", title: "Assessments", Tab: AssessmentsTab },
   { path: "lessons", title: "Lessons", Tab: LessonsTab },
   { path: "reuse", title: "Reuse", Tab: ReusePartTab },
-  { path: "consistency", title: "Consistency", Tab: CheckConsistencyTab },
+  { path: "consistency", title: "Consistency", Tab: CheckConsistencyTab, Badge: ConsistencyCount },
   { path: "document", title: "Document", Tab: GenerateDocumentTab },
 ];
 
@@ -53,7 +62,7 @@ export function CourseUnitPage() {
           <>
             <CourseUnitHeading courseUnit={courseUnit} reload={reload} tabTitle={t(active.title)} />
             <nav className="tabs" aria-label={t("Parts of the course unit")}>
-              {tabs.map(({ path, title }) => (
+              {tabs.map(({ path, title, Badge }) => (
                 <Link
                   key={path}
                   to={`/course-units/${encodeURIComponent(code)}/${path}`}
@@ -61,6 +70,7 @@ export function CourseUnitPage() {
                   aria-current={path === active.path}
                 >
                   {t(title)}
+                  {Badge !== undefined && <Badge courseUnit={courseUnit} />}
                 </Link>
               ))}
             </nav>

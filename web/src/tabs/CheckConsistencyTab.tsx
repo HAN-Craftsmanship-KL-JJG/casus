@@ -10,13 +10,17 @@ import { Loaded } from "../components/Loaded";
 import { ViolationList } from "../components/ViolationList";
 import type { TabProps } from "./tab";
 
-export function CheckConsistencyTab({ courseUnit: { code } }: TabProps) {
+export function CheckConsistencyTab({ courseUnit, reload }: TabProps) {
   const { t } = useTranslation();
+  // A new courseUnit starts a new check, so this list and the number on the tab stay equal.
   const load = useCallback(
-    () => api.GET("/api/course-units/{code}/violations", { params: { path: { code } } }),
-    [code],
+    () =>
+      api.GET("/api/course-units/{code}/violations", {
+        params: { path: { code: courseUnit.code } },
+      }),
+    [courseUnit],
   );
-  const { state, reload } = useApi(load);
+  const { state } = useApi(load);
 
   return (
     <>
