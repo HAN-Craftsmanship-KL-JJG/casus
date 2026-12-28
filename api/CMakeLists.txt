@@ -146,6 +146,7 @@ add_executable(icde_tests
     tests/FakeProgrammeRepository.hpp
     tests/application/CheckConsistencyHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
+    tests/application/SharePartHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
     tests/domain/ConsistencyRuleTest.cpp
     tests/domain/CourseUnitTest.cpp

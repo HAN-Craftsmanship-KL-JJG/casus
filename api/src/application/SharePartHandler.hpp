@@ -7,6 +7,8 @@
 
 namespace icde::application {
 
+// Runs UC09. A handler of its own, because another actor uses it than the other
+// handlers (Single Responsibility Principle, K1).
 class SharePartHandler {
 public:
     explicit SharePartHandler(domain::CourseUnitRepository& courseUnits);
