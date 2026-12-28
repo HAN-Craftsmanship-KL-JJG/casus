@@ -34,7 +34,14 @@ public:
         const std::string& newValue
     );
 
+    void removeTemplate(const std::string& templateName);
+
 private:
+    // Throws a NotFoundException when the template does not exist.
+    [[nodiscard]] domain::DocumentTemplatePtr findTemplate(
+        const std::string& templateName
+    ) const;
+
     domain::DocumentTemplateRepository* templates_;
 };
 

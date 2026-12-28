@@ -742,9 +742,11 @@ void registerRoutes(ManageDocumentTemplateController& controller) {
         }
     );
 
+    // Two routes with the same path, each for its own method.
+    const std::string templatePath = "/api/document-templates/{templateName}";
     addRoute(
         drogon::Patch,
-        "/api/document-templates/{templateName}",
+        templatePath,
         {Role::FUNCTIONAL_ADMINISTRATOR},
         [&controller](
             const Request& request,
@@ -753,6 +755,20 @@ void registerRoutes(ManageDocumentTemplateController& controller) {
         ) {
             change(std::move(callback), succeeded, [&] {
                 controller.changeTemplate(templateName, readMessage(request));
+            });
+        }
+    );
+    addRoute(
+        drogon::Delete,
+        templatePath,
+        {Role::FUNCTIONAL_ADMINISTRATOR},
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& templateName
+        ) {
+            change(std::move(callback), deleted, [&] {
+                controller.removeTemplate(templateName);
             });
         }
     );

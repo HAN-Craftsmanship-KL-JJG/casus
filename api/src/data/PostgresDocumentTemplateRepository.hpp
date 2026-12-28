@@ -34,6 +34,7 @@ public:
         const std::string& oldLayout,
         const std::string& newLayout
     ) override;
+    void remove(const domain::DocumentTemplate& documentTemplate) override;
 
 private:
     drogon::orm::DbClientPtr database_;

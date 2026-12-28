@@ -136,4 +136,13 @@ bool PostgresDocumentTemplateRepository::changeLayout(
     return result.affectedRows() == 1;
 }
 
+void PostgresDocumentTemplateRepository::remove(
+    const domain::DocumentTemplate& documentTemplate
+) {
+    database_->execSqlSync(
+        "DELETE FROM document_template WHERE name = $1",
+        documentTemplate.name()
+    );
+}
+
 } // namespace icde::data

@@ -39,4 +39,10 @@ void ManageDocumentTemplateController::changeTemplate(
     ));
 }
 
+void ManageDocumentTemplateController::removeTemplate(
+    const std::string& templateName
+) {
+    handler_->removeTemplate(templateName);
+}
+
 } // namespace icde::rest

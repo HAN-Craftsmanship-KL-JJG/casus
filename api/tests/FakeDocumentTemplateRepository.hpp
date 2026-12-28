@@ -49,6 +49,12 @@ public:
         return oldLayout == storedLayout;
     }
 
+    void remove(const domain::DocumentTemplate& documentTemplate) override {
+        std::erase_if(templates_, [&documentTemplate](const auto& item) {
+            return item->name() == documentTemplate.name();
+        });
+    }
+
     static constexpr const char* storedLayout = "#set text(size: 11pt)";
 
 private:
