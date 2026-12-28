@@ -37,7 +37,7 @@ The [Glossary](12-glossary.md#dutch-terms) gives the Dutch nouns of the case.
 | assessment plan | no concept | The collection of assessments. |
 | teaching week | attribute | A week number without properties of its own. |
 | developer, coordinator, administrator, guest | no concept | Roles of actors, not domain knowledge. |
-| course unit description, assessment form | no concept | Output of UC06, not stored. |
+| course unit description, assessment form | no concept | Output of UC06, not stored (A9). |
 | PDF, Word | no concept | File type that the user chooses in UC06. |
 | student, grade | no concept | ICDE records no grades. |
 | inconsistency, coverage overview | no concept | Output of UC05 and UC08. |
@@ -160,6 +160,8 @@ These classes have no table:
 - Rubric and Planning, because a course unit has exactly one of each (K9).
   The dimensions, lessons and assessments point to the course unit itself.
 - Violation and Coverage, because ICDE determines them again for each question.
+
+A generated document has no table either, because ICDE makes it again for each request (A9).
 
 ### From class to table
 
