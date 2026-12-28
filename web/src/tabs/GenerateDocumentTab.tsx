@@ -1,6 +1,7 @@
 // Pattern: uses Gateway.
 // UC06: a PDF or Word document of a course unit.
 import { type SubmitEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { call } from "../api/call";
 import { api } from "../api/client";
@@ -26,15 +27,16 @@ const fileTypes = [
 const loadTemplates = () => api.GET("/api/document-templates");
 
 export function GenerateDocumentTab({ courseUnit }: TabProps) {
+  const { t } = useTranslation();
   const { state } = useApi(loadTemplates);
 
   return (
     <>
-      <h2>Generate a document</h2>
+      <h2>{t("Generate a document")}</h2>
       <Loaded state={state}>
         {(templates) =>
           templates.length === 0 ? (
-            <p>There are no templates yet.</p>
+            <p>{t("There are no templates yet.")}</p>
           ) : (
             <DocumentForm code={courseUnit.code} templates={templates} />
           )
@@ -50,6 +52,7 @@ interface DocumentFormProps {
 }
 
 function DocumentForm({ code, templates }: DocumentFormProps) {
+  const { t } = useTranslation();
   const [template, setTemplate] = useState(templates[0]);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -77,7 +80,7 @@ function DocumentForm({ code, templates }: DocumentFormProps) {
   return (
     <form onSubmit={(event) => void submit(event)}>
       <label>
-        Template
+        {t("Template")}
         <select
           value={template.name}
           onChange={(event) => {
@@ -92,14 +95,14 @@ function DocumentForm({ code, templates }: DocumentFormProps) {
       {/* The key clears the checked boxes when the template changes. */}
       <CheckboxGroup
         key={template.name}
-        label="Parts (no choice means all)"
+        label={t("Parts (no choice means all)")}
         name="parts"
         options={template.parts.map((part) => ({ value: part, text: part }))}
       />
-      <Select label="File type" name="fileType" options={fileTypes} />
+      <Select label={t("File type")} name="fileType" options={fileTypes} />
       {message !== null && <Message>{message}</Message>}
       <button type="submit" className="primary">
-        Generate document
+        {t("Generate document")}
       </button>
     </form>
   );

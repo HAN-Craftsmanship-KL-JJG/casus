@@ -9,7 +9,8 @@ export function ViolationList({ violations }: { violations: Violation[] }) {
   }
   return (
     <Message>
-      <ul>
+      {/* The server gives its messages in English only. This tells a screen reader so. */}
+      <ul lang="en">
         {violations.map(({ rule, message }) => (
           <li key={rule + message}>
             <strong>{rule}</strong> {message}

@@ -1,9 +1,11 @@
 // Pattern: uses Gateway.
 // The menu, the logged-in user and the version around every screen.
+import { useTranslation } from "react-i18next";
 import { NavLink, Route, Routes } from "react-router";
 
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
+import { LanguageChoice } from "./components/LanguageChoice";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
@@ -18,18 +20,21 @@ const logoutUrl =
   "/oauth2/sign_out?rd=" + encodeURIComponent("https://auth.icde.nl/api/oidc/end-session");
 
 export function App() {
+  const { t } = useTranslation();
+
   return (
     <>
       <header>
         <strong>ICDE</strong>
         <nav>
           <NavLink to="/" end>
-            Course units
+            {t("Course units")}
           </NavLink>
-          <NavLink to="/coverage">Coverage</NavLink>
-          <NavLink to="/document-templates">Document templates</NavLink>
+          <NavLink to="/coverage">{t("Coverage")}</NavLink>
+          <NavLink to="/document-templates">{t("Document templates")}</NavLink>
         </nav>
         <Login />
+        <LanguageChoice />
       </header>
       <main>
         <Routes>
@@ -37,7 +42,7 @@ export function App() {
           <Route path="/course-units/:code/:tab?" element={<CourseUnitPage />} />
           <Route path="/coverage" element={<ViewCoveragePage />} />
           <Route path="/document-templates" element={<DocumentTemplatesPage />} />
-          <Route path="*" element={<p>This page does not exist.</p>} />
+          <Route path="*" element={<p>{t("This page does not exist.")}</p>} />
         </Routes>
       </main>
       <Version />
@@ -48,22 +53,24 @@ export function App() {
 // This fails when the login has expired, and always with `docker compose up` on a laptop.
 // See docs/login.md.
 function Login() {
+  const { t } = useTranslation();
   const { state } = useApi(loadUser);
 
   if (state.kind === "loading") {
     return null;
   }
   if (state.kind === "failed") {
-    return <span>Not logged in</span>;
+    return <span>{t("Not logged in")}</span>;
   }
   return (
     <span>
-      {state.data.name} <a href={logoutUrl}>log out</a>
+      {state.data.name} <a href={logoutUrl}>{t("log out")}</a>
     </span>
   );
 }
 
 function Version() {
+  const { t } = useTranslation();
   const { state } = useApi(loadStatus);
 
   if (state.kind === "loading") {
@@ -73,7 +80,7 @@ function Version() {
     <footer>
       {state.kind === "loaded"
         ? `${state.data.name} ${state.data.version}`
-        : "The application server does not answer."}
+        : t("The application server does not answer.")}
     </footer>
   );
 }

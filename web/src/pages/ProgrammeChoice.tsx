@@ -1,6 +1,7 @@
 // Pattern: uses Gateway.
 // A list to choose a programme from, above the content for that programme.
 import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { api } from "../api/client";
 import { useApi } from "../api/useApi";
@@ -13,13 +14,14 @@ interface ProgrammeChoiceProps {
 }
 
 export function ProgrammeChoice({ children }: ProgrammeChoiceProps) {
+  const { t } = useTranslation();
   const { state } = useApi(loadProgrammes);
 
   return (
     <Loaded state={state}>
       {(programmes) =>
         programmes.length === 0 ? (
-          <p>There are no programmes yet.</p>
+          <p>{t("There are no programmes yet.")}</p>
         ) : (
           <ProgrammeSelect names={programmes.map(({ name }) => name)}>{children}</ProgrammeSelect>
         )
@@ -29,12 +31,13 @@ export function ProgrammeChoice({ children }: ProgrammeChoiceProps) {
 }
 
 function ProgrammeSelect({ names, children }: ProgrammeChoiceProps & { names: string[] }) {
+  const { t } = useTranslation();
   const [chosen, setChosen] = useState(names[0]);
 
   return (
     <>
       <label className="inline">
-        Programme
+        {t("Programme")}
         <select
           value={chosen}
           onChange={(event) => {
