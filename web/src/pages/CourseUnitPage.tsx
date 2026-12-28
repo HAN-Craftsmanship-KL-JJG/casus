@@ -10,6 +10,7 @@ import { ActionButton } from "../components/ActionButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
 import { AssessmentsTab } from "../tabs/AssessmentsTab";
+import { CheckConsistencyTab } from "../tabs/CheckConsistencyTab";
 import { LearningOutcomesTab } from "../tabs/LearningOutcomesTab";
 import { LessonsTab } from "../tabs/LessonsTab";
 import { RubricTab } from "../tabs/RubricTab";
@@ -21,6 +22,7 @@ const tabs: { path: string; title: string; Tab: ComponentType<TabProps> }[] = [
   { path: "rubric", title: "Rubric", Tab: RubricTab },
   { path: "assessments", title: "Assessments", Tab: AssessmentsTab },
   { path: "lessons", title: "Lessons", Tab: LessonsTab },
+  { path: "consistency", title: "Consistency", Tab: CheckConsistencyTab },
 ];
 
 export function CourseUnitPage() {
