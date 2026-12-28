@@ -107,6 +107,8 @@ add_library(data
     src/data/CourseUnitLoader.hpp
     src/data/PostgresCourseUnitRepository.cpp
     src/data/PostgresCourseUnitRepository.hpp
+    src/data/PostgresDocumentTemplateRepository.cpp
+    src/data/PostgresDocumentTemplateRepository.hpp
     src/data/PostgresProgrammeRepository.cpp
     src/data/PostgresProgrammeRepository.hpp
     src/data/transaction.cpp
@@ -175,7 +177,9 @@ gtest_discover_tests(icde_tests)
 
 # The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
 # A program of their own, because only they link data.
-add_executable(icde_integration_tests tests/data/PostgresCourseUnitRepositoryTest.cpp)
+add_executable(icde_integration_tests
+    tests/data/PostgresCourseUnitRepositoryTest.cpp
+    tests/data/PostgresDocumentTemplateRepositoryTest.cpp)
 target_link_libraries(icde_integration_tests PRIVATE application data GTest::gtest_main)
 # One test at a time, because they use the same rows.
 gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)
