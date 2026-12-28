@@ -1,7 +1,7 @@
 // Pattern: uses Gateway.
 // The menu, the logged-in user and the version around every screen.
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router";
+import { Link, NavLink, Route, Routes, useLocation, useMatch } from "react-router";
 
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
@@ -14,6 +14,7 @@ import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
 import { DocumentTemplatesPage } from "./pages/DocumentTemplatesPage";
+import { programmeUrl } from "./pages/urls";
 
 // useApi needs the same function on every render. Inside a component these would be new ones.
 const loadStatus = () => api.GET("/api/status");
@@ -43,8 +44,13 @@ export function App() {
       <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<CourseUnitsPage />} />
-          <Route path="/course-units/:code/:tab?" element={<CourseUnitPage />} />
           <Route path="/coverage" element={<ViewCoveragePage />} />
+          <Route path="/programmes/:programmeName/course-units" element={<CourseUnitsPage />} />
+          <Route
+            path="/programmes/:programmeName/course-units/:code/:tab?"
+            element={<CourseUnitPage />}
+          />
+          <Route path="/programmes/:programmeName/coverage" element={<ViewCoveragePage />} />
           <Route path="/document-templates" element={<DocumentTemplatesPage />} />
           <Route path="*" element={<PageHeading>{t("This page does not exist.")}</PageHeading>} />
         </Routes>
@@ -59,16 +65,27 @@ function MainMenu() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const navRef = useScrollToActive(pathname);
-  // A course unit has its own path, but belongs to this item of the menu.
-  // So this item is a Link, because a NavLink only knows its own path.
-  const isCourseUnits = pathname === "/" || pathname.startsWith("/course-units/");
+  const { programmeName, page } = useMatch("/programmes/:programmeName/:page/*")?.params ?? {};
+  // The menu keeps the chosen programme.
+  // Without one, these two addresses go to the first programme, see ProgrammeChoice.
+  const courseUnitsUrl =
+    programmeName === undefined ? "/" : programmeUrl(programmeName, "course-units");
+  const coverageUrl =
+    programmeName === undefined ? "/coverage" : programmeUrl(programmeName, "coverage");
+  // The page of a course unit also belongs to this item of the menu.
+  // A NavLink to "/" does not know that, so this item is a Link.
+  const isCourseUnits = pathname === "/" || page === "course-units";
 
   return (
     <nav ref={navRef} aria-label={t("Main menu")}>
-      <Link to="/" className={isCourseUnits ? "active" : ""} aria-current={isCourseUnits}>
+      <Link
+        to={courseUnitsUrl}
+        className={isCourseUnits ? "active" : ""}
+        aria-current={isCourseUnits}
+      >
         {t("Course units")}
       </Link>
-      <NavLink to="/coverage">{t("Coverage")}</NavLink>
+      <NavLink to={coverageUrl}>{t("Coverage")}</NavLink>
       <NavLink to="/document-templates">{t("Document templates")}</NavLink>
     </nav>
   );

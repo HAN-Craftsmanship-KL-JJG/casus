@@ -23,6 +23,7 @@ import { LessonsTab } from "../tabs/LessonsTab";
 import { ReusePartTab } from "../tabs/ReusePartTab";
 import { RubricTab } from "../tabs/RubricTab";
 import type { TabProps } from "../tabs/tab";
+import { courseUnitUrl, programmeUrl } from "./urls";
 
 interface TabItem {
   path: string;
@@ -45,8 +46,8 @@ const tabs: TabItem[] = [
 
 export function CourseUnitPage() {
   const { t } = useTranslation();
-  // The route always has a code. The type of useParams does not know that.
-  const { code = "", tab } = useParams();
+  // The route always has a programme and a code. The type of useParams does not know that.
+  const { programmeName = "", code = "", tab } = useParams();
   const load = useCallback(
     () => api.GET("/api/course-units/{code}", { params: { path: { code } } }),
     [code],
@@ -61,8 +62,13 @@ export function CourseUnitPage() {
       <Loaded state={state}>
         {(courseUnit) => (
           <>
-            <CourseUnitHeading courseUnit={courseUnit} reload={reload} tabTitle={t(active.title)} />
-            <Tabs courseUnit={courseUnit} active={active} />
+            <CourseUnitHeading
+              programmeName={programmeName}
+              courseUnit={courseUnit}
+              reload={reload}
+              tabTitle={t(active.title)}
+            />
+            <Tabs programmeName={programmeName} courseUnit={courseUnit} active={active} />
             <active.Tab courseUnit={courseUnit} reload={reload} />
           </>
         )}
@@ -71,7 +77,13 @@ export function CourseUnitPage() {
   );
 }
 
-function Tabs({ courseUnit, active }: { courseUnit: CourseUnit; active: TabItem }) {
+interface TabsProps {
+  programmeName: string;
+  courseUnit: CourseUnit;
+  active: TabItem;
+}
+
+function Tabs({ programmeName, courseUnit, active }: TabsProps) {
   const { t } = useTranslation();
   const navRef = useScrollToActive(active.path);
 
@@ -80,7 +92,7 @@ function Tabs({ courseUnit, active }: { courseUnit: CourseUnit; active: TabItem 
       {tabs.map((item) => (
         <Link
           key={item.path}
-          to={`/course-units/${encodeURIComponent(courseUnit.code)}/${item.path}`}
+          to={`${courseUnitUrl(programmeName, courseUnit.code)}/${item.path}`}
           className={item === active ? "active" : ""}
           aria-current={item === active}
         >
@@ -92,7 +104,14 @@ function Tabs({ courseUnit, active }: { courseUnit: CourseUnit; active: TabItem 
   );
 }
 
-function CourseUnitHeading({ courseUnit, reload, tabTitle }: TabProps & { tabTitle: string }) {
+type CourseUnitHeadingProps = TabProps & { programmeName: string; tabTitle: string };
+
+function CourseUnitHeading({
+  programmeName,
+  courseUnit,
+  reload,
+  tabTitle,
+}: CourseUnitHeadingProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = { path: { code: courseUnit.code } };
@@ -105,7 +124,7 @@ function CourseUnitHeading({ courseUnit, reload, tabTitle }: TabProps & { tabTit
           subject={courseUnit.code}
           confirm={t("Remove {{code}} with all its parts?", { code: courseUnit.code })}
           send={() => api.DELETE("/api/course-units/{code}", { params })}
-          onDone={() => navigate("/")}
+          onDone={() => navigate(programmeUrl(programmeName, "course-units"))}
         >
           {t("Remove")}
         </ActionButton>

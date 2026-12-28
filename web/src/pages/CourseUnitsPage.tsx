@@ -13,8 +13,7 @@ import { Loaded } from "../components/Loaded";
 import { PageHeading } from "../components/PageHeading";
 import { Table } from "../components/Table";
 import { ProgrammeChoice } from "./ProgrammeChoice";
-
-const courseUnitUrl = (code: string) => `/course-units/${encodeURIComponent(code)}`;
+import { courseUnitUrl } from "./urls";
 
 export function CourseUnitsPage() {
   const { t } = useTranslation();
@@ -22,7 +21,7 @@ export function CourseUnitsPage() {
   return (
     <>
       <PageHeading>{t("Course units")}</PageHeading>
-      <ProgrammeChoice>
+      <ProgrammeChoice page="course-units">
         {/* Without the key, the list of the previous programme stays up while loading. */}
         {(name) => <CourseUnitList key={name} programmeName={name} />}
       </ProgrammeChoice>
@@ -51,7 +50,7 @@ function CourseUnitList({ programmeName }: { programmeName: string }) {
             rows={courseUnits.map(({ code, name, credits, numberOfWeeks }) => (
               <tr key={code}>
                 <td>
-                  <Link to={courseUnitUrl(code)}>{code}</Link>
+                  <Link to={courseUnitUrl(programmeName, code)}>{code}</Link>
                 </td>
                 <td>{name}</td>
                 <td>{credits}</td>
@@ -91,7 +90,7 @@ function AddCourseUnit({ programmeName }: { programmeName: string }) {
     <AddForm
       title={t("Add a course unit")}
       send={add}
-      onSaved={(code) => navigate(courseUnitUrl(code))}
+      onSaved={(code) => navigate(courseUnitUrl(programmeName, code))}
     >
       <TextField label={t("Code")} name="code" />
       <TextField label={t("Name")} name="name" />
