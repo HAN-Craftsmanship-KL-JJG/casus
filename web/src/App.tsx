@@ -9,6 +9,7 @@ import { DarkModeButton } from "./components/DarkModeButton";
 import { LanguageChoice } from "./components/LanguageChoice";
 import { PageHeading } from "./components/PageHeading";
 import { StatusMessage } from "./components/StatusMessage";
+import { useScrollToActive } from "./components/useScrollToActive";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
@@ -24,10 +25,6 @@ const logoutUrl =
 
 export function App() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
-  // A course unit has its own path, but belongs to this item of the menu.
-  // So this item is a Link, because a NavLink only knows its own path.
-  const isCourseUnits = pathname === "/" || pathname.startsWith("/course-units/");
 
   return (
     <>
@@ -36,13 +33,7 @@ export function App() {
       </a>
       <header>
         <strong>ICDE</strong>
-        <nav aria-label={t("Main menu")}>
-          <Link to="/" className={isCourseUnits ? "active" : ""} aria-current={isCourseUnits}>
-            {t("Course units")}
-          </Link>
-          <NavLink to="/coverage">{t("Coverage")}</NavLink>
-          <NavLink to="/document-templates">{t("Document templates")}</NavLink>
-        </nav>
+        <MainMenu />
         <div className="settings">
           <LanguageChoice />
           <DarkModeButton />
@@ -61,6 +52,25 @@ export function App() {
       <Version />
       <StatusMessage />
     </>
+  );
+}
+
+function MainMenu() {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const navRef = useScrollToActive(pathname);
+  // A course unit has its own path, but belongs to this item of the menu.
+  // So this item is a Link, because a NavLink only knows its own path.
+  const isCourseUnits = pathname === "/" || pathname.startsWith("/course-units/");
+
+  return (
+    <nav ref={navRef} aria-label={t("Main menu")}>
+      <Link to="/" className={isCourseUnits ? "active" : ""} aria-current={isCourseUnits}>
+        {t("Course units")}
+      </Link>
+      <NavLink to="/coverage">{t("Coverage")}</NavLink>
+      <NavLink to="/document-templates">{t("Document templates")}</NavLink>
+    </nav>
   );
 }
 

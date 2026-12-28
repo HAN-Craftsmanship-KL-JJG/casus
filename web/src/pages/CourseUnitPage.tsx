@@ -12,6 +12,7 @@ import { ActionButton } from "../components/ActionButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
 import { PageHeading } from "../components/PageHeading";
+import { useScrollToActive } from "../components/useScrollToActive";
 import type { Text } from "../language/i18n";
 import { AssessmentsTab } from "../tabs/AssessmentsTab";
 import { CheckConsistencyTab } from "../tabs/CheckConsistencyTab";
@@ -61,24 +62,33 @@ export function CourseUnitPage() {
         {(courseUnit) => (
           <>
             <CourseUnitHeading courseUnit={courseUnit} reload={reload} tabTitle={t(active.title)} />
-            <nav className="tabs" aria-label={t("Parts of the course unit")}>
-              {tabs.map(({ path, title, Badge }) => (
-                <Link
-                  key={path}
-                  to={`/course-units/${encodeURIComponent(code)}/${path}`}
-                  className={path === active.path ? "active" : ""}
-                  aria-current={path === active.path}
-                >
-                  {t(title)}
-                  {Badge !== undefined && <Badge courseUnit={courseUnit} />}
-                </Link>
-              ))}
-            </nav>
+            <Tabs courseUnit={courseUnit} active={active} />
             <active.Tab courseUnit={courseUnit} reload={reload} />
           </>
         )}
       </Loaded>
     </>
+  );
+}
+
+function Tabs({ courseUnit, active }: { courseUnit: CourseUnit; active: TabItem }) {
+  const { t } = useTranslation();
+  const navRef = useScrollToActive(active.path);
+
+  return (
+    <nav ref={navRef} className="tabs" aria-label={t("Parts of the course unit")}>
+      {tabs.map((item) => (
+        <Link
+          key={item.path}
+          to={`/course-units/${encodeURIComponent(courseUnit.code)}/${item.path}`}
+          className={item === active ? "active" : ""}
+          aria-current={item === active}
+        >
+          {t(item.title)}
+          {item.Badge !== undefined && <item.Badge courseUnit={courseUnit} />}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

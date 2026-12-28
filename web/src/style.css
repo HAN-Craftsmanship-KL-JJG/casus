@@ -137,6 +137,14 @@ nav a.active {
   font-size: 13px;
 }
 
+.count.loading {
+  visibility: hidden;
+}
+
+.count.loading::before {
+  content: "0";
+}
+
 .heading {
   display: flex;
   flex-wrap: wrap;
@@ -161,7 +169,6 @@ dd {
   margin: 0;
 }
 
-/* A wide table scrolls by itself, so the page never does. */
 /* A table that is wider than the screen scrolls in its own box. */
 .table-box {
   overflow-x: auto;
@@ -366,6 +373,8 @@ summary.add:hover {
 
 form {
   display: grid;
+  /* Without the 0, a list with a long text makes the form wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   max-width: 560px;
   margin-top: 12px;
@@ -384,6 +393,7 @@ form > button {
 
 label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
@@ -415,4 +425,173 @@ fieldset {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A phone. These rules come last, so they win from the ones above. */
+@media (width <= 640px) {
+  header,
+  main,
+  footer {
+    padding: 12px 16px;
+  }
+
+  header {
+    gap: 8px 16px;
+  }
+
+  header strong {
+    flex: 1;
+  }
+
+  /* The menu gets a line of its own, below the icons and the user. */
+  header nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  /* One line up to the edges of the screen, which the user can swipe. */
+  nav {
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 0 6px;
+    overflow-x: auto;
+  }
+
+  nav a {
+    flex: none;
+    padding: 8px 10px;
+    /* The box that scrolls cuts off an outline outside the link. */
+    outline-offset: -3px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  .heading {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .heading h1 {
+    margin-bottom: 0;
+  }
+
+  /* Lets a long word in the heading break, instead of making the page wider. */
+  .heading > :first-child {
+    min-width: 0;
+  }
+
+  /* The text of this button lines up with the edge, because it has no border. */
+  .heading > .danger {
+    margin-right: -12px;
+  }
+
+  /* The name on the first line, and the two numbers next to each other. */
+  .summary {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+  }
+
+  .summary > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Each row of a table becomes a card. Table.tsx gives the headings of the columns. */
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr {
+    display: block;
+  }
+
+  tr {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: var(--border);
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0 12px;
+    align-items: baseline;
+    padding: 4px 0;
+    border: 0;
+  }
+
+  td::before {
+    color: var(--muted);
+    font-size: 14px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  td > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  td > .editable {
+    justify-self: stretch;
+    padding-block: 4px;
+  }
+
+  td:empty {
+    display: none;
+  }
+
+  tr.gap {
+    background: var(--warning);
+  }
+
+  .gap td::before {
+    color: inherit;
+  }
+
+  .actions button {
+    padding: 6px 12px;
+  }
+
+  .actions button.danger {
+    padding-inline: 4px;
+  }
+
+  /* Lines the icon up with the other values, because this button has no border. */
+  .actions button.danger:first-child {
+    margin-left: -6px;
+  }
+
+  td:nth-child(1)::before {
+    content: var(--label-1);
+  }
+
+  td:nth-child(2)::before {
+    content: var(--label-2);
+  }
+
+  td:nth-child(3)::before {
+    content: var(--label-3);
+  }
+
+  td:nth-child(4)::before {
+    content: var(--label-4);
+  }
+
+  td:nth-child(5)::before {
+    content: var(--label-5);
+  }
+
+  td:nth-child(6)::before {
+    content: var(--label-6);
+  }
+
+  td:nth-child(7)::before {
+    content: var(--label-7);
+  }
 }
