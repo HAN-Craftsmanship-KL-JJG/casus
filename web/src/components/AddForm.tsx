@@ -11,12 +11,14 @@ import { announceSaved } from "./StatusMessage";
 
 interface AddFormProps<T> {
   title: string;
+  // For a form next to a more important one.
+  secondary?: boolean;
   children: ReactNode;
   send: (form: FormValues) => ApiCall<T>;
   onSaved: (data: T) => unknown;
 }
 
-export function AddForm<T>({ title, children, send, onSaved }: AddFormProps<T>) {
+export function AddForm<T>({ title, secondary = false, children, send, onSaved }: AddFormProps<T>) {
   const { t } = useTranslation();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -37,7 +39,7 @@ export function AddForm<T>({ title, children, send, onSaved }: AddFormProps<T>) 
 
   return (
     <details>
-      <summary>{title}</summary>
+      <summary className={secondary ? "add" : "add primary"}>{title}</summary>
       <form onSubmit={(event) => void submit(event)}>
         {children}
         {message !== null && <Message>{message}</Message>}

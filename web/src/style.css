@@ -107,6 +107,8 @@ nav {
 }
 
 nav a {
+  /* Keeps the hidden text of a tab inside the tab. */
+  position: relative;
   padding: 4px 10px;
   color: var(--text);
   font-weight: 600;
@@ -124,6 +126,15 @@ nav a.active {
 
 .tabs {
   border-bottom: var(--border);
+}
+
+.count {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 2px solid;
+  background: var(--warning);
+  color: var(--text);
+  font-size: 13px;
 }
 
 .heading {
@@ -151,9 +162,13 @@ dd {
 }
 
 /* A wide table scrolls by itself, so the page never does. */
-table {
-  display: block;
+/* A table that is wider than the screen scrolls in its own box. */
+.table-box {
   overflow-x: auto;
+}
+
+table {
+  width: 100%;
   border-collapse: collapse;
 }
 
@@ -194,12 +209,28 @@ button {
   cursor: pointer;
 }
 
-button.primary {
+.primary {
   background: var(--accent);
   color: var(--background);
 }
 
-button:hover {
+/* An action that cannot be undone. It stands out less than the other buttons, by its border,
+   and differs by its colour and icon. */
+button.danger {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.danger .icon {
+  width: 16px;
+  height: 16px;
+}
+
+button:hover,
+button.danger:hover {
   background: var(--text);
   color: var(--background);
 }
@@ -305,6 +336,32 @@ details {
 summary {
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Opens a form, and looks like a button. The plus replaces the triangle of the browser.
+   The empty text after the slash keeps a screen reader from reading the plus. */
+summary.add {
+  display: inline-block;
+  padding: 6px 10px;
+  border: var(--border);
+  list-style: none;
+}
+
+summary.add::before {
+  content: "+ " / "";
+}
+
+[open] > summary.add::before {
+  content: "− " / "";
+}
+
+summary.add::-webkit-details-marker {
+  display: none;
+}
+
+summary.add:hover {
+  background: var(--text);
+  color: var(--background);
 }
 
 form {

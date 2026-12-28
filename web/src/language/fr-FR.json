@@ -112,5 +112,6 @@
   "Skip the menu": "Passer le menu",
   "Main menu": "Menu principal",
   "Parts of the course unit": "Éléments de l'unité d'enseignement",
-  "Dark mode": "Mode sombre"
+  "Dark mode": "Mode sombre",
+  "(problems: {{number}})": "(problèmes : {{number}})"
 }

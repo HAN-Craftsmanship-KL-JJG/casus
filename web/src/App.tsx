@@ -1,7 +1,7 @@
 // Pattern: uses Gateway.
 // The menu, the logged-in user and the version around every screen.
 import { useTranslation } from "react-i18next";
-import { NavLink, Route, Routes } from "react-router";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
@@ -24,6 +24,10 @@ const logoutUrl =
 
 export function App() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  // A course unit has its own path, but belongs to this item of the menu.
+  // So this item is a Link, because a NavLink only knows its own path.
+  const isCourseUnits = pathname === "/" || pathname.startsWith("/course-units/");
 
   return (
     <>
@@ -33,9 +37,9 @@ export function App() {
       <header>
         <strong>ICDE</strong>
         <nav aria-label={t("Main menu")}>
-          <NavLink to="/" end>
+          <Link to="/" className={isCourseUnits ? "active" : ""} aria-current={isCourseUnits}>
             {t("Course units")}
-          </NavLink>
+          </Link>
           <NavLink to="/coverage">{t("Coverage")}</NavLink>
           <NavLink to="/document-templates">{t("Document templates")}</NavLink>
         </nav>

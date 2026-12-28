@@ -112,5 +112,6 @@
   "Skip the menu": "Menu overslaan",
   "Main menu": "Hoofdmenu",
   "Parts of the course unit": "Onderdelen van de onderwijseenheid",
-  "Dark mode": "Donkere modus"
+  "Dark mode": "Donkere modus",
+  "(problems: {{number}})": "(problemen: {{number}})"
 }

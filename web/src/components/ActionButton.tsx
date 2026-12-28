@@ -3,6 +3,7 @@
 import { type ReactNode, useState } from "react";
 
 import { type ApiCall, call } from "../api/call";
+import { BinIcon } from "./icons";
 import { Message } from "./Message";
 import { announceSaved } from "./StatusMessage";
 import { useKeepFocus } from "./useKeepFocus";
@@ -12,7 +13,7 @@ interface ActionButtonProps {
   // What the button works on. A screen reader reads it after the text of the button, because
   // "Remove" alone does not tell which row it is.
   subject: string;
-  // Asked before an action that cannot be undone.
+  // Asked before an action that cannot be undone. The button then also looks different.
   confirm?: string;
   send: () => ApiCall<unknown>;
   onDone: () => unknown;
@@ -37,9 +38,16 @@ export function ActionButton({ children, subject, confirm, send, onDone }: Actio
     await onDone();
   }
 
+  const isDanger = confirm !== undefined;
+
   return (
     <>
-      <button type="button" onClick={(event) => void run(event.currentTarget)}>
+      <button
+        type="button"
+        className={isDanger ? "danger" : ""}
+        onClick={(event) => void run(event.currentTarget)}
+      >
+        {isDanger && <BinIcon />}
         {children}
         <span className="visually-hidden"> {subject}</span>
       </button>
