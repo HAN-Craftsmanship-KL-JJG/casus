@@ -70,6 +70,8 @@ The design document is built with the same three tools.
 | clang-tidy | Linter for C++ | Part of Clang, checks the C++ Core Guidelines |
 | clang-format | Formatter for C++ | Part of Clang |
 | ESLint | Linter for TypeScript | Industry standard |
+| ESLint React | ESLint rules for React | Strict ruleset, supports ESLint 10 |
+| jsx-a11y-x | ESLint rules for accessibility | Strict ruleset, supports ESLint 10 |
 | Prettier | Formatter for TypeScript and the OpenAPI contract | Industry standard |
 | Redocly CLI | Linter for the OpenAPI contract | Strict ruleset for OpenAPI 3.1 |
 | lizard | Limits on function complexity, length and parameters | One tool for C++ and TypeScript |
