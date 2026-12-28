@@ -151,9 +151,13 @@ dd {
 }
 
 /* A wide table scrolls by itself, so the page never does. */
-table {
-  display: block;
+/* A table that is wider than the screen scrolls in its own box. */
+.table-box {
   overflow-x: auto;
+}
+
+table {
+  width: 100%;
   border-collapse: collapse;
 }
 
