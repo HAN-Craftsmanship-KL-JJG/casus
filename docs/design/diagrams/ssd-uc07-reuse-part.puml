@@ -9,6 +9,16 @@ hide footbox
 actor ":Course developer" as developer
 participant ":ICDE" as icde
 
+opt remove a reference (1A)
+  developer -> icde : removeReusedPart(courseUnitCode, partId)
+  activate icde
+  alt another part needs the reused part
+    icde --> developer : message: which part needs it (1A2A)
+  else
+    icde --> developer : reference removed
+  end
+  deactivate icde
+end
 developer -> icde : getSharedParts(courseUnitCode)
 activate icde
 icde --> developer : shared parts

@@ -257,8 +257,9 @@ Exceptional flows:
   or as a copy.
   Only a lesson or assessment can be copied.
   A learning outcome or rubric stays a reference, so each course unit uses the same version.
-- Preconditions: There is at least one shared part that the course unit does not contain yet.
+- Preconditions: There is at least one shared part.
 - Postconditions on success: The course unit contains the chosen part, as a reference or as a copy.
+  After flow 1A, the course unit no longer contains the reused part.
 - Postconditions on failure: The course unit has not changed.
 
 Main success scenario:
@@ -272,6 +273,11 @@ Main success scenario:
 
 Alternate flows:
 
+- 1A. [The developer wants to remove a reused part from the course unit]
+  - 1A1. The developer chooses the reused part and confirms.
+  - 1A2. The system removes the reference.
+    The part stays in its own course unit.
+  - 1A3. End of use case.
 - 3A. [The developer wants to adapt a lesson or assessment to their own course unit]
   - 3A1. The developer chooses a copy.
   - 3A2. The system includes a copy, which no longer depends on the original.
@@ -280,6 +286,9 @@ Alternate flows:
 
 Exceptional flows:
 
+- 1A2A. [Another part of the course unit needs the reused part]
+  - 1A2A1. The system reports which part needs it, and keeps the reference.
+  - 1A2A2. End of use case.
 - 3A2A. [The week of the copy is outside the duration of the own course unit]
   - 3A2A1. The system reports which week is invalid and includes no copy [BR11, BR14].
   - 3A2A2. Go to step 2.

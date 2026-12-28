@@ -512,7 +512,7 @@ Choice: split CourseUnit by task, with the behaviour next to the data.
 
 Rubric and Planning are Pure Fabrication: the domain model does not have them.
 Their names do come from the case: the rubric of a course unit and the assessment plan.
-CourseUnit now has 10 operations, Rubric 9 and Planning 10.
+CourseUnit now has 10 operations, Rubric 10 and Planning 10.
 
 Consequence: the domain model has one association reuses to CourseUnitPart.
 The design splits it into a list per kind, in the class that manages that kind.
@@ -550,6 +550,29 @@ Consequences:
 - ICDE checks at the moment of reuse.
   A reference shows each later change of the original (BR6), and such a change can still break a
   rule.
+
+### K11 Remove a reference
+
+Problem: a developer reuses a part by mistake, or does not need it any more.
+The reference also stops the owner from removing the part (BR13).
+
+Alternative: a reference is permanent.
+Then one mistake blocks two course units.
+
+Choice: ReusePartHandler.removeReusedPart removes the reference (UC07, 1A).
+The part stays in its own course unit.
+
+- The path is the same as for reusing:
+  `DELETE /api/course-units/{code}/reused-parts/{partId}`.
+- CourseUnit.remove already searches the reused parts, and checks the same rules as for an own part.
+  It refuses to remove the only learning outcome of a criterion.
+- CourseUnitRepository.removeReusedPart removes the reference, and the links from own parts of the
+  course unit to the reused part.
+  Those links also go when a developer removes an own part, and UC05 reports what is missing.
+- CourseUnit.remove refuses a dimension when a reused lesson or assessment uses its criteria.
+  Those links belong to the other course unit (BR7).
+  The developer first removes the reference to that lesson or assessment.
+  Rubric.getCriteriaOf gives the criteria of the dimension (Information Expert).
 
 ## Choices for the sequence diagrams
 
