@@ -64,10 +64,10 @@ the data is consistent afterwards.
 | UC02 | Manage learning outcomes | Course developer | yes | high |
 | UC03 | Manage assessment criteria | Course developer | yes | high |
 | UC04 | Manage lesson plan | Course developer | yes | high |
-| UC05 | Check consistency of course unit | Course developer | no | highest |
-| UC06 | Generate document | Course developer | no | high |
+| UC05 | Check consistency of course unit | Course developer, guest | no | highest |
+| UC06 | Generate document | Course developer, guest | no | high |
 | UC07 | Reuse shared part | Course developer | no | medium |
-| UC08 | View coverage overview | Programme coordinator | no | high |
+| UC08 | View coverage overview | Programme coordinator, guest | no | high |
 | UC09 | Share course unit part | Programme coordinator | no | medium |
 | UC10 | Manage document template | Functional administrator | yes | medium |
 | UC11 | Manage assessment plan | Course developer | yes | high |
@@ -103,7 +103,7 @@ They add no value in this diagram.
 #### No use case Log in
 
 Logging in has no value of its own for the user, so it is not an elementary business process.
-A logged-in user is a precondition of each use case.
+A logged-in user with the role of the primary actor is a precondition of each use case.
 
 #### No use case for working together
 
@@ -174,9 +174,10 @@ Validation rules:
 
 ### UC05 Check consistency of course unit
 
-- Primary actor: Course developer.
+- Primary actor: Course developer or guest.
 - Stakeholders and interests:
   - Course developer: wants to see mistakes in the design early, without counting by hand.
+  - Guest: wants to judge the quality of a course unit without changing it.
   - Student: wants the lessons to prepare for each assessment criterion.
 - Cross references: BR1 to BR5.
 - Brief description: The system checks a course unit against the consistency rules and shows each
@@ -207,9 +208,10 @@ Exceptional flows:
 
 ### UC06 Generate document
 
-- Primary actor: Course developer.
+- Primary actor: Course developer or guest.
 - Stakeholders and interests:
   - Course developer: wants a document without typing the data again.
+  - Guest: wants to read the course unit outside ICDE.
   - Functional administrator: wants to change the template without touching the content.
 - Cross references: BR12, UC10 provides the templates.
 - Brief description: The system uses a template to make a PDF or Word document from the chosen data
@@ -287,9 +289,10 @@ Exceptional flows:
 
 ### UC08 View coverage overview
 
-- Primary actor: Programme coordinator.
+- Primary actor: Programme coordinator or guest.
 - Stakeholders and interests:
   - Programme coordinator: wants to see if the programme covers each learning outcome well enough.
+  - Guest: wants to see the gaps in the programme without changing it.
   - Course developer: wants to know which learning outcomes need more teaching.
 - Cross references: BR1, BR3, BR4.
 - Brief description: The system shows for each learning outcome of a programme how many criteria,

@@ -36,7 +36,7 @@ The [Glossary](12-glossary.md#dutch-terms) gives the Dutch nouns of the case.
 | rubric | no concept | A dimension with criteria and levels. |
 | assessment plan | no concept | The collection of assessments. |
 | teaching week | attribute | A week number without properties of its own. |
-| developer, coordinator, administrator | no concept | Roles of actors, not domain knowledge. |
+| developer, coordinator, administrator, guest | no concept | Roles of actors, not domain knowledge. |
 | course unit description, assessment form | no concept | Output of UC06, not stored. |
 | PDF, Word | no concept | File type that the user chooses in UC06. |
 | student, grade | no concept | ICDE records no grades. |
@@ -279,6 +279,8 @@ An error from a lower layer does not leak to the layers above.
 | Error | Status code |
 | --- | --- |
 | The JSON message is invalid | 400 |
+| The request has no login | 401 |
+| The user does not have a role for the operation (C1) | 403 |
 | The course unit or the part does not exist | 404 |
 | CourseUnitRepository.changeField returns false (K8) | 409 |
 | An InvalidInputException, with the message in the answer | 422 |

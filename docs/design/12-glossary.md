@@ -40,9 +40,10 @@ The design and the code use one English name for each of them.
 | Consistentieregel | Consistency rule | `ConsistencyRule` |
 | Overtreding | Violation | `Violation` |
 | Dekking | Coverage | `Coverage` |
-| Onderwijsontwikkelaar | Course developer | |
-| Opleidingscoördinator | Programme coordinator | |
-| Functioneel beheerder | Functional administrator | |
+| Onderwijsontwikkelaar | Course developer | `COURSE_DEVELOPER` |
+| Opleidingscoördinator | Programme coordinator | `PROGRAMME_COORDINATOR` |
+| Functioneel beheerder | Functional administrator | `FUNCTIONAL_ADMINISTRATOR` |
+| Gast | Guest | `GUEST` |
 
 ## Abbreviations
 
