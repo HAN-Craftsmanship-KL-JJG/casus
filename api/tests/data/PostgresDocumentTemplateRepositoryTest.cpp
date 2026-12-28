@@ -14,7 +14,7 @@
 #include "connectDatabase.hpp"
 
 // An integration test, see PostgresCourseUnitRepositoryTest.cpp.
-TEST(PostgresDocumentTemplateRepositoryTest, StoresAndLoadsATemplate) {
+TEST(PostgresDocumentTemplateRepositoryTest, StoresChangesAndLoadsATemplate) {
     // NOLINTNEXTLINE(concurrency-mt-unsafe): one thread
     if (std::getenv("PGHOST") == nullptr) {
         GTEST_SKIP()
@@ -34,6 +34,14 @@ TEST(PostgresDocumentTemplateRepositoryTest, StoresAndLoadsATemplate) {
             .layout = "#set text(size: 11pt)",
         }}
     );
+    // The second change has the old layout, so it comes too late (K8).
+    EXPECT_TRUE(documentTemplates.changeLayout(
+        "TEST",
+        "#set text(size: 11pt)",
+        "#pagebreak()"
+    ));
+    EXPECT_FALSE(documentTemplates
+                     .changeLayout("TEST", "#set text(size: 11pt)", "#other"));
     const auto documentTemplate = documentTemplates.find("TEST");
     database->execSqlSync(cleanUp);
 
@@ -46,5 +54,5 @@ TEST(PostgresDocumentTemplateRepositoryTest, StoresAndLoadsATemplate) {
         documentTemplate->parts(),
         (std::vector<std::string>{"lessons", "rubric"})
     );
-    EXPECT_EQ(documentTemplate->layout(), "#set text(size: 11pt)");
+    EXPECT_EQ(documentTemplate->layout(), "#pagebreak()");
 }

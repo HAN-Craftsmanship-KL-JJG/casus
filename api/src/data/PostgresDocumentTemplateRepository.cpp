@@ -1,4 +1,5 @@
 // Pattern: Repository and Data Mapper, for document templates.
+// Pattern: Optimistic Offline Lock in changeLayout (K8).
 
 #include "PostgresDocumentTemplateRepository.hpp"
 
@@ -114,6 +115,25 @@ void PostgresDocumentTemplateRepository::save(
         parts,
         documentTemplate.layout()
     );
+}
+
+// Compares and writes in one statement, as changeField of
+// PostgresCourseUnitRepository does.
+// The user sees a layout without value as an empty text.
+bool PostgresDocumentTemplateRepository::changeLayout(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& name,
+    const std::string& oldLayout,
+    const std::string& newLayout
+) {
+    const auto result = database_->execSqlSync(
+        "UPDATE document_template SET layout = $3 "
+        "WHERE name = $1 AND COALESCE(layout, '') = $2",
+        name,
+        oldLayout,
+        newLayout
+    );
+    return result.affectedRows() == 1;
 }
 
 } // namespace icde::data

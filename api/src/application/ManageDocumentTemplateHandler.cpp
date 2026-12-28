@@ -6,7 +6,11 @@
 #include <vector>
 
 #include "DocumentKind.hpp"
+#include "DocumentTemplate.hpp"
 #include "DocumentTemplateRepository.hpp"
+#include "InvalidInputException.hpp"
+#include "NotFoundException.hpp"
+#include "fieldChange.hpp"
 
 namespace icde::application {
 
@@ -15,11 +19,45 @@ ManageDocumentTemplateHandler::ManageDocumentTemplateHandler(
 )
     : templates_(&templates) {}
 
+// The handler checks the name, because a template knows only itself (BR12).
 void ManageDocumentTemplateHandler::addTemplate(
-    const std::string& /*name*/,
-    domain::DocumentKind /*kind*/,
-    const std::vector<std::string>& /*parts*/,
-    const std::string& /*layout*/
-) {}
+    const std::string& name,
+    domain::DocumentKind kind,
+    const std::vector<std::string>& parts,
+    const std::string& layout
+) {
+    const domain::DocumentTemplate documentTemplate{{
+        .name = name,
+        .documentKind = kind,
+        .parts = parts,
+        .layout = layout,
+    }};
+    if (templates_->find(name)) {
+        throw domain::InvalidInputException{
+            "There already is a template with the name " + name + "."
+        };
+    }
+    templates_->save(documentTemplate);
+}
+
+bool ManageDocumentTemplateHandler::changeTemplate(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& templateName,
+    const std::string& field,
+    const std::string& oldValue,
+    const std::string& newValue
+) {
+    const auto documentTemplate = templates_->find(templateName);
+    if (!documentTemplate) {
+        throw domain::NotFoundException{
+            "The template " + templateName + " does not exist."
+        };
+    }
+    if (field != "layout") {
+        throw unknownField(field);
+    }
+    documentTemplate->changeLayout(newValue);
+    return templates_->changeLayout(templateName, oldValue, newValue);
+}
 
 } // namespace icde::application

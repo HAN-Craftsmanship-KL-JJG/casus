@@ -165,10 +165,12 @@ target_link_libraries(icde-api PRIVATE rest data Drogon::Drogon)
 enable_testing()
 add_executable(icde_tests
     tests/FakeCourseUnitRepository.hpp
+    tests/FakeDocumentTemplateRepository.hpp
     tests/FakeProgrammeRepository.hpp
     tests/application/CheckConsistencyHandlerTest.cpp
     tests/application/GenerateDocumentHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
+    tests/application/ManageDocumentTemplateHandlerTest.cpp
     tests/application/ManagePlanningHandlerTest.cpp
     tests/application/ManageRubricHandlerTest.cpp
     tests/application/ReusePartHandlerTest.cpp
