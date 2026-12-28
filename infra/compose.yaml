@@ -34,7 +34,7 @@ services:
       - proxy
 
   doco-cd:
-    image: ghcr.io/kimdre/doco-cd:0.141.0
+    image: ghcr.io/kimdre/doco-cd:0.145.1
     restart: unless-stopped
     cap_drop:
       - ALL
@@ -166,7 +166,7 @@ services:
 
   # Accounts and passkeys, on auth.icde.nl.
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v3.1.0
+    image: ghcr.io/pocket-id/pocket-id:v3.5.0
     restart: unless-stopped
     # The image brings its own health check.
     cap_drop:
