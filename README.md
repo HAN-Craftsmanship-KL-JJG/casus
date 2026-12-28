@@ -126,5 +126,6 @@ cmake --preset release && cmake --build --preset release
 | [Deployment](docs/deployment.md)                 | How a change reaches the server             |
 | [Working agreements](docs/working-agreements.md) | Commits, branches, issues and pull requests |
 | [Server](docs/server.md)                         | The server and its settings                 |
+| [Database](db/README.md)                         | How to change the tables with migrations    |
 
 [pdf]: https://github.com/HAN-Craftsmanship-KL-JJG/casus/releases/tag/preview

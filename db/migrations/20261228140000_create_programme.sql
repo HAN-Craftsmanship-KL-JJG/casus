@@ -1,10 +1,7 @@
--- The service schema in compose.yaml and compose.server.yaml runs this file at every start.
--- So every statement must be safe to run again on a database that already has the tables:
--- CREATE TABLE IF NOT EXISTS, ALTER TABLE ... ADD COLUMN IF NOT EXISTS, and
--- INSERT ... ON CONFLICT DO NOTHING.
--- #90 replaces this file with the tables for all classes in the class diagrams of the design.
+-- migrate:up
 
--- The table of the first starting point of the application. No code uses it.
+-- Databases from before dbmate can already have these tables, so this migration checks that.
+-- Later migrations need no such check: dbmate runs each migration once.
 DROP TABLE IF EXISTS example;
 
 -- Version 0.2.0 had this table with Dutch names. The rename keeps the rows.
@@ -28,3 +25,7 @@ INSERT INTO programme (name) VALUES
     ('Nursing'),
     ('Pabo')
 ON CONFLICT DO NOTHING;
+
+-- migrate:down
+
+DROP TABLE programme;
