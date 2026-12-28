@@ -1,5 +1,6 @@
 /* The look of ICDE: simple, with the standard elements and the font of the device.
-   Colour has a meaning: blue is a link or the main button, red removes something.
+   There is one colour, the dark red of ICDE. It marks a link, the open tab and the main button.
+   Yellow is only for something that needs attention.
    Most rules style plain HTML elements, so the components need few classes. */
 
 :root {
@@ -14,12 +15,11 @@
   --field-line: light-dark(#85858b, #7c7c83);
   --selected: light-dark(#ececf0, #34343a);
   --hover: light-dark(#f6f6f8, #242428);
-  --accent: light-dark(#0b57d0, #8ab4f8);
-  --danger: light-dark(#b3261e, #ff8a80);
+  --accent: light-dark(#a3123f, #ff8fae);
   --warning: light-dark(#fff1c2, #4a3b00);
 
   --border: 1px solid var(--line);
-  --radius: 8px;
+  --radius: 4px;
 
   accent-color: var(--accent);
 }
@@ -156,7 +156,7 @@ nav a.active {
 .count {
   margin-left: 6px;
   padding: 0 6px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--warning);
   color: var(--text);
   font-size: 13px;
@@ -291,7 +291,7 @@ select,
 textarea {
   padding: 4px 8px;
   border: 1px solid var(--field-line);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--background);
   color: inherit;
   font: inherit;
@@ -322,9 +322,10 @@ button:hover {
   filter: brightness(1.1);
 }
 
-/* An action that cannot be undone. */
-.danger {
-  color: var(--danger);
+/* An action that cannot be undone. It has the bin, and asks before it runs.
+   A colour in every row would draw more attention than the content. */
+.danger:hover {
+  color: var(--accent);
 }
 
 /* Without a border, because the icons in the menu are less important than the page. */
@@ -469,7 +470,7 @@ dialog {
   width: min(560px, 100% - 32px);
   padding: 24px;
   border: var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--background);
   color: var(--text);
 }
