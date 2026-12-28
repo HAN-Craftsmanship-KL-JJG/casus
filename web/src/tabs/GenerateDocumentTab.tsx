@@ -11,6 +11,7 @@ import { CheckboxGroup, Select } from "../components/fields";
 import { FormValues } from "../components/FormValues";
 import { Loaded } from "../components/Loaded";
 import { Message } from "../components/Message";
+import { Section } from "../components/Section";
 import type { TabProps } from "./tab";
 
 // The Accept header for each file extension.
@@ -31,8 +32,7 @@ export function GenerateDocumentTab({ courseUnit }: TabProps) {
   const { state } = useApi(loadTemplates);
 
   return (
-    <>
-      <h2>{t("Generate a document")}</h2>
+    <Section title={t("Generate a document")}>
       <Loaded state={state}>
         {(templates) =>
           templates.length === 0 ? (
@@ -42,7 +42,7 @@ export function GenerateDocumentTab({ courseUnit }: TabProps) {
           )
         }
       </Loaded>
-    </>
+    </Section>
   );
 }
 

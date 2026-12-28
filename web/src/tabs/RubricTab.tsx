@@ -9,43 +9,37 @@ import { AddForm } from "../components/AddForm";
 import { EditableField } from "../components/EditableField";
 import { TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import type { Text } from "../language/i18n";
 import { CriterionFields, readCriterion } from "./CriterionFields";
 import { PartActions } from "./PartActions";
-import type { TabProps } from "./tab";
+import { PartStatus } from "./PartStatus";
+import type { CourseUnitProps, TabProps } from "./tab";
 
-const columns: Text[] = [
-  "Code",
-  "Name",
-  "Weight",
-  "Minimum",
-  "Explanation",
-  "Learning outcomes",
-  "Actions",
-];
+const columns: Text[] = ["Code", "Name", "Weight", "Minimum", "Explanation", "Learning outcomes"];
+const widths = ["11%", "20%", "10%", "10%", "auto", "14%"];
 
-export function RubricTab({ courseUnit, reload }: TabProps) {
+export function RubricTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
 
   return (
-    <>
-      <h2>{t("Rubric")}</h2>
+    <Section title={t("Rubric")} actions={<AddDimension courseUnit={courseUnit} reload={reload} />}>
       {courseUnit.dimensions.length === 0 && <p>{t("There are no dimensions yet.")}</p>}
       {courseUnit.dimensions.map((dimension) => (
         <DimensionSection
           key={dimension.id}
           courseUnit={courseUnit}
+          isEditing={isEditing}
           reload={reload}
           dimension={dimension}
         />
       ))}
-      <AddDimension courseUnit={courseUnit} reload={reload} />
-    </>
+    </Section>
   );
 }
 
-function AddDimension({ courseUnit, reload }: TabProps) {
+function AddDimension({ courseUnit, reload }: CourseUnitProps) {
   const { t } = useTranslation();
   const add = (form: FormValues) =>
     api.POST("/api/course-units/{code}/dimensions", {
@@ -54,7 +48,7 @@ function AddDimension({ courseUnit, reload }: TabProps) {
     });
 
   return (
-    <AddForm secondary title={t("Add a dimension")} send={add} onSaved={reload}>
+    <AddForm title={t("Add a dimension")} send={add} onSaved={reload}>
       <TextField label={t("Name of the dimension")} name="dimensionName" />
       <p>{t("A dimension has at least one criterion. Fill in the first one here.")}</p>
       <CriterionFields courseUnit={courseUnit} />
@@ -62,43 +56,53 @@ function AddDimension({ courseUnit, reload }: TabProps) {
   );
 }
 
-type DimensionProps = TabProps & { dimension: CourseUnit["dimensions"][number] };
+interface DimensionProps {
+  dimension: CourseUnit["dimensions"][number];
+}
 
-function DimensionSection({ courseUnit, reload, dimension }: DimensionProps) {
+function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps & DimensionProps) {
   const { t } = useTranslation();
 
   return (
     <section>
       <div className="heading">
         <h3>{dimension.name}</h3>
-        <PartActions
-          courseUnit={courseUnit}
-          reload={reload}
-          part={dimension}
-          name={dimension.name}
-        />
+        <div className="actions">
+          {!dimension.reused && (
+            <AddCriterion courseUnit={courseUnit} reload={reload} dimension={dimension} />
+          )}
+          {isEditing && (
+            <PartActions
+              courseUnit={courseUnit}
+              reload={reload}
+              part={dimension}
+              name={dimension.name}
+            />
+          )}
+        </div>
       </div>
+      <PartStatus part={dimension} />
       <Table
         columns={columns.map((column) => t(column))}
+        widths={widths}
+        hasActions={isEditing}
         empty={t("There are no criteria yet.")}
         rows={dimension.criteria.map((criterion) => (
           <CriterionRow
             key={criterion.code}
             courseUnit={courseUnit}
+            isEditing={isEditing}
             reload={reload}
             dimension={dimension}
             criterion={criterion}
           />
         ))}
       />
-      {!dimension.reused && (
-        <AddCriterion courseUnit={courseUnit} reload={reload} dimension={dimension} />
-      )}
     </section>
   );
 }
 
-function AddCriterion({ courseUnit, reload, dimension }: DimensionProps) {
+function AddCriterion({ courseUnit, reload, dimension }: CourseUnitProps & DimensionProps) {
   const { t } = useTranslation();
   const add = (form: FormValues) =>
     api.POST("/api/course-units/{code}/dimensions/{dimensionName}/criteria", {
@@ -113,9 +117,9 @@ function AddCriterion({ courseUnit, reload, dimension }: DimensionProps) {
   );
 }
 
-type CriterionRowProps = DimensionProps & { criterion: Criterion };
+type CriterionRowProps = TabProps & DimensionProps & { criterion: Criterion };
 
-function CriterionRow({ courseUnit, reload, dimension, criterion }: CriterionRowProps) {
+function CriterionRow({ courseUnit, isEditing, reload, dimension, criterion }: CriterionRowProps) {
   const { t } = useTranslation();
   const { code, name, weight, minimumScore, explanation, learningOutcomeNumbers } = criterion;
   const path = "/api/course-units/{code}/dimensions/{dimensionName}/criteria/{criterionCode}";
@@ -123,7 +127,7 @@ function CriterionRow({ courseUnit, reload, dimension, criterion }: CriterionRow
     path: { code: courseUnit.code, dimensionName: dimension.name, criterionCode: code },
   };
   const editing = {
-    readOnly: dimension.reused,
+    isEditing: isEditing && !dimension.reused,
     save: (body: Change) => api.PATCH(path, { params, body }),
     onSaved: reload,
     onConflict: reload,
@@ -131,7 +135,7 @@ function CriterionRow({ courseUnit, reload, dimension, criterion }: CriterionRow
 
   return (
     <tr>
-      <td>{code}</td>
+      <td className="code">{code}</td>
       <td>
         <EditableField label={t("Name")} field="name" value={name} {...editing} />
       </td>
@@ -156,20 +160,22 @@ function CriterionRow({ courseUnit, reload, dimension, criterion }: CriterionRow
         <Levels criterion={criterion} />
       </td>
       <td>{learningOutcomeNumbers.join(", ")}</td>
-      <td>
-        {!dimension.reused && (
-          <div className="actions">
-            <ActionButton
-              subject={code}
-              confirm={t("Remove this criterion?")}
-              send={() => api.DELETE(path, { params })}
-              onDone={reload}
-            >
-              {t("Remove")}
-            </ActionButton>
-          </div>
-        )}
-      </td>
+      {isEditing && (
+        <td>
+          {!dimension.reused && (
+            <div className="actions">
+              <ActionButton
+                subject={code}
+                confirm={t("Remove this criterion?")}
+                send={() => api.DELETE(path, { params })}
+                onDone={reload}
+              >
+                {t("Remove")}
+              </ActionButton>
+            </div>
+          )}
+        </td>
+      )}
     </tr>
   );
 }

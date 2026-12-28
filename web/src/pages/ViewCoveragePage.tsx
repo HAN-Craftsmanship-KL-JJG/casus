@@ -16,7 +16,7 @@ export function ViewCoveragePage() {
   return (
     <>
       <PageHeading>{t("Coverage")}</PageHeading>
-      <ProgrammeChoice>
+      <ProgrammeChoice page="coverage">
         {/* Without the key, the table of the previous programme stays up while loading. */}
         {(name) => <CoverageTable key={name} programmeName={name} />}
       </ProgrammeChoice>

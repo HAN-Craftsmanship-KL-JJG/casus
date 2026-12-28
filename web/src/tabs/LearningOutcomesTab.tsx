@@ -9,51 +9,65 @@ import { AddForm } from "../components/AddForm";
 import { EditableField } from "../components/EditableField";
 import { NumberField, Select, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import { PartActions } from "./PartActions";
-import type { TabProps } from "./tab";
+import { PartStatus } from "./PartStatus";
+import type { CourseUnitProps, TabProps } from "./tab";
 
-export function LearningOutcomesTab({ courseUnit, reload }: TabProps) {
+export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
+  // With one unit, this column would have the same text in every row.
+  const hasUnits = courseUnit.outcomeUnits.length > 1;
 
   return (
     <>
-      <h2>{t("Units of learning outcomes")}</h2>
-      <Table
-        columns={[t("Name"), t("Credits"), t("Actions")]}
-        empty={t("There are no units yet.")}
-        rows={courseUnit.outcomeUnits.map((unit) => (
-          <OutcomeUnitRow
-            key={unit.name}
-            courseUnit={courseUnit}
-            reload={reload}
-            outcomeUnit={unit}
-          />
-        ))}
-      />
-      <AddOutcomeUnit courseUnit={courseUnit} reload={reload} />
-
-      <h2>{t("Learning outcomes")}</h2>
-      <Table
-        columns={[t("Number"), t("Description"), t("Unit"), t("Actions")]}
-        empty={t("There are no learning outcomes yet.")}
-        rows={courseUnit.learningOutcomes.map((learningOutcome) => (
-          <LearningOutcomeRow
-            key={learningOutcome.id}
-            courseUnit={courseUnit}
-            reload={reload}
-            learningOutcome={learningOutcome}
-          />
-        ))}
-      />
-      <AddLearningOutcome courseUnit={courseUnit} reload={reload} />
+      <Section
+        title={t("Units of learning outcomes")}
+        actions={<AddOutcomeUnit courseUnit={courseUnit} reload={reload} />}
+      >
+        <Table
+          columns={[t("Name"), t("Credits")]}
+          hasActions={isEditing}
+          empty={t("There are no units yet.")}
+          rows={courseUnit.outcomeUnits.map((unit) => (
+            <OutcomeUnitRow
+              key={unit.name}
+              courseUnit={courseUnit}
+              isEditing={isEditing}
+              reload={reload}
+              outcomeUnit={unit}
+            />
+          ))}
+        />
+      </Section>
+      <Section
+        title={t("Learning outcomes")}
+        actions={<AddLearningOutcome courseUnit={courseUnit} reload={reload} />}
+      >
+        <Table
+          columns={[t("Number"), t("Description"), ...(hasUnits ? [t("Unit")] : [])]}
+          hasActions={isEditing}
+          empty={t("There are no learning outcomes yet.")}
+          rows={courseUnit.learningOutcomes.map((learningOutcome) => (
+            <LearningOutcomeRow
+              key={learningOutcome.id}
+              courseUnit={courseUnit}
+              isEditing={isEditing}
+              reload={reload}
+              learningOutcome={learningOutcome}
+              hasUnits={hasUnits}
+            />
+          ))}
+        />
+      </Section>
     </>
   );
 }
 
 type OutcomeUnitRowProps = TabProps & { outcomeUnit: CourseUnit["outcomeUnits"][number] };
 
-function OutcomeUnitRow({ courseUnit, reload, outcomeUnit }: OutcomeUnitRowProps) {
+function OutcomeUnitRow({ courseUnit, isEditing, reload, outcomeUnit }: OutcomeUnitRowProps) {
   const { t } = useTranslation();
   const params = { path: { code: courseUnit.code, outcomeUnitName: outcomeUnit.name } };
 
@@ -61,25 +75,27 @@ function OutcomeUnitRow({ courseUnit, reload, outcomeUnit }: OutcomeUnitRowProps
     <tr>
       <td>{outcomeUnit.name}</td>
       <td>{outcomeUnit.credits}</td>
-      <td>
-        <div className="actions">
-          <ActionButton
-            subject={outcomeUnit.name}
-            confirm={t("Remove this unit?")}
-            send={() =>
-              api.DELETE("/api/course-units/{code}/outcome-units/{outcomeUnitName}", { params })
-            }
-            onDone={reload}
-          >
-            {t("Remove")}
-          </ActionButton>
-        </div>
-      </td>
+      {isEditing && (
+        <td>
+          <div className="actions">
+            <ActionButton
+              subject={outcomeUnit.name}
+              confirm={t("Remove this unit?")}
+              send={() =>
+                api.DELETE("/api/course-units/{code}/outcome-units/{outcomeUnitName}", { params })
+              }
+              onDone={reload}
+            >
+              {t("Remove")}
+            </ActionButton>
+          </div>
+        </td>
+      )}
     </tr>
   );
 }
 
-function AddOutcomeUnit({ courseUnit, reload }: TabProps) {
+function AddOutcomeUnit({ courseUnit, reload }: CourseUnitProps) {
   const { t } = useTranslation();
   const add = (form: FormValues) =>
     api.POST("/api/course-units/{code}/outcome-units", {
@@ -97,14 +113,21 @@ function AddOutcomeUnit({ courseUnit, reload }: TabProps) {
 
 type LearningOutcomeRowProps = TabProps & {
   learningOutcome: CourseUnit["learningOutcomes"][number];
+  hasUnits: boolean;
 };
 
-function LearningOutcomeRow({ courseUnit, reload, learningOutcome }: LearningOutcomeRowProps) {
+function LearningOutcomeRow({
+  courseUnit,
+  isEditing,
+  reload,
+  learningOutcome,
+  hasUnits,
+}: LearningOutcomeRowProps) {
   const { t } = useTranslation();
   const { id, number, description, outcomeUnitName, reused } = learningOutcome;
   const params = { path: { code: courseUnit.code, partId: id } };
   const editing = {
-    readOnly: reused,
+    isEditing: isEditing && !reused,
     save: (body: Change) =>
       api.PATCH("/api/course-units/{code}/learning-outcomes/{partId}", { params, body }),
     onSaved: reload,
@@ -123,21 +146,24 @@ function LearningOutcomeRow({ courseUnit, reload, learningOutcome }: LearningOut
           value={description}
           {...editing}
         />
+        <PartStatus part={learningOutcome} />
       </td>
-      <td>{outcomeUnitName}</td>
-      <td>
-        <PartActions
-          courseUnit={courseUnit}
-          reload={reload}
-          part={learningOutcome}
-          name={`${t("Learning outcome")} ${String(number)}`}
-        />
-      </td>
+      {hasUnits && <td>{outcomeUnitName}</td>}
+      {isEditing && (
+        <td>
+          <PartActions
+            courseUnit={courseUnit}
+            reload={reload}
+            part={learningOutcome}
+            name={`${t("Learning outcome")} ${String(number)}`}
+          />
+        </td>
+      )}
     </tr>
   );
 }
 
-function AddLearningOutcome({ courseUnit, reload }: TabProps) {
+function AddLearningOutcome({ courseUnit, reload }: CourseUnitProps) {
   const { t } = useTranslation();
   const units = courseUnit.outcomeUnits.map(({ name }) => ({ value: name, text: name }));
   const add = (form: FormValues) =>
