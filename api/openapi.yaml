@@ -1033,7 +1033,7 @@ components:
       description: The name of the programme.
       schema:
         type: string
-        examples: [HBO-ICT]
+        examples: [ICT]
 
     code:
       name: code
@@ -1109,7 +1109,7 @@ components:
       properties:
         name:
           type: string
-          examples: [HBO-ICT]
+          examples: [ICT]
 
     User:
       type: object
@@ -1164,7 +1164,7 @@ components:
       properties:
         programmeName:
           type: string
-          examples: [HBO-ICT]
+          examples: [ICT]
         code:
           type: string
           examples: [OOSE-DT]
