@@ -4,7 +4,7 @@ How the team handles commits, branches, issues, pull requests and updates.
 ## C++ code conventions
 
 1. Name each file after its class, as in the course examples: Programme.hpp, Programme.cpp, ProgrammeTest.cpp.
-Rename the existing files.
+A file without a class has the name of its function: user.cpp, userTest.cpp.
 
 2. One .hpp and one .cpp file per class. An interface has only a .hpp file.
 
@@ -48,7 +48,7 @@ Git flow needs the merge commits, so `main` and `develop` keep a shared history.
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-1. Set the version in `api/CMakeLists.txt`, `api/tests/rest/status_test.cpp`,
+1. Set the version in `api/CMakeLists.txt`, `api/tests/rest/statusTest.cpp`,
    `api/openapi.yaml`, `documentserver/CMakeLists.txt` and `web/package.json`.
    Run `npm install` in `web/` to update `web/package-lock.json`.
    Merge the change to `develop` with a pull request.

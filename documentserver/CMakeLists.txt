@@ -17,7 +17,7 @@ add_executable(icde-documentserver src/main.cpp)
 target_link_libraries(icde-documentserver PRIVATE icde_convert Drogon::Drogon)
 
 enable_testing()
-add_executable(icde_tests tests/convert_test.cpp)
+add_executable(icde_tests tests/convertTest.cpp)
 target_link_libraries(icde_tests PRIVATE icde_convert GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
