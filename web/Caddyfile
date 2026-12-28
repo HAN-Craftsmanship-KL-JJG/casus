@@ -5,6 +5,16 @@
 }
 
 :8080 {
+	header {
+		# The browser uses only HTTPS for the next year. Over plain HTTP it ignores this line.
+		Strict-Transport-Security "max-age=31536000"
+		# The browser loads only files of this site, and no other site can show this one in a frame.
+		# Swagger UI needs styles inside the page, and pictures in data: addresses.
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
+		# The browser does not guess the type of a file.
+		X-Content-Type-Options nosniff
+	}
+
 	handle /api/* {
 		# A change must come from a page of this site itself (CSRF protection).
 		# The browser sets Sec-Fetch-Site, and a page cannot change it. See docs/login.md.
