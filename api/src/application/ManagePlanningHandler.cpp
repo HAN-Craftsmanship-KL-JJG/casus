@@ -207,4 +207,66 @@ ManagePlanningHandler::changeAssessment(
     return findViolations(*assessmentLoadRule_, *courseUnit, *assessment);
 }
 
+// findCriteria searches the own and the reused criteria of the course unit, and
+// throws for any other code (BR11, BR14).
+std::vector<domain::Violation> ManagePlanningHandler::addLessonCriterion(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& criterionCode
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const auto lesson = findOwnLesson(courseUnit->planning(), partId);
+    const auto criterion =
+        courseUnit->rubric().findCriteria({criterionCode}).front();
+    lesson->addCriterion(criterion);
+    courseUnits_->linkCriterion(*lesson, *criterion);
+    return findViolations(*lessonRule_, *courseUnit, *lesson);
+}
+
+std::vector<domain::Violation> ManagePlanningHandler::removeLessonCriterion(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& criterionCode
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const auto lesson = findOwnLesson(courseUnit->planning(), partId);
+    const auto criterion =
+        courseUnit->rubric().findCriteria({criterionCode}).front();
+    lesson->removeCriterion(*criterion);
+    courseUnits_->unlinkCriterion(*lesson, *criterion);
+    return findViolations(*lessonRule_, *courseUnit, *lesson);
+}
+
+std::vector<domain::Violation> ManagePlanningHandler::addAssessmentCriterion(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& criterionCode
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const auto assessment = findOwnAssessment(courseUnit->planning(), partId);
+    const auto criterion =
+        courseUnit->rubric().findCriteria({criterionCode}).front();
+    assessment->addCriterion(criterion);
+    courseUnits_->linkCriterion(*assessment, *criterion);
+    return findViolations(*assessmentLoadRule_, *courseUnit, *assessment);
+}
+
+std::vector<domain::Violation> ManagePlanningHandler::removeAssessmentCriterion(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& criterionCode
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const auto assessment = findOwnAssessment(courseUnit->planning(), partId);
+    const auto criterion =
+        courseUnit->rubric().findCriteria({criterionCode}).front();
+    assessment->removeCriterion(*criterion);
+    courseUnits_->unlinkCriterion(*assessment, *criterion);
+    return findViolations(*assessmentLoadRule_, *courseUnit, *assessment);
+}
+
 } // namespace icde::application

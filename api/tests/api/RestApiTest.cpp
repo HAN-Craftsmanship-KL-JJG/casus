@@ -249,6 +249,33 @@ TEST_F(RestApiTest, ManagesAnAssessmentPlan) {
     EXPECT_EQ(tooLate.status, invalidInput);
 }
 
+// UC04 and UC11: a lesson without criteria, such as a copy, gets them later.
+TEST_F(RestApiTest, ChangesTheCriteriaOfALessonAndAnAssessment) {
+    addRubric();
+    const auto lesson = unitA("/lessons/" + addLesson()) + "/criteria/C1";
+    EXPECT_EQ(api().put(lesson).status, succeeded);
+    EXPECT_EQ(
+        api().get(unitA()).json["lessons"][0]["criterionCodes"][0].asString(),
+        "C1"
+    );
+    const auto violations = api().remove(lesson);
+    EXPECT_EQ(violations.status, succeeded);
+    EXPECT_EQ(violations.json[0]["rule"].asString(), "BR2");
+
+    const auto added = api().post(
+        unitA("/assessments"),
+        R"({"name": "Exam", "kind": "TEST", "startWeek": 2, "deadlineWeek": 4,
+            "criterionCodes": []})"
+    );
+    ASSERT_EQ(added.status, created);
+    const auto partId =
+        api().get(unitA()).json["assessments"][0]["id"].asString();
+    const auto assessment = unitA("/assessments/" + partId + "/criteria/");
+    EXPECT_EQ(api().put(assessment + "C1").status, succeeded);
+    EXPECT_EQ(api().remove(assessment + "C1").status, succeeded);
+    EXPECT_EQ(api().put(assessment + "C9").status, invalidInput);
+}
+
 // UC07 and UC09.
 TEST_F(RestApiTest, SharesAndReusesALesson) {
     const auto lessonId = addLesson();

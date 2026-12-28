@@ -51,6 +51,30 @@ public:
         const Json::Value& message
     );
 
+    [[nodiscard]] Json::Value addLessonCriterion(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& criterionCode
+    );
+
+    [[nodiscard]] Json::Value removeLessonCriterion(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& criterionCode
+    );
+
+    [[nodiscard]] Json::Value addAssessmentCriterion(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& criterionCode
+    );
+
+    [[nodiscard]] Json::Value removeAssessmentCriterion(
+        const std::string& courseUnitCode,
+        const std::string& partId,
+        const std::string& criterionCode
+    );
+
 private:
     application::ManagePlanningHandler* handler_;
 };

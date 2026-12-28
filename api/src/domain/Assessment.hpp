@@ -42,6 +42,12 @@ public:
 
     [[nodiscard]] bool includes(int week) const;
 
+    // Link one criterion, or remove that link (K12).
+    // Doing it twice gives the same result as doing it once.
+    // Rubric finds the criterion, as for a lesson (BR14).
+    void addCriterion(const CriterionPtr& criterion);
+    void removeCriterion(const Criterion& criterion);
+
     // Change the name or the weeks, with the same rules as for a new
     // assessment (BR14).
     // Both weeks together, because the start week may not be after the

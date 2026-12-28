@@ -9,10 +9,12 @@
 #include <utility>
 #include <vector>
 
+#include "Assessment.hpp"
 #include "CourseUnit.hpp"
 #include "CourseUnitPart.hpp"
 #include "CourseUnitRepository.hpp"
 #include "Criterion.hpp"
+#include "Lesson.hpp"
 #include "OutcomeUnit.hpp"
 
 namespace icde::tests {
@@ -90,6 +92,34 @@ public:
             objectId + " " + field + " " + oldValue + " " + newValue
         );
         return changeFieldWorks_;
+    }
+
+    void linkCriterion(
+        const domain::Lesson& lesson,
+        const domain::Criterion& criterion
+    ) override {
+        changes_.push_back(lesson.id() + " link " + criterion.id());
+    }
+
+    void unlinkCriterion(
+        const domain::Lesson& lesson,
+        const domain::Criterion& criterion
+    ) override {
+        changes_.push_back(lesson.id() + " unlink " + criterion.id());
+    }
+
+    void linkCriterion(
+        const domain::Assessment& assessment,
+        const domain::Criterion& criterion
+    ) override {
+        changes_.push_back(assessment.id() + " link " + criterion.id());
+    }
+
+    void unlinkCriterion(
+        const domain::Assessment& assessment,
+        const domain::Criterion& criterion
+    ) override {
+        changes_.push_back(assessment.id() + " unlink " + criterion.id());
     }
 
     void remove(const domain::CourseUnit& courseUnit) override {

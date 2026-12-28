@@ -669,6 +669,72 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /api/course-units/{code}/lessons/{partId}/criteria/{criterionCode}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/partId"
+      - $ref: "#/components/parameters/criterionCode"
+    put:
+      operationId: addLessonCriterion
+      summary: Link a criterion to a lesson.
+      description: |
+        Calls ManagePlanningHandler.addLessonCriterion.
+        Status 422 when the course unit does not have the criterion.
+      tags: [Planning]
+      security:
+        - login: [course-developer]
+      responses:
+        "200":
+          description: |
+            Violations of the saved part.
+            An empty list means none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      operationId: removeLessonCriterion
+      summary: Remove the link between a lesson and a criterion.
+      description: |
+        Calls ManagePlanningHandler.removeLessonCriterion.
+        Status 422 when the course unit does not have the criterion.
+      tags: [Planning]
+      security:
+        - login: [course-developer]
+      responses:
+        "200":
+          description: |
+            Violations of the saved part.
+            An empty list means none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
   /api/course-units/{code}/assessments:
     parameters:
       - $ref: "#/components/parameters/code"
@@ -749,6 +815,72 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/assessments/{partId}/criteria/{criterionCode}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/partId"
+      - $ref: "#/components/parameters/criterionCode"
+    put:
+      operationId: addAssessmentCriterion
+      summary: Link a criterion to an assessment.
+      description: |
+        Calls ManagePlanningHandler.addAssessmentCriterion.
+        Status 422 when the course unit does not have the criterion.
+      tags: [Planning]
+      security:
+        - login: [course-developer]
+      responses:
+        "200":
+          description: |
+            Violations of the saved part.
+            An empty list means none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      operationId: removeAssessmentCriterion
+      summary: Remove the link between an assessment and a criterion.
+      description: |
+        Calls ManagePlanningHandler.removeAssessmentCriterion.
+        Status 422 when the course unit does not have the criterion.
+      tags: [Planning]
+      security:
+        - login: [course-developer]
+      responses:
+        "200":
+          description: |
+            Violations of the saved part.
+            An empty list means none.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Violation"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "422":
           $ref: "#/components/responses/InvalidInput"
         "500":

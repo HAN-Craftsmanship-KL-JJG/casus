@@ -173,6 +173,85 @@ void registerLearningOutcomeRoutes(ManageCourseUnitController& controller) {
     );
 }
 
+// The routes for the criteria of a lesson or assessment (K12), apart from the
+// others to keep each function short.
+// PUT and DELETE, because doing it twice gives the same result as doing it
+// once.
+void registerCriterionRoutes(ManagePlanningController& controller) {
+    const std::string lessonPath =
+        "/api/course-units/{code}/lessons/{partId}/criteria/{criterionCode}";
+    addRoute(
+        drogon::Put,
+        lessonPath,
+        {Role::COURSE_DEVELOPER},
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId,
+            const std::string& criterionCode
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller
+                    .addLessonCriterion(code, partId, criterionCode);
+            });
+        }
+    );
+    addRoute(
+        drogon::Delete,
+        lessonPath,
+        {Role::COURSE_DEVELOPER},
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId,
+            const std::string& criterionCode
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller
+                    .removeLessonCriterion(code, partId, criterionCode);
+            });
+        }
+    );
+    const std::string assessmentPath = "/api/course-units/{code}/assessments/"
+                                       "{partId}/criteria/{criterionCode}";
+    addRoute(
+        drogon::Put,
+        assessmentPath,
+        {Role::COURSE_DEVELOPER},
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId,
+            const std::string& criterionCode
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller
+                    .addAssessmentCriterion(code, partId, criterionCode);
+            });
+        }
+    );
+    addRoute(
+        drogon::Delete,
+        assessmentPath,
+        {Role::COURSE_DEVELOPER},
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId,
+            const std::string& criterionCode
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller
+                    .removeAssessmentCriterion(code, partId, criterionCode);
+            });
+        }
+    );
+}
+
 } // namespace
 
 void registerAccessCheck() {
@@ -502,6 +581,8 @@ void registerRoutes(ManagePlanningController& controller) {
             });
         }
     );
+
+    registerCriterionRoutes(controller);
 }
 
 void registerRoutes(const CheckConsistencyController& controller) {
