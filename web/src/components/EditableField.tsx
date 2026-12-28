@@ -1,6 +1,7 @@
 // Pattern: uses Optimistic Offline Lock, through useDraft.
 // A field that saves when the user leaves it. Escape brings the old value back.
 import type { ChangeEvent, KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Message } from "./Message";
 import { type DraftOptions, useDraft } from "./useDraft";
@@ -66,16 +67,18 @@ interface ConflictChoiceProps {
 }
 
 function ConflictChoice({ newest, onKeep, onOverwrite }: ConflictChoiceProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="actions">
       <span>
-        Newest value: <strong>{newest}</strong>
+        {t("Newest value:")} <strong>{newest}</strong>
       </span>
       <button type="button" onClick={onKeep}>
-        Keep newest value
+        {t("Keep newest value")}
       </button>
       <button type="button" onClick={onOverwrite}>
-        Save my input
+        {t("Save my input")}
       </button>
     </div>
   );

@@ -1,5 +1,7 @@
 // Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // UC04: the lessons of a course unit.
+import { useTranslation } from "react-i18next";
+
 import { api } from "../api/client";
 import type { Change, CourseUnit, Violation } from "../api/types";
 import { AddForm } from "../components/AddForm";
@@ -14,16 +16,17 @@ import type { TabProps } from "./tab";
 import { useViolations } from "./useViolations";
 
 export function LessonsTab({ courseUnit, reload }: TabProps) {
+  const { t } = useTranslation();
   const { violations, showSaved } = useViolations(reload);
   const lessons = courseUnit.lessons.toSorted((a, b) => a.week - b.week);
 
   return (
     <>
-      <h2>Lessons</h2>
+      <h2>{t("Lessons")}</h2>
       <ViolationList violations={violations} />
       <Table
-        columns={["Week", "Name", "Description", "Criteria", "Actions"]}
-        empty="There are no lessons yet."
+        columns={[t("Week"), t("Name"), t("Description"), t("Criteria"), t("Actions")]}
+        empty={t("There are no lessons yet.")}
         rows={lessons.map((lesson) => (
           <LessonRow
             key={lesson.id}
@@ -45,6 +48,7 @@ type LessonRowProps = TabProps & {
 };
 
 function LessonRow({ courseUnit, reload, lesson, onSaved }: LessonRowProps) {
+  const { t } = useTranslation();
   const params = { path: { code: courseUnit.code, partId: lesson.id } };
   const editing = {
     readOnly: lesson.reused,
@@ -57,14 +61,14 @@ function LessonRow({ courseUnit, reload, lesson, onSaved }: LessonRowProps) {
   return (
     <tr>
       <td>
-        <EditableField label="Week" field="week" value={lesson.week} {...editing} />
+        <EditableField label={t("Week")} field="week" value={lesson.week} {...editing} />
       </td>
       <td>
-        <EditableField label="Name" field="name" value={lesson.name} {...editing} />
+        <EditableField label={t("Name")} field="name" value={lesson.name} {...editing} />
       </td>
       <td>
         <EditableField
-          label="Description"
+          label={t("Description")}
           field="description"
           value={lesson.description}
           {...editing}
@@ -84,6 +88,7 @@ interface AddLessonProps {
 }
 
 function AddLesson({ code, onSaved }: AddLessonProps) {
+  const { t } = useTranslation();
   const add = (form: FormValues) =>
     api.POST("/api/course-units/{code}/lessons", {
       params: { path: { code } },
@@ -96,10 +101,10 @@ function AddLesson({ code, onSaved }: AddLessonProps) {
     });
 
   return (
-    <AddForm title="Add a lesson" send={add} onSaved={onSaved}>
-      <TextField label="Name" name="name" />
-      <NumberField label="Week" name="week" />
-      <TextArea label="Description" name="description" />
+    <AddForm title={t("Add a lesson")} send={add} onSaved={onSaved}>
+      <TextField label={t("Name")} name="name" />
+      <NumberField label={t("Week")} name="week" />
+      <TextArea label={t("Description")} name="description" />
       <CriterionChoice code={code} />
     </AddForm>
   );

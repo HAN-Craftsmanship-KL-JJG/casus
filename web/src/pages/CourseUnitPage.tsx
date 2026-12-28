@@ -2,6 +2,7 @@
 // One course unit. The page loads it and passes it to the open tab.
 // The tabs do not know each other (Low Coupling).
 import { type ComponentType, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink, useNavigate, useParams } from "react-router";
 
 import { api } from "../api/client";
@@ -10,6 +11,7 @@ import { useApi } from "../api/useApi";
 import { ActionButton } from "../components/ActionButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
+import type { Text } from "../language/i18n";
 import { AssessmentsTab } from "../tabs/AssessmentsTab";
 import { CheckConsistencyTab } from "../tabs/CheckConsistencyTab";
 import { GenerateDocumentTab } from "../tabs/GenerateDocumentTab";
@@ -20,7 +22,7 @@ import { RubricTab } from "../tabs/RubricTab";
 import type { TabProps } from "../tabs/tab";
 
 // A new tab needs one line here and no change in the other tabs (Open/Closed Principle).
-const tabs: { path: string; title: string; Tab: ComponentType<TabProps> }[] = [
+const tabs: { path: string; title: Text; Tab: ComponentType<TabProps> }[] = [
   { path: "learning-outcomes", title: "Learning outcomes", Tab: LearningOutcomesTab },
   { path: "rubric", title: "Rubric", Tab: RubricTab },
   { path: "assessments", title: "Assessments", Tab: AssessmentsTab },
@@ -31,6 +33,7 @@ const tabs: { path: string; title: string; Tab: ComponentType<TabProps> }[] = [
 ];
 
 export function CourseUnitPage() {
+  const { t } = useTranslation();
   // The route always has a code. The type of useParams does not know that.
   const { code = "", tab } = useParams();
   const load = useCallback(
@@ -52,7 +55,7 @@ export function CourseUnitPage() {
                 to={`/course-units/${encodeURIComponent(code)}/${path}`}
                 className={path === active.path ? "active" : ""}
               >
-                {title}
+                {t(title)}
               </NavLink>
             ))}
           </nav>
@@ -64,6 +67,7 @@ export function CourseUnitPage() {
 }
 
 function CourseUnitHeading({ courseUnit, reload }: TabProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const params = { path: { code: courseUnit.code } };
   const editing = {
@@ -77,25 +81,25 @@ function CourseUnitHeading({ courseUnit, reload }: TabProps) {
       <div className="heading">
         <h1>{courseUnit.code}</h1>
         <ActionButton
-          confirm={`Remove ${courseUnit.code} with all its parts?`}
+          confirm={t("Remove {{code}} with all its parts?", { code: courseUnit.code })}
           send={() => api.DELETE("/api/course-units/{code}", { params })}
           onDone={() => navigate("/")}
         >
-          Remove
+          {t("Remove")}
         </ActionButton>
       </div>
       <dl className="summary">
         <div>
-          <dt>Name</dt>
+          <dt>{t("Name")}</dt>
           <dd>
-            <EditableField label="Name" field="name" value={courseUnit.name} {...editing} />
+            <EditableField label={t("Name")} field="name" value={courseUnit.name} {...editing} />
           </dd>
         </div>
         <div>
-          <dt>Credits</dt>
+          <dt>{t("Credits")}</dt>
           <dd>
             <EditableField
-              label="Credits"
+              label={t("Credits")}
               field="credits"
               value={courseUnit.credits}
               {...editing}
@@ -103,10 +107,10 @@ function CourseUnitHeading({ courseUnit, reload }: TabProps) {
           </dd>
         </div>
         <div>
-          <dt>Number of weeks</dt>
+          <dt>{t("Number of weeks")}</dt>
           <dd>
             <EditableField
-              label="Number of weeks"
+              label={t("Number of weeks")}
               field="numberOfWeeks"
               value={courseUnit.numberOfWeeks}
               {...editing}

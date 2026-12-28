@@ -2,6 +2,7 @@
 // A form that adds something through the API.
 // It only checks for empty required fields. The business rules run on the server (S1).
 import { type ReactNode, type SubmitEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { type ApiCall, call } from "../api/call";
 import { FormValues } from "./FormValues";
@@ -15,6 +16,7 @@ interface AddFormProps<T> {
 }
 
 export function AddForm<T>({ title, children, send, onSaved }: AddFormProps<T>) {
+  const { t } = useTranslation();
   const [message, setMessage] = useState<string | null>(null);
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -38,7 +40,7 @@ export function AddForm<T>({ title, children, send, onSaved }: AddFormProps<T>) 
         {children}
         {message !== null && <Message>{message}</Message>}
         <button type="submit" className="primary">
-          Save
+          {t("Save")}
         </button>
       </form>
     </details>

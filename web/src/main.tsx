@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router";
 
 import { api } from "./api/client";
 import { App } from "./App";
+import "./language/i18n";
 import "./style.css";
 
 // `npm run dev:stub` sets this mode.

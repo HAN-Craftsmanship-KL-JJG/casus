@@ -1,5 +1,7 @@
 // Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
 // UC10: the templates for documents, with the parts to show and the layout.
+import { useTranslation } from "react-i18next";
+
 import { api } from "../api/client";
 import type { Change, DocumentTemplate } from "../api/types";
 import { useApi } from "../api/useApi";
@@ -14,16 +16,17 @@ import { Table } from "../components/Table";
 const loadTemplates = () => api.GET("/api/document-templates");
 
 export function DocumentTemplatesPage() {
+  const { t } = useTranslation();
   const { state, reload } = useApi(loadTemplates);
 
   return (
     <>
-      <h1>Document templates</h1>
+      <h1>{t("Document templates")}</h1>
       <Loaded state={state}>
         {(templates) => (
           <Table
-            columns={["Name", "Kind of document", "Parts", "Layout"]}
-            empty="There are no templates yet."
+            columns={[t("Name"), t("Kind of document"), t("Parts"), t("Layout")]}
+            empty={t("There are no templates yet.")}
             rows={templates.map((template) => (
               <TemplateRow key={template.name} template={template} reload={reload} />
             ))}
@@ -41,16 +44,17 @@ interface TemplateRowProps {
 }
 
 function TemplateRow({ template, reload }: TemplateRowProps) {
+  const { t } = useTranslation();
   const params = { path: { templateName: template.name } };
 
   return (
     <tr>
       <td>{template.name}</td>
-      <td>{documentKinds[template.documentKind]}</td>
+      <td>{t(documentKinds[template.documentKind])}</td>
       <td>{template.parts.join(", ")}</td>
       <td>
         <EditableField
-          label="Layout"
+          label={t("Layout")}
           field="layout"
           value={template.layout}
           save={(body: Change) =>
@@ -65,6 +69,7 @@ function TemplateRow({ template, reload }: TemplateRowProps) {
 }
 
 function AddTemplate({ onSaved }: { onSaved: () => Promise<void> }) {
+  const { t } = useTranslation();
   const add = (form: FormValues) =>
     api.POST("/api/document-templates", {
       body: {
@@ -76,11 +81,15 @@ function AddTemplate({ onSaved }: { onSaved: () => Promise<void> }) {
     });
 
   return (
-    <AddForm title="Add a template" send={add} onSaved={onSaved}>
-      <TextField label="Name" name="name" />
-      <Select label="Kind of document" name="documentKind" options={toOptions(documentKinds)} />
-      <TextArea label="Parts, one per line, in the order of the document" name="parts" />
-      <TextArea label="Layout" name="layout" />
+    <AddForm title={t("Add a template")} send={add} onSaved={onSaved}>
+      <TextField label={t("Name")} name="name" />
+      <Select
+        label={t("Kind of document")}
+        name="documentKind"
+        options={toOptions(documentKinds, t)}
+      />
+      <TextArea label={t("Parts, one per line, in the order of the document")} name="parts" />
+      <TextArea label={t("Layout")} name="layout" />
     </AddForm>
   );
 }
