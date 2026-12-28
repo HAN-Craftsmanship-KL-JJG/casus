@@ -134,6 +134,21 @@ API_URL=http://127.0.0.1:8080 ctest --preset release
 kill %1
 ```
 
+### Test report
+
+The job `tests` in CI runs all C++ tests, and measures with llvm-cov which lines of `src/` they run.
+The summary of the workflow run shows the coverage per file.
+The artifact `test-report` on the same page contains:
+
+| File | Content |
+| --- | --- |
+| `unit-tests.txt`, `integration-tests.txt` | The result of each test |
+| `coverage.txt` | The coverage per file |
+| `html/index.html` | The source, with how often each line ran |
+
+The preset `coverage` compiles the program with this measurement.
+The stage `tests` of each Dockerfile has the commands that make the report.
+
 ## How the build checks the rules
 
 `api/CMakeLists.txt` has all the checks.

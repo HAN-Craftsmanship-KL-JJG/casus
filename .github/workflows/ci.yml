@@ -4,7 +4,7 @@ name: CI
 #   1. check: checks the C++ formatting and the Compose files.
 #   2. image: builds the three images with their unit tests and linters, see image.yml.
 #      An image of the same source files is reused, so a merge or a release builds nothing new.
-#   3. tests: calls the endpoints of the API, with a real database.
+#   3. tests: runs all C++ tests, with a real database, and reports the coverage.
 #   4. upgrade: starts the database of this commit on the data of main.
 # A push to main or develop also:
 #   5. deploy: tells doco-cd on the server to deploy the images, see docs/deployment.md.
@@ -97,8 +97,10 @@ jobs:
       cache-key: ${{ matrix.cache-key }}
       lint: ${{ matrix.lint }}
 
-  # Runs the integration tests of api/tests/ against a new PostgreSQL.
-  # After the job image, because the build of the API is in the cache then.
+  # Runs all C++ tests, those with a real PostgreSQL included, and reports the coverage.
+  # The summary of the run shows the coverage per file.
+  # The artifact test-report also has the test results and the source with the lines that ran.
+  # After the job image, because the vcpkg libraries are in the cache then.
   tests:
     needs: image
     runs-on: ubuntu-latest
@@ -110,7 +112,8 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v7
 
-      - name: Find the build cache of the API
+      # The documentserver has the same vcpkg.json, so also the same cache.
+      - name: Find the cache of the libraries
         id: cache
         run: |
           echo "ref=ghcr.io/han-craftsmanship-kl-jjg/icde-cache:$(git hash-object api/vcpkg.json)" \
@@ -126,24 +129,56 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Build the integration tests
+      - name: Build the tests of the API
         uses: docker/build-push-action@v7
         with:
           context: api
           target: tests
           load: true
-          tags: icde-tests
+          tags: api-tests
+          cache-from: type=registry,ref=${{ steps.cache.outputs.ref }}
+
+      - name: Build the tests of the documentserver
+        uses: docker/build-push-action@v7
+        with:
+          context: documentserver
+          target: tests
+          load: true
+          tags: documentserver-tests
           cache-from: type=registry,ref=${{ steps.cache.outputs.ref }}
 
       - name: Start the database and make the tables
         run: docker compose run --rm -T schema
 
       # The network and the login are those of compose.yaml.
-      - name: Run the integration tests
-        run: >-
-          docker run --rm --network icde_default
-          --env PGHOST=db --env PGDATABASE=icde --env PGUSER=icde --env PGPASSWORD=icde
-          icde-tests
+      # The container runs as the user of the runner, so it may write the report.
+      - name: Run the tests of the API
+        run: |
+          mkdir -p report/api
+          docker run --rm --network icde_default --user "$(id -u)" --volume ./report/api:/report \
+            --env PGHOST=db --env PGDATABASE=icde --env PGUSER=icde --env PGPASSWORD=icde \
+            api-tests
+
+      - name: Run the tests of the documentserver
+        run: |
+          mkdir -p report/documentserver
+          docker run --rm --user "$(id -u)" --volume ./report/documentserver:/report \
+            documentserver-tests
+
+      - name: Show the coverage in the summary
+        run: |
+          for app in api documentserver; do
+            printf '## Test coverage of %s\n\n```text\n%s\n```\n\n' \
+              "$app" "$(cat "report/$app/coverage.txt")" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      # Also after a failed test, because its result is in there.
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          path: report
 
       - name: Show the logs of the database
         if: failure()
