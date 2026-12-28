@@ -193,6 +193,16 @@ th {
   font-weight: 700;
 }
 
+/* The buttons of a row are at the right edge, so they line up between the tables. */
+.has-actions :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.has-actions .actions {
+  justify-content: flex-end;
+}
+
 .gap td {
   background: var(--warning);
 }

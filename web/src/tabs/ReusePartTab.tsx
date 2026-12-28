@@ -34,7 +34,8 @@ export function ReusePartTab({ courseUnit: { code }, reload }: TabProps) {
       <Loaded state={state}>
         {(parts) => (
           <Table
-            columns={[t("Kind"), t("Name"), t("Actions")]}
+            columns={[t("Kind"), t("Name")]}
+            hasActions
             empty={t("There are no shared parts to add.")}
             rows={parts.map((part) => (
               <SharedPartRow key={part.id} code={code} part={part} onDone={reloadBoth} />

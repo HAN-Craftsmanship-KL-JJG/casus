@@ -20,7 +20,8 @@ export function LearningOutcomesTab({ courseUnit, reload }: TabProps) {
     <>
       <h2>{t("Units of learning outcomes")}</h2>
       <Table
-        columns={[t("Name"), t("Credits"), t("Actions")]}
+        columns={[t("Name"), t("Credits")]}
+        hasActions
         empty={t("There are no units yet.")}
         rows={courseUnit.outcomeUnits.map((unit) => (
           <OutcomeUnitRow
@@ -35,7 +36,8 @@ export function LearningOutcomesTab({ courseUnit, reload }: TabProps) {
 
       <h2>{t("Learning outcomes")}</h2>
       <Table
-        columns={[t("Number"), t("Description"), t("Unit"), t("Actions")]}
+        columns={[t("Number"), t("Description"), t("Unit")]}
+        hasActions
         empty={t("There are no learning outcomes yet.")}
         rows={courseUnit.learningOutcomes.map((learningOutcome) => (
           <LearningOutcomeRow

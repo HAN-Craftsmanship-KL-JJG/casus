@@ -25,7 +25,8 @@ export function LessonsTab({ courseUnit, reload }: TabProps) {
       <h2>{t("Lessons")}</h2>
       <ViolationList violations={violations} />
       <Table
-        columns={[t("Week"), t("Name"), t("Description"), t("Criteria"), t("Actions")]}
+        columns={[t("Week"), t("Name"), t("Description"), t("Criteria")]}
+        hasActions
         empty={t("There are no lessons yet.")}
         rows={lessons.map((lesson) => (
           <LessonRow

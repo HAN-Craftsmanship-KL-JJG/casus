@@ -15,15 +15,7 @@ import { CriterionFields, readCriterion } from "./CriterionFields";
 import { PartActions } from "./PartActions";
 import type { TabProps } from "./tab";
 
-const columns: Text[] = [
-  "Code",
-  "Name",
-  "Weight",
-  "Minimum",
-  "Explanation",
-  "Learning outcomes",
-  "Actions",
-];
+const columns: Text[] = ["Code", "Name", "Weight", "Minimum", "Explanation", "Learning outcomes"];
 
 export function RubricTab({ courseUnit, reload }: TabProps) {
   const { t } = useTranslation();
@@ -80,6 +72,7 @@ function DimensionSection({ courseUnit, reload, dimension }: DimensionProps) {
       </div>
       <Table
         columns={columns.map((column) => t(column))}
+        hasActions
         empty={t("There are no criteria yet.")}
         rows={dimension.criteria.map((criterion) => (
           <CriterionRow
