@@ -72,6 +72,8 @@ add_library(domain
     src/domain/Rubric.hpp
     src/domain/Violation.cpp
     src/domain/Violation.hpp
+    src/domain/joinTexts.cpp
+    src/domain/joinTexts.hpp
     src/domain/validation.cpp
     src/domain/validation.hpp)
 target_include_directories(domain PUBLIC src/domain)
@@ -101,8 +103,14 @@ target_include_directories(application PUBLIC src/application)
 target_link_libraries(application PUBLIC domain)
 
 add_library(data
+    src/data/CourseUnitLoader.cpp
+    src/data/CourseUnitLoader.hpp
+    src/data/PostgresCourseUnitRepository.cpp
+    src/data/PostgresCourseUnitRepository.hpp
     src/data/PostgresProgrammeRepository.cpp
-    src/data/PostgresProgrammeRepository.hpp)
+    src/data/PostgresProgrammeRepository.hpp
+    src/data/transaction.cpp
+    src/data/transaction.hpp)
 target_include_directories(data PUBLIC src/data)
 # PUBLIC, because the constructor of a repository takes a Drogon database client.
 target_link_libraries(data PUBLIC domain Drogon::Drogon)
@@ -140,6 +148,13 @@ target_link_libraries(icde_tests PRIVATE rest GTest::gtest_main)
 target_compile_definitions(icde_tests PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
+
+# The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
+# A program of their own, because only they link data.
+add_executable(icde_integration_tests tests/data/PostgresCourseUnitRepositoryTest.cpp)
+target_link_libraries(icde_integration_tests PRIVATE application data GTest::gtest_main)
+# One test at a time, because they use the same rows.
+gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)
 
 # Two checks that keep the layer rules above enforced. docs/layers.md explains them.
 #
