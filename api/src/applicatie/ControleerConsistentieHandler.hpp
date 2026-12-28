@@ -10,6 +10,8 @@
 
 namespace icde::applicatie {
 
+// Runs UC05. It knows only the interface Consistentieregel, not which rules there are.
+// So a new rule changes main.cpp and not this class (Strategy, Open Closed Principle, K4).
 class ControleerConsistentieHandler {
 public:
     explicit ControleerConsistentieHandler(domein::OWERepository& owes,

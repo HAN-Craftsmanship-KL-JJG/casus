@@ -3,15 +3,41 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Beoordelingscriterium.hpp"
 #include "Leeruitkomst.hpp"
 #include "OWE.hpp"
+#include "OWEOnderdeel.hpp"
+#include "Rubric.hpp"
 
 namespace icde::domein {
 
-void Beoordelingsdimensie::hergebruikIn(OWE& /*owe*/) {}
+Beoordelingsdimensie::Beoordelingsdimensie(
+    OnderdeelData data, std::string naam,
+    std::vector<std::shared_ptr<Beoordelingscriterium>> criteria)
+    : OWEOnderdeel(std::move(data)), naam_(std::move(naam)), criteria_(std::move(criteria)) {}
+
+void Beoordelingsdimensie::hergebruikIn(OWE& owe) {
+    owe.rubric().hergebruik(std::static_pointer_cast<Beoordelingsdimensie>(shared_from_this()));
+}
+
+std::string Beoordelingsdimensie::kind() const {
+    return "DIMENSION";
+}
+
+std::string Beoordelingsdimensie::title() const {
+    return naam_;
+}
+
+const std::string& Beoordelingsdimensie::naam() const {
+    return naam_;
+}
+
+const std::vector<std::shared_ptr<Beoordelingscriterium>>& Beoordelingsdimensie::criteria() const {
+    return criteria_;
+}
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)

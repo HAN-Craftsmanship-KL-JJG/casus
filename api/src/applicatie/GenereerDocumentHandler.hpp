@@ -17,6 +17,8 @@ class Documentsjabloon;
 
 namespace icde::applicatie {
 
+// Runs UC06. The sjabloon makes the content, and the omzetter makes the file (K5).
+// The handler only connects the two, so each can change without the other (Low Coupling).
 class GenereerDocumentHandler {
 public:
     explicit GenereerDocumentHandler(domein::OWERepository& owes,

@@ -13,6 +13,7 @@ class OWEOnderdeel;
 
 namespace icde::applicatie {
 
+// Runs UC07: an OWE takes a shared onderdeel as a reference or as a copy (design choice K6).
 class HergebruikOnderdeelHandler {
 public:
     explicit HergebruikOnderdeelHandler(domein::OWERepository& owes);
@@ -22,6 +23,8 @@ public:
     void opnemenKopie(const std::string& oweCode, const std::string& onderdeelId);
 
 private:
+    [[nodiscard]] std::shared_ptr<domein::OWEOnderdeel>
+    findShared(const std::string& onderdeelId) const;
     domein::OWERepository* owes_;
 };
 

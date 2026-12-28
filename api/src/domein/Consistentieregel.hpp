@@ -9,6 +9,9 @@ namespace icde::domein {
 
 class OWE;
 
+// One consistency rule of an OWE (Strategy, design choice K4).
+// Each rule is its own class, so a new rule is a new class and no existing class changes
+// (Open Closed Principle).
 class Consistentieregel {
 public:
     virtual ~Consistentieregel() = default;

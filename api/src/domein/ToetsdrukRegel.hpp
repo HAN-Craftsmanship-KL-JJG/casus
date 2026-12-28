@@ -12,10 +12,12 @@ class OWE;
 
 class ToetsdrukRegel : public Consistentieregel {
 public:
+    // The maximum is a parameter, so another limit needs no new class (design choice K4).
+    explicit ToetsdrukRegel(int maximum = 3);
     [[nodiscard]] std::vector<Overtreding> controleer(const OWE& owe) const override;
 
 private:
-    int maximum_{3};
+    int maximum_;
 };
 
 } // namespace icde::domein

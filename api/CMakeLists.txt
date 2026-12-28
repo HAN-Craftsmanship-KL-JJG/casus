@@ -47,6 +47,7 @@ add_library(domein
     src/domein/Les.hpp
     src/domein/LesDraagtBijRegel.cpp
     src/domein/LesDraagtBijRegel.hpp
+    src/domein/NotFoundException.hpp
     src/domein/Niveau.cpp
     src/domein/Niveau.hpp
     src/domein/OWE.cpp
@@ -70,7 +71,9 @@ add_library(domein
     src/domein/ToetsdrukRegel.cpp
     src/domein/ToetsdrukRegel.hpp
     src/domein/Toetsmoment.cpp
-    src/domein/Toetsmoment.hpp)
+    src/domein/Toetsmoment.hpp
+    src/domein/validation.cpp
+    src/domein/validation.hpp)
 target_include_directories(domein PUBLIC src/domein)
 
 add_library(applicatie
@@ -91,20 +94,48 @@ add_library(applicatie
     src/applicatie/HergebruikOnderdeelHandler.cpp
     src/applicatie/HergebruikOnderdeelHandler.hpp
     src/applicatie/OpvragenDekkingHandler.cpp
-    src/applicatie/OpvragenDekkingHandler.hpp)
+    src/applicatie/OpvragenDekkingHandler.hpp
+    src/applicatie/findOWE.cpp
+    src/applicatie/findOWE.hpp)
 target_include_directories(applicatie PUBLIC src/applicatie)
 target_link_libraries(applicatie PUBLIC domein)
 
-add_library(datalaag src/datalaag/PostgresOpleidingRepository.cpp)
+add_library(datalaag
+    src/datalaag/HttpDocumentomzetter.cpp
+    src/datalaag/HttpDocumentomzetter.hpp
+    src/datalaag/OWELoader.cpp
+    src/datalaag/OWELoader.hpp
+    src/datalaag/PostgresDocumentsjabloonRepository.cpp
+    src/datalaag/PostgresDocumentsjabloonRepository.hpp
+    src/datalaag/PostgresOWERepository.cpp
+    src/datalaag/PostgresOWERepository.hpp
+    src/datalaag/PostgresOpleidingRepository.cpp
+    src/datalaag/PostgresOpleidingRepository.hpp
+    src/datalaag/transaction.cpp
+    src/datalaag/transaction.hpp)
 target_include_directories(datalaag PUBLIC src/datalaag)
 # PUBLIC, because the constructor of a repository takes a Drogon database client.
 target_link_libraries(datalaag PUBLIC domein Drogon::Drogon)
 
 add_library(rest
+    src/rest/BeheerOWEController.cpp
+    src/rest/BeheerOWEController.hpp
+    src/rest/ControleerConsistentieController.cpp
+    src/rest/ControleerConsistentieController.hpp
+    src/rest/ShareAndReuseController.cpp
+    src/rest/ShareAndReuseController.hpp
+    src/rest/GenereerDocumentController.cpp
+    src/rest/GenereerDocumentController.hpp
     src/rest/OpvragenDekkingController.cpp
     src/rest/OpvragenDekkingController.hpp
+    src/rest/answer.cpp
+    src/rest/answer.hpp
     src/rest/gebruiker.cpp
     src/rest/gebruiker.hpp
+    src/rest/courseUnitJson.cpp
+    src/rest/courseUnitJson.hpp
+    src/rest/routes.cpp
+    src/rest/routes.hpp
     src/rest/status.cpp
     src/rest/status.hpp)
 target_include_directories(rest PUBLIC src/rest)
@@ -117,9 +148,21 @@ target_link_libraries(icde-api PRIVATE rest datalaag Drogon::Drogon)
 
 enable_testing()
 add_executable(icde_tests
+    tests/FakeOWERepository.hpp
     tests/FakeOpleidingRepository.hpp
+    tests/exampleOWE.hpp
+    tests/domein/ConsistentieregelTest.cpp
+    tests/domein/DocumentsjabloonTest.cpp
+    tests/domein/OWETest.cpp
     tests/domein/opleiding_test.cpp
+    tests/applicatie/BeheerOWEHandlerTest.cpp
+    tests/applicatie/ControleerConsistentieHandlerTest.cpp
+    tests/applicatie/GenereerDocumentHandlerTest.cpp
+    tests/applicatie/HergebruikOnderdeelHandlerTest.cpp
     tests/applicatie/opvragen_dekking_handler_test.cpp
+    tests/rest/AnswerTest.cpp
+    tests/rest/BeheerOWEControllerTest.cpp
+    tests/rest/ControleerConsistentieControllerTest.cpp
     tests/rest/gebruiker_test.cpp
     tests/rest/opvragen_dekking_controller_test.cpp
     tests/rest/status_test.cpp)
@@ -129,6 +172,13 @@ target_link_libraries(icde_tests PRIVATE rest GTest::gtest_main)
 target_compile_definitions(icde_tests PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
+
+# The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
+# A program of their own, because only they link datalaag.
+add_executable(icde_integration_tests tests/datalaag/PostgresOWERepositoryTest.cpp)
+target_link_libraries(icde_integration_tests PRIVATE applicatie datalaag GTest::gtest_main)
+# One test at a time, because they use the same rows.
+gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)
 
 # Two checks that keep the layer rules above enforced. docs/layers.md explains them.
 #

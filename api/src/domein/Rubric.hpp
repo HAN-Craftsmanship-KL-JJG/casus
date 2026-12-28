@@ -15,6 +15,10 @@ class OWEOnderdeel;
 
 class Rubric {
 public:
+    Rubric() = default;
+    Rubric(std::vector<std::shared_ptr<Beoordelingsdimensie>> dimensies,
+           std::vector<std::shared_ptr<Beoordelingsdimensie>> hergebruikt);
+
     [[nodiscard]] std::shared_ptr<Beoordelingsdimensie>
     toevoegenDimensie(const std::string& naam, const std::string& criteriumCode,
                       const std::string& criteriumNaam, int weging, int minimumscore,
@@ -28,6 +32,11 @@ public:
     [[nodiscard]] std::vector<std::shared_ptr<Beoordelingscriterium>>
     zoekCriteria(const std::vector<std::string>& codes) const;
     [[nodiscard]] std::vector<std::shared_ptr<Beoordelingscriterium>> geefCriteria() const;
+    // Own and reused dimensies together, so the caller does not see the difference (K3).
+    [[nodiscard]] std::vector<std::shared_ptr<Beoordelingsdimensie>> listDimensies() const;
+    // Apart, because only the OWE of origin may change a dimensie (BR7).
+    [[nodiscard]] const std::vector<std::shared_ptr<Beoordelingsdimensie>>& ownDimensies() const;
+    [[nodiscard]] const std::vector<std::shared_ptr<Beoordelingsdimensie>>& reusedDimensies() const;
 
 private:
     std::vector<std::shared_ptr<Beoordelingsdimensie>> dimensies_;

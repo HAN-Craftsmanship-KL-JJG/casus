@@ -9,6 +9,8 @@
 
 namespace icde::domein {
 
+// Makes a file from the content and the layout (design choices A2 and K5).
+// The domein does not know that another server does this (Dependency Inversion Principle).
 class Documentomzetter {
 public:
     virtual ~Documentomzetter() = default;

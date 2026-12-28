@@ -7,6 +7,8 @@
 
 namespace icde::applicatie {
 
+// Runs UC09. A handler of its own, because another actor uses it than the other handlers
+// (Single Responsibility Principle, K1).
 class DeelOnderdeelHandler {
 public:
     explicit DeelOnderdeelHandler(domein::OWERepository& owes);
