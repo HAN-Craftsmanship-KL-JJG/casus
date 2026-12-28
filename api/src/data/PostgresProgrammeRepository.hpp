@@ -15,6 +15,7 @@
 namespace icde::data {
 
 // The ProgrammeRepository that reads the table programme in PostgreSQL.
+// CourseUnitLoader reads the course units of a programme.
 // A query blocks until PostgreSQL answers (design choice A3).
 class PostgresProgrammeRepository : public domain::ProgrammeRepository {
 public:

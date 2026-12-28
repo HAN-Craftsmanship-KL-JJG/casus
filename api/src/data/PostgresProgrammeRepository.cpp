@@ -10,7 +10,9 @@
 #include <utility>
 #include <vector>
 
+#include "CourseUnitLoader.hpp"
 #include "Programme.hpp"
+#include "transaction.hpp"
 
 namespace icde::data {
 
@@ -22,14 +24,30 @@ PostgresProgrammeRepository::PostgresProgrammeRepository(
 std::optional<domain::Programme> PostgresProgrammeRepository::find(
     const std::string& name
 ) const {
-    const drogon::orm::Result rows = database_->execSqlSync(
-        "SELECT name FROM programme WHERE name = $1",
-        name
+    std::optional<domain::Programme> programme;
+    inTransaction(
+        *database_,
+        [&programme, &name](drogon::orm::DbClient& transaction) {
+            const auto rows = transaction.execSqlSync(
+                "SELECT name FROM programme WHERE name = $1",
+                name
+            );
+            if (rows.empty()) {
+                return;
+            }
+            programme.emplace(
+                name,
+                CourseUnitLoader{transaction}.loadCourseUnits(
+                    transaction.execSqlSync(
+                        std::string{selectCourseUnits} +
+                            "WHERE programme.name = $1 ORDER BY code",
+                        name
+                    )
+                )
+            );
+        }
     );
-    if (rows.empty()) {
-        return std::nullopt;
-    }
-    return domain::Programme{rows.at(0).at("name").as<std::string>()};
+    return programme;
 }
 
 std::vector<domain::Programme> PostgresProgrammeRepository::findAll() const {
