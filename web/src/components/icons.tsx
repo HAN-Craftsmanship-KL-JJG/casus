@@ -1,5 +1,5 @@
 // Pattern: none, React components for the layout.
-// The icons of the header, on a grid of 24 by 24. They need no library, because there are few.
+// The icons, on a grid of 24 by 24. They need no library, because there are few.
 // The control around an icon has the text for a screen reader.
 import type { ReactNode } from "react";
 
@@ -34,6 +34,14 @@ export function GlobeIcon() {
       <circle cx="12" cy="12" r="9" />
       <ellipse cx="12" cy="12" rx="4" ry="9" />
       <path d="M3 12h18" />
+    </Icon>
+  );
+}
+
+export function BinIcon() {
+  return (
+    <Icon>
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
     </Icon>
   );
 }

@@ -203,7 +203,23 @@ button.primary {
   color: var(--background);
 }
 
-button:hover {
+/* An action that cannot be undone. It stands out less than the other buttons, by its border,
+   and differs by its colour and icon. */
+button.danger {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.danger .icon {
+  width: 16px;
+  height: 16px;
+}
+
+button:hover,
+button.danger:hover {
   background: var(--text);
   color: var(--background);
 }
