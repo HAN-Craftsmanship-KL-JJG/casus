@@ -105,8 +105,12 @@ target_link_libraries(application PUBLIC domain)
 add_library(data
     src/data/CourseUnitLoader.cpp
     src/data/CourseUnitLoader.hpp
+    src/data/HttpDocumentConverter.cpp
+    src/data/HttpDocumentConverter.hpp
     src/data/PostgresCourseUnitRepository.cpp
     src/data/PostgresCourseUnitRepository.hpp
+    src/data/PostgresDocumentTemplateRepository.cpp
+    src/data/PostgresDocumentTemplateRepository.hpp
     src/data/PostgresProgrammeRepository.cpp
     src/data/PostgresProgrammeRepository.hpp
     src/data/transaction.cpp
@@ -118,6 +122,8 @@ target_link_libraries(data PUBLIC domain Drogon::Drogon)
 add_library(rest
     src/rest/CheckConsistencyController.cpp
     src/rest/CheckConsistencyController.hpp
+    src/rest/GenerateDocumentController.cpp
+    src/rest/GenerateDocumentController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
     src/rest/ReusePartController.cpp
@@ -149,15 +155,18 @@ add_executable(icde_tests
     tests/FakeCourseUnitRepository.hpp
     tests/FakeProgrammeRepository.hpp
     tests/application/CheckConsistencyHandlerTest.cpp
+    tests/application/GenerateDocumentHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
     tests/application/ReusePartHandlerTest.cpp
     tests/application/SharePartHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
     tests/domain/ConsistencyRuleTest.cpp
     tests/domain/CourseUnitTest.cpp
+    tests/domain/DocumentTemplateTest.cpp
     tests/domain/ProgrammeTest.cpp
     tests/exampleCourseUnit.hpp
     tests/rest/CheckConsistencyControllerTest.cpp
+    tests/rest/GenerateDocumentControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
     tests/rest/ReusePartControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
@@ -173,7 +182,9 @@ gtest_discover_tests(icde_tests)
 
 # The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
 # A program of their own, because only they link data.
-add_executable(icde_integration_tests tests/data/PostgresCourseUnitRepositoryTest.cpp)
+add_executable(icde_integration_tests
+    tests/data/PostgresCourseUnitRepositoryTest.cpp
+    tests/data/PostgresDocumentTemplateRepositoryTest.cpp)
 target_link_libraries(icde_integration_tests PRIVATE application data GTest::gtest_main)
 # One test at a time, because they use the same rows.
 gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)

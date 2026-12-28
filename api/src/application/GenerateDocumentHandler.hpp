@@ -13,6 +13,10 @@
 
 namespace icde::application {
 
+// Runs UC06. The document template makes the content, and the converter
+// makes the file (K5).
+// The handler only connects the two, so each can change without the
+// other (Low Coupling).
 class GenerateDocumentHandler {
 public:
     explicit GenerateDocumentHandler(
