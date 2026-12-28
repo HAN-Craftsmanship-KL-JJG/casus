@@ -20,7 +20,7 @@ public:
         const application::ViewCoverageHandler& handler
     );
 
-    // The answer of GET /api/programmes, such as [{"name": "HBO-ICT"}].
+    // The answer of GET /api/programmes, such as [{"name": "ICT"}].
     [[nodiscard]] Json::Value getProgrammes() const;
 
     [[nodiscard]] Json::Value getCoverage(

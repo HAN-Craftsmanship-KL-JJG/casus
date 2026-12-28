@@ -77,7 +77,7 @@ protected:
     [[nodiscard]] int createCourseUnit(const std::string& code) const {
         const auto answer = api_->post(
             "/api/course-units",
-            R"({"programmeName": "HBO-ICT", "code": ")" + code + R"(",
+            R"({"programmeName": "ICT", "code": ")" + code + R"(",
                 "name": "First", "credits": 15, "numberOfWeeks": 8,
                 "outcomeUnitName": "Design", "outcomeUnitCredits": 15})"
         );
@@ -270,10 +270,10 @@ TEST_F(RestApiTest, SharesAndReusesALesson) {
 TEST_F(RestApiTest, ShowsTheCoverageOfAProgramme) {
     addRubric();
 
-    const auto courseUnits = api().get("/api/programmes/HBO-ICT/course-units");
+    const auto courseUnits = api().get("/api/programmes/ICT/course-units");
     EXPECT_GE(courseUnits.json.size(), 2);
 
-    const auto coverage = api().get("/api/programmes/HBO-ICT/coverage").json;
+    const auto coverage = api().get("/api/programmes/ICT/coverage").json;
     ASSERT_FALSE(coverage.empty());
     EXPECT_TRUE(coverage[0].isMember("complete"));
     EXPECT_EQ(api().get("/api/programmes/None/coverage").status, notFound);
@@ -333,7 +333,7 @@ TEST_F(RestApiTest, LetsAGuestReadAndChangeNothing) {
 
     EXPECT_EQ(guest.get(unitA()).status, succeeded);
     EXPECT_EQ(guest.get(unitA("/violations")).status, succeeded);
-    EXPECT_EQ(guest.get("/api/programmes/HBO-ICT/coverage").status, succeeded);
+    EXPECT_EQ(guest.get("/api/programmes/ICT/coverage").status, succeeded);
 
     const auto refused = guest.remove(unitA());
     EXPECT_EQ(refused.status, notAllowed);
