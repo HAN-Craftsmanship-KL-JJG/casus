@@ -6,6 +6,8 @@ import { NavLink, Route, Routes } from "react-router";
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
 import { LanguageChoice } from "./components/LanguageChoice";
+import { PageHeading } from "./components/PageHeading";
+import { StatusMessage } from "./components/StatusMessage";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
@@ -24,9 +26,12 @@ export function App() {
 
   return (
     <>
+      <a href="#main" className="skip-link">
+        {t("Skip the menu")}
+      </a>
       <header>
         <strong>ICDE</strong>
-        <nav>
+        <nav aria-label={t("Main menu")}>
           <NavLink to="/" end>
             {t("Course units")}
           </NavLink>
@@ -36,16 +41,17 @@ export function App() {
         <Login />
         <LanguageChoice />
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<CourseUnitsPage />} />
           <Route path="/course-units/:code/:tab?" element={<CourseUnitPage />} />
           <Route path="/coverage" element={<ViewCoveragePage />} />
           <Route path="/document-templates" element={<DocumentTemplatesPage />} />
-          <Route path="*" element={<p>{t("This page does not exist.")}</p>} />
+          <Route path="*" element={<PageHeading>{t("This page does not exist.")}</PageHeading>} />
         </Routes>
       </main>
       <Version />
+      <StatusMessage />
     </>
   );
 }

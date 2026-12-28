@@ -86,7 +86,12 @@ function AssessmentRow({ courseUnit, reload, assessment, onSaved }: AssessmentRo
       </td>
       <td>{criterionCodes.join(", ")}</td>
       <td>
-        <PartActions courseUnit={courseUnit} reload={reload} part={assessment} />
+        <PartActions
+          courseUnit={courseUnit}
+          reload={reload}
+          part={assessment}
+          name={assessment.name}
+        />
       </td>
     </tr>
   );

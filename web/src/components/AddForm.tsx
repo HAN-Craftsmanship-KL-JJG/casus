@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { type ApiCall, call } from "../api/call";
 import { FormValues } from "./FormValues";
 import { Message } from "./Message";
+import { announceSaved } from "./StatusMessage";
 
 interface AddFormProps<T> {
   title: string;
@@ -30,6 +31,7 @@ export function AddForm<T>({ title, children, send, onSaved }: AddFormProps<T>) 
     }
     setMessage(null);
     form.reset();
+    announceSaved();
     await onSaved(result.data);
   }
 

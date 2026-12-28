@@ -4,35 +4,44 @@ import { type ReactNode, useState } from "react";
 
 import { type ApiCall, call } from "../api/call";
 import { Message } from "./Message";
+import { announceSaved } from "./StatusMessage";
+import { useKeepFocus } from "./useKeepFocus";
 
 interface ActionButtonProps {
   children: ReactNode;
+  // What the button works on. A screen reader reads it after the text of the button, because
+  // "Remove" alone does not tell which row it is.
+  subject: string;
   // Asked before an action that cannot be undone.
   confirm?: string;
   send: () => ApiCall<unknown>;
   onDone: () => unknown;
 }
 
-export function ActionButton({ children, confirm, send, onDone }: ActionButtonProps) {
+export function ActionButton({ children, subject, confirm, send, onDone }: ActionButtonProps) {
   const [message, setMessage] = useState<string | null>(null);
+  const rememberPlace = useKeepFocus();
 
-  async function run() {
+  async function run(button: HTMLElement) {
     if (confirm !== undefined && !window.confirm(confirm)) {
       return;
     }
+    rememberPlace(button);
     const result = await call(send());
     if (!result.ok) {
       setMessage(result.message);
       return;
     }
     setMessage(null);
+    announceSaved();
     await onDone();
   }
 
   return (
     <>
-      <button type="button" onClick={() => void run()}>
+      <button type="button" onClick={(event) => void run(event.currentTarget)}>
         {children}
+        <span className="visually-hidden"> {subject}</span>
       </button>
       {message !== null && <Message>{message}</Message>}
     </>

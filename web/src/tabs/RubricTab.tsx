@@ -71,7 +71,12 @@ function DimensionSection({ courseUnit, reload, dimension }: DimensionProps) {
     <section>
       <div className="heading">
         <h3>{dimension.name}</h3>
-        <PartActions courseUnit={courseUnit} reload={reload} part={dimension} />
+        <PartActions
+          courseUnit={courseUnit}
+          reload={reload}
+          part={dimension}
+          name={dimension.name}
+        />
       </div>
       <Table
         columns={columns.map((column) => t(column))}
@@ -155,6 +160,7 @@ function CriterionRow({ courseUnit, reload, dimension, criterion }: CriterionRow
         {!dimension.reused && (
           <div className="actions">
             <ActionButton
+              subject={code}
               confirm={t("Remove this criterion?")}
               send={() => api.DELETE(path, { params })}
               onDone={reload}

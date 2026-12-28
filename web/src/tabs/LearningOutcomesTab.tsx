@@ -64,6 +64,7 @@ function OutcomeUnitRow({ courseUnit, reload, outcomeUnit }: OutcomeUnitRowProps
       <td>
         <div className="actions">
           <ActionButton
+            subject={outcomeUnit.name}
             confirm={t("Remove this unit?")}
             send={() =>
               api.DELETE("/api/course-units/{code}/outcome-units/{outcomeUnitName}", { params })
@@ -125,7 +126,12 @@ function LearningOutcomeRow({ courseUnit, reload, learningOutcome }: LearningOut
       </td>
       <td>{outcomeUnitName}</td>
       <td>
-        <PartActions courseUnit={courseUnit} reload={reload} part={learningOutcome} />
+        <PartActions
+          courseUnit={courseUnit}
+          reload={reload}
+          part={learningOutcome}
+          name={`${t("Learning outcome")} ${String(number)}`}
+        />
       </td>
     </tr>
   );

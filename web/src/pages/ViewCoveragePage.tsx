@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import { useApi } from "../api/useApi";
 import { Loaded } from "../components/Loaded";
+import { PageHeading } from "../components/PageHeading";
 import { Table } from "../components/Table";
 import { ProgrammeChoice } from "./ProgrammeChoice";
 
@@ -14,7 +15,7 @@ export function ViewCoveragePage() {
 
   return (
     <>
-      <h1>{t("Coverage")}</h1>
+      <PageHeading>{t("Coverage")}</PageHeading>
       <ProgrammeChoice>
         {/* Without the key, the table of the previous programme stays up while loading. */}
         {(name) => <CoverageTable key={name} programmeName={name} />}

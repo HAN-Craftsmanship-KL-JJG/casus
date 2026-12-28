@@ -27,6 +27,17 @@ body {
     sans-serif;
 }
 
+/* The first link of the page. It shows when the user reaches it with the Tab key. */
+.skip-link:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* The skip link moves the focus here. An outline around the whole page tells nothing. */
+main:focus-visible {
+  outline: none;
+}
+
 header,
 main,
 footer {
@@ -55,6 +66,9 @@ h1,
 h2,
 h3 {
   margin: 0;
+  /* Some German words are wider than the screen of a phone. */
+  hyphens: auto;
+  overflow-wrap: break-word;
   font-weight: 800;
   line-height: 1.25;
 }
@@ -169,6 +183,8 @@ textarea {
 }
 
 button {
+  /* Keeps the hidden text of a button inside a table that scrolls. */
+  position: relative;
   font-weight: 600;
   cursor: pointer;
 }
@@ -185,6 +201,16 @@ button:hover {
 
 :focus-visible {
   outline: 3px solid var(--accent);
+}
+
+/* For a screen reader only. "display: none" would hide it there too. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .actions {
