@@ -574,6 +574,30 @@ The part stays in its own course unit.
   The developer first removes the reference to that lesson or assessment.
   Rubric.getCriteriaOf gives the criteria of the dimension (Information Expert).
 
+### K12 Link criteria one at a time
+
+Problem: the criteria of an existing lesson or assessment can change (UC04, UC11).
+A copy even starts without criteria (K6).
+changeField changes one value, not a list (K8).
+
+Alternative: one operation replaces the whole list.
+Then two developers who each link another criterion get a conflict, and K8 needs a second form for
+lists.
+
+Choice: an operation to add one criterion, and an operation to remove one.
+
+- ManagePlanningHandler has addLessonCriterion and removeLessonCriterion, and the same two for an
+  assessment.
+- The paths are `PUT` and `DELETE` on
+  `/api/course-units/{code}/lessons/{partId}/criteria/{criterionCode}`, and the same below
+  `/assessments`.
+  Repeating a call gives the same result, so two developers do not get in each other's way.
+- Rubric.findCriteria finds the criterion, so only an own or reused criterion of the course unit can
+  be linked (BR11, BR14).
+- Only an own lesson or assessment can change (BR7).
+- The handler returns the violations of the part, as when adding.
+  Removing the last criterion of a lesson is possible, and gives a violation of BR2.
+
 ## Choices for the sequence diagrams
 
 ### S1 Check next to the data

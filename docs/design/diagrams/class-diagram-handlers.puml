@@ -75,6 +75,18 @@ kind : AssessmentKind,\n    \
 startWeek : int,\n    \
 deadlineWeek : int,\n    \
 criterionCodes : List<String>) : List<Violation>
+    + addLessonCriterion(courseUnitCode : String,\n    \
+partId : UUID,\n    \
+criterionCode : String) : List<Violation>
+    + removeLessonCriterion(courseUnitCode : String,\n    \
+partId : UUID,\n    \
+criterionCode : String) : List<Violation>
+    + addAssessmentCriterion(courseUnitCode : String,\n    \
+partId : UUID,\n    \
+criterionCode : String) : List<Violation>
+    + removeAssessmentCriterion(courseUnitCode : String,\n    \
+partId : UUID,\n    \
+criterionCode : String) : List<Violation>
   }
   class CheckConsistencyHandler {
     - courseUnits : CourseUnitRepository
@@ -132,6 +144,14 @@ package domain {
 field : String,\n    \
 oldValue : String,\n    \
 newValue : String) : boolean
+    + linkCriterion(lesson : Lesson,\n    \
+criterion : Criterion) : void
+    + unlinkCriterion(lesson : Lesson,\n    \
+criterion : Criterion) : void
+    + linkCriterion(assessment : Assessment,\n    \
+criterion : Criterion) : void
+    + unlinkCriterion(assessment : Assessment,\n    \
+criterion : Criterion) : void
     + remove(courseUnit : CourseUnit) : void
     + removePart(part : CourseUnitPart) : void
     + removeReusedPart(courseUnit : CourseUnit,\n    \

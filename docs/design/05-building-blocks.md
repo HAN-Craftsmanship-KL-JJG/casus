@@ -259,14 +259,14 @@ lessons of a criterion and CourseUnitRepository.isReused for BR13.
 | UC01 | ManageCourseUnitHandler | Programme.createCourseUnit, CourseUnit.addOutcomeUnit, CourseUnit.removeOutcomeUnit |
 | UC02 | ManageCourseUnitHandler | CourseUnit.addLearningOutcome, OutcomeUnit.addLearningOutcome |
 | UC03 | ManageRubricHandler | CourseUnit.findLearningOutcomes, Rubric.addDimension, Dimension.addCriterion |
-| UC04 | ManagePlanningHandler | Rubric.findCriteria, Planning.addLesson, LessonContributesRule |
+| UC04 | ManagePlanningHandler | Rubric.findCriteria, Planning.addLesson, Lesson.addCriterion, LessonContributesRule |
 | UC05 | CheckConsistencyHandler | ConsistencyRule with five rules, Violation |
 | UC06 | GenerateDocumentHandler | DocumentTemplate.createContent, DocumentConverter.convert |
 | UC07 | ReusePartHandler | CourseUnit.contains, CourseUnitPart.reuseIn, copyTo, CourseUnit.remove |
 | UC08 | ViewCoverageHandler | Programme.determineCoverage, CourseUnit.determineCoverage, Coverage.merge |
 | UC09 | SharePartHandler | CourseUnitPart.share |
 | UC10 | ManageDocumentTemplateHandler | DocumentTemplate |
-| UC11 | ManagePlanningHandler | Planning.addAssessment, AssessmentLoadRule |
+| UC11 | ManagePlanningHandler | Planning.addAssessment, Assessment.addCriterion, AssessmentLoadRule |
 
 The names of the use cases are in the
 [overview of the use cases](01-introduction-and-goals.md#overview-of-the-use-cases).
@@ -318,6 +318,8 @@ The rules without an SD belong to CRUD use cases, see the
   A handler checks a new value with the same rules as when adding.
   Then it changes one field with CourseUnitRepository.changeField (K8).
   The objectId is the UUID under which the data layer stores the object.
+  The diagrams do show the change of the criteria of a lesson or assessment, because that is a list
+  (K12).
 - Error messages: a validation rule or exceptional flow throws an InvalidInputException, such as
   flow 2A of UC05 and flow 4A of UC04, UC06, UC07 and UC11.
 - The user interface and the implementation of the repositories and of DocumentConverter.
