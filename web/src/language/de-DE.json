@@ -89,6 +89,8 @@
   "Other course units can reuse this": "Andere Module können dies wiederverwenden",
   "Share": "Freigeben",
   "Remove this part?": "Diesen Teil entfernen?",
+  "Remove reference": "Verweis entfernen",
+  "Remove this reference? The original stays in its own course unit.": "Diesen Verweis entfernen? Das Original bleibt in seinem eigenen Modul.",
   "Consistency": "Konsistenz",
   "Consistency check": "Konsistenzprüfung",
   "The course unit is consistent.": "Das Modul ist konsistent.",

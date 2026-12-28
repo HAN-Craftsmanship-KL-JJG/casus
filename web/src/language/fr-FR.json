@@ -89,6 +89,8 @@
   "Other course units can reuse this": "D'autres unités d'enseignement peuvent réutiliser ceci",
   "Share": "Partager",
   "Remove this part?": "Supprimer cet élément ?",
+  "Remove reference": "Supprimer la référence",
+  "Remove this reference? The original stays in its own course unit.": "Supprimer cette référence ? L'original reste dans sa propre unité d’enseignement.",
   "Consistency": "Cohérence",
   "Consistency check": "Contrôle de cohérence",
   "The course unit is consistent.": "L'unité d'enseignement est cohérente.",
