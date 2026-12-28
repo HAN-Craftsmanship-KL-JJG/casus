@@ -248,14 +248,17 @@ tbody tr:hover {
 /* The buttons of a row are at the right edge, so they line up between the tables. */
 .has-actions :is(th, td):last-child {
   width: 1%;
-  vertical-align: middle;
+  vertical-align: top;
   white-space: nowrap;
   text-align: right;
 }
 
 .has-actions .actions {
   flex-wrap: nowrap;
+  gap: 0;
   justify-content: flex-end;
+  /* Lines up the text of the last button with the heading, because the border is invisible. */
+  margin-right: -9px;
 }
 
 .code {
@@ -378,9 +381,17 @@ button:not(.icon-button) .icon {
   align-items: center;
 }
 
+/* Without a border, because the same buttons are in every row.
+   The content of the rows then stands out. */
 td .actions button {
   padding: 2px 8px;
+  border-color: transparent;
+  background: none;
   font-size: 14px;
+}
+
+td .actions button:hover {
+  background: var(--selected);
 }
 
 .label {
@@ -600,6 +611,8 @@ fieldset {
 
   .has-actions .actions {
     flex-wrap: wrap;
+    gap: 8px;
+    margin-right: 0;
     justify-content: flex-start;
   }
 
@@ -622,6 +635,7 @@ fieldset {
   /* More space around the text, to hit the button with a finger. */
   td .actions button {
     padding: 6px 12px;
+    border-color: var(--field-line);
   }
 
   td:nth-child(1)::before {
