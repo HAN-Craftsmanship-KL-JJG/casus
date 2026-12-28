@@ -1,0 +1,74 @@
+// Pattern: Domain Model, Pure Fabrication that takes the dimensions out of
+// CourseUnit (K9).
+
+#ifndef API_DOMAIN_RUBRIC_HPP
+#define API_DOMAIN_RUBRIC_HPP
+
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "CourseUnitPart.hpp"
+#include "Criterion.hpp"
+#include "Dimension.hpp"
+#include "LearningOutcome.hpp"
+
+namespace icde::domain {
+
+class Rubric {
+public:
+    Rubric() = default;
+
+    Rubric(
+        std::vector<DimensionPtr> dimensions,
+        std::vector<DimensionPtr> reused
+    );
+
+    [[nodiscard]] DimensionPtr addDimension(
+        const std::string& name,
+        const std::string& criterionCode,
+        const std::string& criterionName,
+        int weight,
+        int minimumScore,
+        const std::string& explanation,
+        const std::map<int, std::string>& levels,
+        const std::vector<LearningOutcomePtr>& learningOutcomes
+    );
+
+    void reuse(const DimensionPtr& dimension);
+
+    [[nodiscard]] bool remove(const CourseUnitPart& part);
+
+    [[nodiscard]] bool contains(const CourseUnitPart& part) const;
+
+    [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
+
+    [[nodiscard]] DimensionPtr findDimension(const std::string& name) const;
+
+    [[nodiscard]] std::vector<CriterionPtr> findCriteria(
+        const std::vector<std::string>& codes
+    ) const;
+
+    [[nodiscard]] std::vector<CriterionPtr> getCriteria() const;
+
+    // Own and reused dimensions together, so the caller does not see
+    // the difference (K3).
+    [[nodiscard]] std::vector<DimensionPtr> listDimensions() const;
+
+    // Apart, because only the course unit of origin may
+    // change a dimension (BR7).
+    [[nodiscard]] const std::vector<DimensionPtr>& ownDimensions() const;
+    [[nodiscard]] const std::vector<DimensionPtr>& reusedDimensions() const;
+
+private:
+    std::vector<DimensionPtr> dimensions_;
+    std::vector<DimensionPtr> reused_;
+};
+
+// A short name, so a declaration fits on one line.
+using RubricPtr = std::shared_ptr<Rubric>;
+
+} // namespace icde::domain
+
+#endif // API_DOMAIN_RUBRIC_HPP

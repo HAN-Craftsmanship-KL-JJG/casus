@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 # The Threads check of the libraries needs a C compiler.
-project(icde_api VERSION 0.2.0 LANGUAGES C CXX)
+project(icde_api VERSION 0.3.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,140 +10,199 @@ find_package(Drogon CONFIG REQUIRED)
 find_package(jsoncpp CONFIG REQUIRED)
 find_package(GTest CONFIG REQUIRED)
 
-# One library per layer of the chapter Architectuur.
+# One library per layer of the chapter Building blocks.
 # target_link_libraries sets which layer may use which, so a wrong #include fails the build.
 # Each library publishes only its own folder, so a layer cannot reach headers it does not link.
 # docs/layers.md explains the rules and how the build checks them.
 #
-# domein and applicatie must link no vcpkg package.
+# domain and application must link no vcpkg package.
 # vcpkg puts the headers of all packages in one folder,
 # so one package would make the Drogon headers reachable as well.
 
-add_library(domein
-    src/domein/Beoordelingscriterium.cpp
-    src/domein/Beoordelingscriterium.hpp
-    src/domein/Beoordelingsdimensie.cpp
-    src/domein/Beoordelingsdimensie.hpp
-    src/domein/Bestandstype.hpp
-    src/domein/Consistentieregel.hpp
-    src/domein/CriteriumBeoordeeldRegel.cpp
-    src/domein/CriteriumBeoordeeldRegel.hpp
-    src/domein/CriteriumHeeftLesRegel.cpp
-    src/domein/CriteriumHeeftLesRegel.hpp
-    src/domein/Dekking.cpp
-    src/domein/Dekking.hpp
-    src/domein/Documentomzetter.hpp
-    src/domein/Documentsjabloon.cpp
-    src/domein/Documentsjabloon.hpp
-    src/domein/DocumentsjabloonRepository.hpp
-    src/domein/EVL.cpp
-    src/domein/EVL.hpp
-    src/domein/Kopieerbaar.hpp
-    src/domein/Leeruitkomst.cpp
-    src/domein/Leeruitkomst.hpp
-    src/domein/LeeruitkomstGetoetstRegel.cpp
-    src/domein/LeeruitkomstGetoetstRegel.hpp
-    src/domein/Les.cpp
-    src/domein/Les.hpp
-    src/domein/LesDraagtBijRegel.cpp
-    src/domein/LesDraagtBijRegel.hpp
-    src/domein/Niveau.cpp
-    src/domein/Niveau.hpp
-    src/domein/OWE.cpp
-    src/domein/OWE.hpp
-    src/domein/OWEOnderdeel.cpp
-    src/domein/OWEOnderdeel.hpp
-    src/domein/OWERepository.hpp
-    src/domein/OngeldigeInvoerException.cpp
-    src/domein/OngeldigeInvoerException.hpp
-    src/domein/Opleiding.cpp
-    src/domein/Opleiding.hpp
-    src/domein/OpleidingRepository.hpp
-    src/domein/Overtreding.cpp
-    src/domein/Overtreding.hpp
-    src/domein/Planning.cpp
-    src/domein/Planning.hpp
-    src/domein/Rubric.cpp
-    src/domein/Rubric.hpp
-    src/domein/SoortDocument.hpp
-    src/domein/SoortToetsmoment.hpp
-    src/domein/ToetsdrukRegel.cpp
-    src/domein/ToetsdrukRegel.hpp
-    src/domein/Toetsmoment.cpp
-    src/domein/Toetsmoment.hpp)
-target_include_directories(domein PUBLIC src/domein)
+add_library(domain
+    src/domain/Assessment.cpp
+    src/domain/Assessment.hpp
+    src/domain/AssessmentKind.hpp
+    src/domain/AssessmentLoadRule.cpp
+    src/domain/AssessmentLoadRule.hpp
+    src/domain/ConsistencyRule.hpp
+    src/domain/Copyable.hpp
+    src/domain/CourseUnit.cpp
+    src/domain/CourseUnit.hpp
+    src/domain/CourseUnitPart.cpp
+    src/domain/CourseUnitPart.hpp
+    src/domain/CourseUnitRepository.hpp
+    src/domain/Coverage.cpp
+    src/domain/Coverage.hpp
+    src/domain/Criterion.cpp
+    src/domain/Criterion.hpp
+    src/domain/CriterionAssessedRule.cpp
+    src/domain/CriterionAssessedRule.hpp
+    src/domain/CriterionHasLessonRule.cpp
+    src/domain/CriterionHasLessonRule.hpp
+    src/domain/Dimension.cpp
+    src/domain/Dimension.hpp
+    src/domain/DocumentConverter.hpp
+    src/domain/DocumentKind.hpp
+    src/domain/DocumentTemplate.cpp
+    src/domain/DocumentTemplate.hpp
+    src/domain/DocumentTemplateRepository.hpp
+    src/domain/FileType.hpp
+    src/domain/InvalidInputException.cpp
+    src/domain/InvalidInputException.hpp
+    src/domain/LearningOutcome.cpp
+    src/domain/LearningOutcome.hpp
+    src/domain/LearningOutcomeTestedRule.cpp
+    src/domain/LearningOutcomeTestedRule.hpp
+    src/domain/Lesson.cpp
+    src/domain/Lesson.hpp
+    src/domain/LessonContributesRule.cpp
+    src/domain/LessonContributesRule.hpp
+    src/domain/Level.cpp
+    src/domain/Level.hpp
+    src/domain/NotFoundException.hpp
+    src/domain/OutcomeUnit.cpp
+    src/domain/OutcomeUnit.hpp
+    src/domain/Planning.cpp
+    src/domain/Planning.hpp
+    src/domain/Programme.cpp
+    src/domain/Programme.hpp
+    src/domain/ProgrammeRepository.hpp
+    src/domain/Rubric.cpp
+    src/domain/Rubric.hpp
+    src/domain/Violation.cpp
+    src/domain/Violation.hpp
+    src/domain/joinTexts.cpp
+    src/domain/joinTexts.hpp
+    src/domain/validation.cpp
+    src/domain/validation.hpp)
+target_include_directories(domain PUBLIC src/domain)
 
-add_library(applicatie
-    src/applicatie/BeheerDocumentsjabloonHandler.cpp
-    src/applicatie/BeheerDocumentsjabloonHandler.hpp
-    src/applicatie/BeheerOWEHandler.cpp
-    src/applicatie/BeheerOWEHandler.hpp
-    src/applicatie/BeheerPlanningHandler.cpp
-    src/applicatie/BeheerPlanningHandler.hpp
-    src/applicatie/BeheerRubricHandler.cpp
-    src/applicatie/BeheerRubricHandler.hpp
-    src/applicatie/ControleerConsistentieHandler.cpp
-    src/applicatie/ControleerConsistentieHandler.hpp
-    src/applicatie/DeelOnderdeelHandler.cpp
-    src/applicatie/DeelOnderdeelHandler.hpp
-    src/applicatie/GenereerDocumentHandler.cpp
-    src/applicatie/GenereerDocumentHandler.hpp
-    src/applicatie/HergebruikOnderdeelHandler.cpp
-    src/applicatie/HergebruikOnderdeelHandler.hpp
-    src/applicatie/OpvragenDekkingHandler.cpp
-    src/applicatie/OpvragenDekkingHandler.hpp)
-target_include_directories(applicatie PUBLIC src/applicatie)
-target_link_libraries(applicatie PUBLIC domein)
+add_library(application
+    src/application/CheckConsistencyHandler.cpp
+    src/application/CheckConsistencyHandler.hpp
+    src/application/GenerateDocumentHandler.cpp
+    src/application/GenerateDocumentHandler.hpp
+    src/application/ManageCourseUnitHandler.cpp
+    src/application/ManageCourseUnitHandler.hpp
+    src/application/ManageDocumentTemplateHandler.cpp
+    src/application/ManageDocumentTemplateHandler.hpp
+    src/application/ManagePlanningHandler.cpp
+    src/application/ManagePlanningHandler.hpp
+    src/application/ManageRubricHandler.cpp
+    src/application/ManageRubricHandler.hpp
+    src/application/ReusePartHandler.cpp
+    src/application/ReusePartHandler.hpp
+    src/application/SharePartHandler.cpp
+    src/application/SharePartHandler.hpp
+    src/application/ViewCoverageHandler.cpp
+    src/application/ViewCoverageHandler.hpp
+    src/application/findCourseUnit.cpp
+    src/application/findCourseUnit.hpp)
+target_include_directories(application PUBLIC src/application)
+target_link_libraries(application PUBLIC domain)
 
-add_library(datalaag src/datalaag/PostgresOpleidingRepository.cpp)
-target_include_directories(datalaag PUBLIC src/datalaag)
+add_library(data
+    src/data/CourseUnitLoader.cpp
+    src/data/CourseUnitLoader.hpp
+    src/data/HttpDocumentConverter.cpp
+    src/data/HttpDocumentConverter.hpp
+    src/data/PostgresCourseUnitRepository.cpp
+    src/data/PostgresCourseUnitRepository.hpp
+    src/data/PostgresDocumentTemplateRepository.cpp
+    src/data/PostgresDocumentTemplateRepository.hpp
+    src/data/PostgresProgrammeRepository.cpp
+    src/data/PostgresProgrammeRepository.hpp
+    src/data/transaction.cpp
+    src/data/transaction.hpp)
+target_include_directories(data PUBLIC src/data)
 # PUBLIC, because the constructor of a repository takes a Drogon database client.
-target_link_libraries(datalaag PUBLIC domein Drogon::Drogon)
+target_link_libraries(data PUBLIC domain Drogon::Drogon)
 
 add_library(rest
-    src/rest/OpvragenDekkingController.cpp
-    src/rest/OpvragenDekkingController.hpp
-    src/rest/gebruiker.cpp
-    src/rest/gebruiker.hpp
+    src/rest/CheckConsistencyController.cpp
+    src/rest/CheckConsistencyController.hpp
+    src/rest/GenerateDocumentController.cpp
+    src/rest/GenerateDocumentController.hpp
+    src/rest/ManageCourseUnitController.cpp
+    src/rest/ManageCourseUnitController.hpp
+    src/rest/ReusePartController.cpp
+    src/rest/ReusePartController.hpp
+    src/rest/SharePartController.cpp
+    src/rest/SharePartController.hpp
+    src/rest/ViewCoverageController.cpp
+    src/rest/ViewCoverageController.hpp
+    src/rest/answer.cpp
+    src/rest/answer.hpp
+    src/rest/courseUnitJson.cpp
+    src/rest/courseUnitJson.hpp
+    src/rest/routes.cpp
+    src/rest/routes.hpp
     src/rest/status.cpp
-    src/rest/status.hpp)
+    src/rest/status.hpp
+    src/rest/user.cpp
+    src/rest/user.hpp)
 target_include_directories(rest PUBLIC src/rest)
 target_compile_definitions(rest PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
-target_link_libraries(rest PUBLIC applicatie JsonCpp::JsonCpp PRIVATE Drogon::Drogon)
+target_link_libraries(rest PUBLIC application JsonCpp::JsonCpp PRIVATE Drogon::Drogon)
 
-# main.cpp is the only place that knows both rest and datalaag.
+# main.cpp is the only place that knows both the rest and the data layer.
 add_executable(icde-api src/main.cpp)
-target_link_libraries(icde-api PRIVATE rest datalaag Drogon::Drogon)
+target_link_libraries(icde-api PRIVATE rest data Drogon::Drogon)
 
 enable_testing()
 add_executable(icde_tests
-    tests/FakeOpleidingRepository.hpp
-    tests/domein/opleiding_test.cpp
-    tests/applicatie/opvragen_dekking_handler_test.cpp
-    tests/rest/gebruiker_test.cpp
-    tests/rest/opvragen_dekking_controller_test.cpp
-    tests/rest/status_test.cpp)
-# The unit tests need no database, so they do not link datalaag.
+    tests/FakeCourseUnitRepository.hpp
+    tests/FakeProgrammeRepository.hpp
+    tests/application/CheckConsistencyHandlerTest.cpp
+    tests/application/GenerateDocumentHandlerTest.cpp
+    tests/application/ManageCourseUnitHandlerTest.cpp
+    tests/application/ReusePartHandlerTest.cpp
+    tests/application/SharePartHandlerTest.cpp
+    tests/application/ViewCoverageHandlerTest.cpp
+    tests/domain/ConsistencyRuleTest.cpp
+    tests/domain/CourseUnitTest.cpp
+    tests/domain/DocumentTemplateTest.cpp
+    tests/domain/ProgrammeTest.cpp
+    tests/exampleCourseUnit.hpp
+    tests/rest/CheckConsistencyControllerTest.cpp
+    tests/rest/GenerateDocumentControllerTest.cpp
+    tests/rest/ManageCourseUnitControllerTest.cpp
+    tests/rest/ReusePartControllerTest.cpp
+    tests/rest/ViewCoverageControllerTest.cpp
+    tests/rest/answerTest.cpp
+    tests/rest/statusTest.cpp
+    tests/rest/userTest.cpp)
+# The unit tests need no database, so they do not link data.
 target_include_directories(icde_tests PRIVATE tests)
 target_link_libraries(icde_tests PRIVATE rest GTest::gtest_main)
 target_compile_definitions(icde_tests PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
 
+# The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
+# A program of their own, because only they link data.
+add_executable(icde_integration_tests
+    tests/data/PostgresCourseUnitRepositoryTest.cpp
+    tests/data/PostgresDocumentTemplateRepositoryTest.cpp)
+target_link_libraries(icde_integration_tests PRIVATE application data GTest::gtest_main)
+# One test at a time, because they use the same rows.
+gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)
+
 # Two checks that keep the layer rules above enforced. docs/layers.md explains them.
 #
-# 1. domein and applicatie link only what the rules allow.
-get_target_property(domein_links domein LINK_LIBRARIES)
-if(domein_links)
-    message(FATAL_ERROR "domein may link nothing, but links: ${domein_links}")
+# 1. domain and application link only what the rules allow.
+get_target_property(domain_links domain LINK_LIBRARIES)
+if(domain_links)
+    message(FATAL_ERROR "domain may link nothing, but links: ${domain_links}")
 endif()
-get_target_property(applicatie_links applicatie LINK_LIBRARIES)
-if(NOT applicatie_links STREQUAL "domein")
-    message(FATAL_ERROR "applicatie may link only domein, but links: ${applicatie_links}")
+get_target_property(application_links application LINK_LIBRARIES)
+if(NOT application_links STREQUAL "domain")
+    message(FATAL_ERROR "application may link only domain, but links: ${application_links}")
 endif()
 
 # 2. No include with ../ in it.
-# The compiler looks in the folder of the file first, so "../datalaag/X.hpp" would reach a
+# The compiler looks in the folder of the file first, so "../data/X.hpp" would reach a
 # header of another layer and skip the include folders.
 file(GLOB_RECURSE own_files CONFIGURE_DEPENDS src/*.hpp src/*.cpp tests/*.hpp tests/*.cpp)
 foreach(own_file IN LISTS own_files)

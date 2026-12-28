@@ -1,0 +1,119 @@
+// Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
+// One course unit. The page loads it and passes it to the open tab.
+// The tabs do not know each other (Low Coupling).
+import { type ComponentType, useCallback } from "react";
+import { NavLink, useNavigate, useParams } from "react-router";
+
+import { api } from "../api/client";
+import type { Change } from "../api/types";
+import { useApi } from "../api/useApi";
+import { ActionButton } from "../components/ActionButton";
+import { EditableField } from "../components/EditableField";
+import { Loaded } from "../components/Loaded";
+import { AssessmentsTab } from "../tabs/AssessmentsTab";
+import { CheckConsistencyTab } from "../tabs/CheckConsistencyTab";
+import { GenerateDocumentTab } from "../tabs/GenerateDocumentTab";
+import { LearningOutcomesTab } from "../tabs/LearningOutcomesTab";
+import { LessonsTab } from "../tabs/LessonsTab";
+import { ReusePartTab } from "../tabs/ReusePartTab";
+import { RubricTab } from "../tabs/RubricTab";
+import type { TabProps } from "../tabs/tab";
+
+// A new tab needs one line here and no change in the other tabs (Open/Closed Principle).
+const tabs: { path: string; title: string; Tab: ComponentType<TabProps> }[] = [
+  { path: "learning-outcomes", title: "Learning outcomes", Tab: LearningOutcomesTab },
+  { path: "rubric", title: "Rubric", Tab: RubricTab },
+  { path: "assessments", title: "Assessments", Tab: AssessmentsTab },
+  { path: "lessons", title: "Lessons", Tab: LessonsTab },
+  { path: "reuse", title: "Reuse", Tab: ReusePartTab },
+  { path: "consistency", title: "Consistency", Tab: CheckConsistencyTab },
+  { path: "document", title: "Document", Tab: GenerateDocumentTab },
+];
+
+export function CourseUnitPage() {
+  // The route always has a code. The type of useParams does not know that.
+  const { code = "", tab } = useParams();
+  const load = useCallback(
+    () => api.GET("/api/course-units/{code}", { params: { path: { code } } }),
+    [code],
+  );
+  const { state, reload } = useApi(load);
+  const active = tabs.find(({ path }) => path === tab) ?? tabs[0];
+
+  return (
+    <Loaded state={state}>
+      {(courseUnit) => (
+        <>
+          <CourseUnitHeading courseUnit={courseUnit} reload={reload} />
+          <nav className="tabs">
+            {tabs.map(({ path, title }) => (
+              <NavLink
+                key={path}
+                to={`/course-units/${encodeURIComponent(code)}/${path}`}
+                className={path === active.path ? "active" : ""}
+              >
+                {title}
+              </NavLink>
+            ))}
+          </nav>
+          <active.Tab courseUnit={courseUnit} reload={reload} />
+        </>
+      )}
+    </Loaded>
+  );
+}
+
+function CourseUnitHeading({ courseUnit, reload }: TabProps) {
+  const navigate = useNavigate();
+  const params = { path: { code: courseUnit.code } };
+  const editing = {
+    save: (body: Change) => api.PATCH("/api/course-units/{code}", { params, body }),
+    onSaved: reload,
+    onConflict: reload,
+  };
+
+  return (
+    <>
+      <div className="heading">
+        <h1>{courseUnit.code}</h1>
+        <ActionButton
+          confirm={`Remove ${courseUnit.code} with all its parts?`}
+          send={() => api.DELETE("/api/course-units/{code}", { params })}
+          onDone={() => navigate("/")}
+        >
+          Remove
+        </ActionButton>
+      </div>
+      <dl className="summary">
+        <div>
+          <dt>Name</dt>
+          <dd>
+            <EditableField label="Name" field="name" value={courseUnit.name} {...editing} />
+          </dd>
+        </div>
+        <div>
+          <dt>Credits</dt>
+          <dd>
+            <EditableField
+              label="Credits"
+              field="credits"
+              value={courseUnit.credits}
+              {...editing}
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>Number of weeks</dt>
+          <dd>
+            <EditableField
+              label="Number of weeks"
+              field="numberOfWeeks"
+              value={courseUnit.numberOfWeeks}
+              {...editing}
+            />
+          </dd>
+        </div>
+      </dl>
+    </>
+  );
+}

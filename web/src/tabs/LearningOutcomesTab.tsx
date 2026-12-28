@@ -1,0 +1,141 @@
+// Pattern: uses Gateway, and Optimistic Offline Lock through EditableField.
+// UC01 and UC02: the learning outcomes of a course unit, and the units that group them.
+import { api } from "../api/client";
+import type { Change, CourseUnit } from "../api/types";
+import { ActionButton } from "../components/ActionButton";
+import { AddForm } from "../components/AddForm";
+import { EditableField } from "../components/EditableField";
+import { NumberField, Select, TextArea, TextField } from "../components/fields";
+import type { FormValues } from "../components/FormValues";
+import { Table } from "../components/Table";
+import { PartActions } from "./PartActions";
+import type { TabProps } from "./tab";
+
+export function LearningOutcomesTab({ courseUnit, reload }: TabProps) {
+  return (
+    <>
+      <h2>Units of learning outcomes</h2>
+      <Table
+        columns={["Name", "Credits", "Actions"]}
+        empty="There are no units yet."
+        rows={courseUnit.outcomeUnits.map((unit) => (
+          <OutcomeUnitRow
+            key={unit.name}
+            courseUnit={courseUnit}
+            reload={reload}
+            outcomeUnit={unit}
+          />
+        ))}
+      />
+      <AddOutcomeUnit courseUnit={courseUnit} reload={reload} />
+
+      <h2>Learning outcomes</h2>
+      <Table
+        columns={["Number", "Description", "Unit", "Actions"]}
+        empty="There are no learning outcomes yet."
+        rows={courseUnit.learningOutcomes.map((learningOutcome) => (
+          <LearningOutcomeRow
+            key={learningOutcome.id}
+            courseUnit={courseUnit}
+            reload={reload}
+            learningOutcome={learningOutcome}
+          />
+        ))}
+      />
+      <AddLearningOutcome courseUnit={courseUnit} reload={reload} />
+    </>
+  );
+}
+
+type OutcomeUnitRowProps = TabProps & { outcomeUnit: CourseUnit["outcomeUnits"][number] };
+
+function OutcomeUnitRow({ courseUnit, reload, outcomeUnit }: OutcomeUnitRowProps) {
+  const params = { path: { code: courseUnit.code, outcomeUnitName: outcomeUnit.name } };
+
+  return (
+    <tr>
+      <td>{outcomeUnit.name}</td>
+      <td>{outcomeUnit.credits}</td>
+      <td>
+        <div className="actions">
+          <ActionButton
+            confirm="Remove this unit?"
+            send={() =>
+              api.DELETE("/api/course-units/{code}/outcome-units/{outcomeUnitName}", { params })
+            }
+            onDone={reload}
+          >
+            Remove
+          </ActionButton>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function AddOutcomeUnit({ courseUnit, reload }: TabProps) {
+  const add = (form: FormValues) =>
+    api.POST("/api/course-units/{code}/outcome-units", {
+      params: { path: { code: courseUnit.code } },
+      body: { name: form.text("name"), credits: form.number("credits") },
+    });
+
+  return (
+    <AddForm title="Add a unit" send={add} onSaved={reload}>
+      <TextField label="Name" name="name" />
+      <NumberField label="Credits" name="credits" />
+    </AddForm>
+  );
+}
+
+type LearningOutcomeRowProps = TabProps & {
+  learningOutcome: CourseUnit["learningOutcomes"][number];
+};
+
+function LearningOutcomeRow({ courseUnit, reload, learningOutcome }: LearningOutcomeRowProps) {
+  const { id, number, description, outcomeUnitName, reused } = learningOutcome;
+  const params = { path: { code: courseUnit.code, partId: id } };
+  const editing = {
+    readOnly: reused,
+    save: (body: Change) =>
+      api.PATCH("/api/course-units/{code}/learning-outcomes/{partId}", { params, body }),
+    onSaved: reload,
+    onConflict: reload,
+  };
+
+  return (
+    <tr>
+      <td>
+        <EditableField label="Number" field="number" value={number} {...editing} />
+      </td>
+      <td>
+        <EditableField label="Description" field="description" value={description} {...editing} />
+      </td>
+      <td>{outcomeUnitName}</td>
+      <td>
+        <PartActions courseUnit={courseUnit} reload={reload} part={learningOutcome} />
+      </td>
+    </tr>
+  );
+}
+
+function AddLearningOutcome({ courseUnit, reload }: TabProps) {
+  const units = courseUnit.outcomeUnits.map(({ name }) => ({ value: name, text: name }));
+  const add = (form: FormValues) =>
+    api.POST("/api/course-units/{code}/learning-outcomes", {
+      params: { path: { code: courseUnit.code } },
+      body: {
+        outcomeUnitName: form.text("outcomeUnitName"),
+        number: form.number("number"),
+        description: form.text("description"),
+      },
+    });
+
+  return (
+    <AddForm title="Add a learning outcome" send={add} onSaved={reload}>
+      <Select label="Unit of learning outcomes" name="outcomeUnitName" options={units} />
+      <NumberField label="Number" name="number" />
+      <TextArea label="Description" name="description" />
+    </AddForm>
+  );
+}

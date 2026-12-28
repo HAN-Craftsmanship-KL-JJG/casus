@@ -1,3 +1,4 @@
+// Pattern: none, starts Swagger UI.
 // Shows the contract of the REST API with Swagger UI, at /swagger/.
 // The browser bundle: the package root also loads Node code that Vite warns about.
 import SwaggerUIBundle from "swagger-ui-dist/swagger-ui-bundle.js";

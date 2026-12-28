@@ -1,0 +1,24 @@
+@startuml ssd-uc05-check-consistency
+' System sequence diagram of UC05 Check consistency of course unit.
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":ICDE" as icde
+
+developer -> icde : check(courseUnitCode)
+activate icde
+alt no learning outcomes
+  icde --> developer : message: no learning outcomes (2A)
+else learning outcomes present
+  icde --> developer : violations
+end
+deactivate icde
+note over developer, icde
+  Each violation knows its rule and parts (step 3).
+  An empty list means: the course unit is consistent (3A).
+end note
+@enduml

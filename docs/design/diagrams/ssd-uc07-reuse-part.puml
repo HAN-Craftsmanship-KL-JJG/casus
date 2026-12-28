@@ -1,0 +1,28 @@
+@startuml ssd-uc07-reuse-part
+' System sequence diagram of UC07 Reuse shared part.
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":ICDE" as icde
+
+developer -> icde : getSharedParts(courseUnitCode)
+activate icde
+icde --> developer : shared parts
+deactivate icde
+alt reference
+  developer -> icde : reusePart(courseUnitCode, partId)
+else copy (3A)
+  developer -> icde : copyPart(courseUnitCode, partId)
+end
+activate icde
+alt original removed
+  icde --> developer : message: the part no longer exists (4A)
+else
+  icde --> developer : part included
+end
+deactivate icde
+@enduml

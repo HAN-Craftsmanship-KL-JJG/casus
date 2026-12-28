@@ -10,7 +10,7 @@ How a change reaches the server.
 | Production | `https://icde.nl`, also `https://prd.icde.nl` | `main` |
 | Development | `https://dev.icde.nl` | `develop` |
 
-![Deployment diagram of ICDE](design/diagrams/deploymentdiagram.svg)
+![Deployment diagram of ICDE](design/diagrams/deployment-diagram.svg)
 
 The server runs three Compose projects.
 doco-cd deploys all three.
@@ -29,8 +29,9 @@ It gets the certificates and passes each name to the right container.
 ![Sequence diagram of a deployment](diagrams/deployment-sequence.svg)
 
 1. A pull request merges to `main` or `develop`.
-2. The workflow `CI` builds the images with the unit tests, and runs the linters.
-   It pushes the images to `ghcr.io`, with the branch and the commit hash as tags.
+2. The workflow `CI` tags the images in `ghcr.io` with the branch and the commit hash.
+   It reuses the images that the pull request built and tested.
+   It only builds an image again when its source files differ.
 3. The workflow sends a signed message to doco-cd.
 4. doco-cd checks the signature and fetches the commit.
 5. doco-cd pulls the images and starts the stack.
@@ -49,6 +50,10 @@ To run an earlier build, set `ICDE_TAG` in `.doco-cd.prd.yml` or `.doco-cd.dev.y
 of that commit, and merge the change.
 Set `ICDE_TAG` back to `main` or `develop` after the fix.
 
+An earlier image does not revert the tables: the database keeps every migration that has run.
+If the earlier build cannot use the new tables, add a migration that reverts the change.
+See [Database](../db/README.md).
+
 ## Laptop and server
 
 | | Laptop | Server |
@@ -64,10 +69,11 @@ doco-cd starts whatever the Compose files say.
 Whoever can change a watched branch controls the server.
 
 - doco-cd watches only `main` and `develop`, which change only through a pull request.
-- Only the job `notify` of the workflow `CI` on those branches can use the secret
+- Only the job `deploy` of the workflow `CI` on those branches can use the secret
   `WEBHOOK_SECRET`.
-- Only `main` and `develop` push images.
-  A run started by hand on another branch builds, but pushes and deploys nothing.
+- Only `main` and `develop` tag images with a branch, the tag that doco-cd pulls.
+  A pull request pushes its images with the tag `src-<hash>` only.
+  A pull request from a fork pushes nothing.
 - Secrets live in GitHub and on the server, not in the repository.
 - Both environments share one doco-cd, so a change on `develop` can also reach production.
   That is accepted for a prototype.

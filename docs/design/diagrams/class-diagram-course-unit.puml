@@ -1,0 +1,91 @@
+@startuml class-diagram-course-unit
+' Design class diagram of ICDE: CourseUnit and DocumentTemplate. Explanation: docs/design/05-building-blocks.md
+' Getters and setters are left out, as Larman does (7.6).
+' A class without attributes and operations is complete in another class diagram.
+' The colour of a class is the colour of the diagram that shows it completely.
+' Two arrows to the same class: own and reused parts (K6).
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Programme #DDEBF7 {
+  - name : String
+  + createCourseUnit(code : String,\n    \
+name : String,\n    \
+credits : int,\n    \
+numberOfWeeks : int,\n    \
+outcomeUnitName : String,\n    \
+outcomeUnitCredits : int) : CourseUnit
+  + determineCoverage() : List<Coverage>
+}
+
+class CourseUnit #DDEBF7 {
+  - code : String
+  - name : String
+  - programmeName : String
+  - credits : int
+  + addOutcomeUnit(name : String,\n    \
+credits : int) : OutcomeUnit
+  + removeOutcomeUnit(name : String) : void
+  + addLearningOutcome(outcomeUnitName : String,\n    \
+number : int,\n    \
+description : String) : LearningOutcome
+  + reuse(learningOutcome : LearningOutcome) : void
+  + remove(part : CourseUnitPart) : void
+  + contains(part : CourseUnitPart) : boolean
+  + findPart(partId : UUID) : CourseUnitPart
+  + findLearningOutcomes(numbers : List<Integer>) : List<LearningOutcome>
+  + getLearningOutcomes() : List<LearningOutcome>
+  + determineCoverage() : List<Coverage>
+}
+
+class OutcomeUnit #DDEBF7 {
+  - name : String
+  - credits : int
+  + addLearningOutcome(number : int,\n    \
+description : String) : LearningOutcome
+  + remove(part : CourseUnitPart) : boolean
+}
+
+class LearningOutcome #DDEBF7 {
+  - number : int
+  - description : String
+  + reuseIn(courseUnit : CourseUnit) : void
+}
+
+class DocumentTemplate #DDEBF7 {
+  - name : String
+  - documentKind : DocumentKind
+  - parts : List<String>
+  - layout : String
+  + findMissingData(courseUnit : CourseUnit,\n    \
+parts : List<String>) : List<String>
+  + createContent(courseUnit : CourseUnit,\n    \
+parts : List<String>) : String
+}
+
+enum DocumentKind <<enumeration>> #DDEBF7 {
+  COURSE_UNIT_DESCRIPTION
+  OUTCOME_UNIT_DESCRIPTION
+  ASSESSMENT_PLAN
+  ASSESSMENT_FORM
+}
+
+enum FileType <<enumeration>> #DDEBF7 {
+  PDF
+  WORD
+}
+
+class Rubric #E2F0D9
+class Planning #FFF2CC
+
+Programme --> "0..* courseUnits" CourseUnit
+CourseUnit --> "1..* outcomeUnits" OutcomeUnit
+CourseUnit --> "1 rubric" Rubric
+CourseUnit --> "1 planning" Planning
+CourseUnit --> "0..* reused" LearningOutcome
+OutcomeUnit --> "0..* learningOutcomes" LearningOutcome
+DocumentTemplate ..> CourseUnit
+@enduml

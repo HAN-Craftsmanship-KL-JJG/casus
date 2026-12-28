@@ -1,0 +1,29 @@
+@startuml ssd-uc08-view-coverage
+' System sequence diagram of UC08 View coverage overview.
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Programme coordinator" as coordinator
+participant ":ICDE" as icde
+
+coordinator -> icde : getProgrammes()
+activate icde
+icde --> coordinator : programmes
+deactivate icde
+coordinator -> icde : getCoverage(programmeName)
+activate icde
+alt no learning outcomes
+  icde --> coordinator : message: no learning outcomes (2A)
+else
+  icde --> coordinator : coverage per learning outcome
+end
+deactivate icde
+note over coordinator, icde
+  A coverage with isComplete() false
+  gets a mark (step 4).
+  If each coverage is complete, everything is covered (4A).
+end note
+@enduml

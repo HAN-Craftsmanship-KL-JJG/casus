@@ -1,0 +1,34 @@
+name: Choose the files to lint
+description: >-
+  Lists the .cpp files of a program that the commit changes, compared to its first parent.
+  For a pull request that parent is the base branch, for main and develop the previous commit.
+  A change to any other file of the program, such as a header or .clang-tidy, gives "all".
+
+inputs:
+  app:
+    description: The directory of the program.
+    required: true
+
+outputs:
+  files:
+    description: The files relative to the program, "all", or empty for none.
+    value: ${{ steps.files.outputs.files }}
+
+runs:
+  using: composite
+  steps:
+    - id: files
+      shell: bash
+      env:
+        APP: ${{ inputs.app }}
+      run: |
+        changed=$(git diff --name-only --diff-filter=d HEAD^1 HEAD -- "$APP")
+        if [ -z "$changed" ]; then
+          files=
+        elif grep -qv '\.cpp$' <<< "$changed"; then
+          files=all
+        else
+          files=$(printf '%s\n' "$changed" | sed "s|^$APP/||" | tr '\n' ' ')
+        fi
+        echo "Files to lint: ${files:-none}"
+        echo "files=$files" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,40 @@
+@startuml package-diagram
+' Level 2 of the module structure: the layers of the application server.
+' Explanation: docs/design/05-building-blocks.md
+' Each layer is a library in api/CMakeLists.txt, so the build checks the arrows.
+' A dotted arrow is a dependency, an arrow with an open triangle a realisation.
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+
+package main {
+}
+package rest {
+}
+package application {
+}
+package domain {
+  interface ProgrammeRepository <<interface>>
+  interface DocumentConverter <<interface>>
+}
+package data {
+  class PostgresProgrammeRepository
+  class HttpDocumentConverter
+}
+package Drogon <<library>> {
+}
+package JsonCpp <<library>> {
+}
+
+main .down.> rest
+main .down.> application
+main .down.> data
+rest .down.> application
+rest .down.> domain
+rest .left.> JsonCpp
+rest .right.> Drogon
+application .down.> domain
+PostgresProgrammeRepository .down.|> ProgrammeRepository
+HttpDocumentConverter .down.|> DocumentConverter
+data .left.> Drogon
+@enduml

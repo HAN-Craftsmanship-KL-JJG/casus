@@ -1,0 +1,49 @@
+// Pattern: tests the Repository.
+
+#include "PostgresDocumentTemplateRepository.hpp"
+
+#include <drogon/orm/DbClient.h>
+#include <gtest/gtest.h>
+
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+#include "DocumentKind.hpp"
+#include "DocumentTemplate.hpp"
+
+// An integration test, see PostgresCourseUnitRepositoryTest.cpp.
+TEST(PostgresDocumentTemplateRepositoryTest, StoresAndLoadsATemplate) {
+    // NOLINTNEXTLINE(concurrency-mt-unsafe): one thread
+    if (std::getenv("PGHOST") == nullptr) {
+        GTEST_SKIP()
+            << "PGHOST is not set, so there is no database to test with";
+    }
+    const auto database = drogon::orm::DbClient::newPgClient("", 1);
+    icde::data::PostgresDocumentTemplateRepository documentTemplates{database};
+    const std::string cleanUp =
+        "DELETE FROM document_template WHERE name = 'TEST'";
+    database->execSqlSync(cleanUp);
+
+    documentTemplates.save(
+        icde::domain::DocumentTemplate{{
+            .name = "TEST",
+            .documentKind = icde::domain::DocumentKind::ASSESSMENT_PLAN,
+            .parts = {"lessons", "rubric"},
+            .layout = "#set text(size: 11pt)",
+        }}
+    );
+    const auto documentTemplate = documentTemplates.find("TEST");
+    database->execSqlSync(cleanUp);
+
+    ASSERT_NE(documentTemplate, nullptr);
+    EXPECT_EQ(
+        documentTemplate->documentKind(),
+        icde::domain::DocumentKind::ASSESSMENT_PLAN
+    );
+    EXPECT_EQ(
+        documentTemplate->parts(),
+        (std::vector<std::string>{"lessons", "rubric"})
+    );
+    EXPECT_EQ(documentTemplate->layout(), "#set text(size: 11pt)");
+}

@@ -1,0 +1,43 @@
+@startuml sd-br5-assessment-load
+' Sequence diagram of AssessmentLoadRule.check (BR5).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+participant ":AssessmentLoadRule" as rule
+participant "courseUnit : CourseUnit" as courseUnit
+participant "planning :\nPlanning" as planning
+participant "assessments[j] :\nAssessment" as assessment
+participant "v : Violation" as violation
+
+[-> rule : violations = check(courseUnit)
+activate rule
+rule -> courseUnit : planning = getPlanning()
+activate courseUnit
+deactivate courseUnit
+rule -> planning : weeks = getNumberOfWeeks()
+activate planning
+deactivate planning
+rule -> planning : assessments = getAssessments()
+activate planning
+deactivate planning
+loop week = 1 to weeks
+  loop for each assessment
+    rule -> assessment : running = includes(week)
+    activate assessment
+    deactivate assessment
+  end
+  opt number of running assessments > maximum
+    create violation
+    rule -> violation : create("BR5", message with week, running)
+  end
+end
+[<-- rule : violations
+deactivate rule
+note over rule, assessment
+  running: the assessments for which
+  includes(week) gave true.
+end note
+@enduml

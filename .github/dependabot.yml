@@ -1,4 +1,4 @@
-# One pull request per kind each week, see docs/werkafspraken.md.
+# One pull request per kind each week, see docs/working-agreements.md.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -29,6 +29,15 @@ updates:
     groups:
       compose:
         patterns: ["*"]
+    # A new major version of these images changes the data on the server, so update it by hand.
+    # postgres and pgautoupgrade must have the same major version, or the database does not start.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: pgautoupgrade/pgautoupgrade
+        update-types: ["version-update:semver-major"]
+      - dependency-name: pocket-id/pocket-id
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /web
@@ -38,6 +47,11 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    # typescript-eslint supports TypeScript up to 6.0, so npm ci fails with TypeScript 7.
+    # Remove this rule when typescript-eslint supports TypeScript 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: vcpkg
     directories: [/api, /documentserver]

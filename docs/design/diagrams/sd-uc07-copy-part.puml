@@ -1,0 +1,55 @@
+@startuml sd-uc07-copy-part
+' Sequence diagram of the system operation copyPart (UC07, flow 3A).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":ReusePart\nHandler" as handler
+participant "courseUnits :\nCourseUnitRepository" as courseUnits
+participant "courseUnit : CourseUnit" as courseUnit
+participant "part :\nCopyable" as part
+participant "planning :\nPlanning" as planning
+
+developer -> handler : copyPart(courseUnitCode, partId)
+activate handler
+handler -> courseUnits : courseUnit = find(courseUnitCode)
+activate courseUnits
+deactivate courseUnits
+handler -> courseUnits : part =\nfindSharedPart(partId)
+activate courseUnits
+deactivate courseUnits
+alt part is null
+  handler --> developer : InvalidInputException (4A)
+else part is not Copyable
+  handler --> developer : InvalidInputException
+else
+  handler -> courseUnit : planning = getPlanning()
+  activate courseUnit
+  deactivate courseUnit
+  handler -> part : copy = copyTo(planning)
+  activate part
+  note right of part
+    Polymorphic message.
+    Here a Lesson. An Assessment
+    calls addAssessment.
+  end note
+  part -> planning : copy = addLesson(name,\nweek, description, [])
+  activate planning
+  planning -> planning : checkWeek(week)
+  deactivate planning
+  deactivate part
+  handler -> courseUnits : save(courseUnit)
+  activate courseUnits
+  deactivate courseUnits
+end
+deactivate handler
+note over part, planning
+  The copy has no criteria:
+  those belong to the other course unit [BR11, BR14].
+  If the week is outside the duration,
+  checkWeek throws an InvalidInputException (3A2A).
+end note
+@enduml

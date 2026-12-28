@@ -36,6 +36,7 @@ The design document is built with the same three tools.
 | Tool | Purpose | Reason |
 | --- | --- | --- |
 | PostgreSQL | Database server | Industry standard, and Drogon supports it best |
+| dbmate | Database migrations | Plain SQL files, and one small program |
 
 ## API
 
@@ -51,6 +52,7 @@ The design document is built with the same three tools.
 | Tool | Purpose | Reason |
 | --- | --- | --- |
 | React with TypeScript | User interface | Widely used and easy to learn |
+| React Router | Gives each screen its own address | Standard for React, so no own code for the browser history |
 | Vite | Builds the frontend | Standard for React |
 | Caddy | Serves the frontend and passes `/api` to Drogon | Simplest configuration |
 
@@ -69,6 +71,8 @@ The design document is built with the same three tools.
 | clang-tidy | Linter for C++ | Part of Clang, checks the C++ Core Guidelines |
 | clang-format | Formatter for C++ | Part of Clang |
 | ESLint | Linter for TypeScript | Industry standard |
+| ESLint React | ESLint rules for React | Strict ruleset, supports ESLint 10 |
+| jsx-a11y-x | ESLint rules for accessibility | Strict ruleset, supports ESLint 10 |
 | Prettier | Formatter for TypeScript and the OpenAPI contract | Industry standard |
 | Redocly CLI | Linter for the OpenAPI contract | Strict ruleset for OpenAPI 3.1 |
 | lizard | Limits on function complexity, length and parameters | One tool for C++ and TypeScript |

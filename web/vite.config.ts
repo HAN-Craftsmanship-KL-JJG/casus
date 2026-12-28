@@ -1,3 +1,5 @@
+// Pattern: none, settings for the build.
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -20,8 +22,8 @@ export default defineConfig({
         target: "http://localhost:8080",
         headers: {
           "X-Auth-Request-User": "00000000-0000-0000-0000-000000000000",
-          "X-Auth-Request-Email": "ontwikkelaar@icde.nl",
-          "X-Auth-Request-Preferred-Username": "ontwikkelaar",
+          "X-Auth-Request-Email": "developer@icde.nl",
+          "X-Auth-Request-Preferred-Username": "developer",
           "X-Auth-Request-Groups": "icde",
         },
       },

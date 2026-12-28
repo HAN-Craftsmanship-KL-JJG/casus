@@ -1,87 +1,145 @@
+// Pattern: Dependency Injection, makes all objects and connects them.
+
 #include <drogon/HttpAppFramework.h>
-#include <drogon/HttpRequest.h>
-#include <drogon/HttpResponse.h>
-#include <drogon/HttpTypes.h>
 #include <drogon/orm/DbClient.h>
 
+#include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <exception>
-#include <functional>
 #include <iostream>
-#include <utility>
+#include <string>
 
-#include "OpvragenDekkingController.hpp"
-#include "OpvragenDekkingHandler.hpp"
-#include "PostgresOpleidingRepository.hpp"
-#include "gebruiker.hpp"
-#include "status.hpp"
+#include "AssessmentLoadRule.hpp"
+#include "CheckConsistencyController.hpp"
+#include "CheckConsistencyHandler.hpp"
+#include "CriterionAssessedRule.hpp"
+#include "CriterionHasLessonRule.hpp"
+#include "GenerateDocumentController.hpp"
+#include "GenerateDocumentHandler.hpp"
+#include "HttpDocumentConverter.hpp"
+#include "LearningOutcomeTestedRule.hpp"
+#include "LessonContributesRule.hpp"
+#include "ManageCourseUnitController.hpp"
+#include "ManageCourseUnitHandler.hpp"
+#include "PostgresCourseUnitRepository.hpp"
+#include "PostgresDocumentTemplateRepository.hpp"
+#include "PostgresProgrammeRepository.hpp"
+#include "ReusePartController.hpp"
+#include "ReusePartHandler.hpp"
+#include "SharePartController.hpp"
+#include "SharePartHandler.hpp"
+#include "ViewCoverageController.hpp"
+#include "ViewCoverageHandler.hpp"
+#include "routes.hpp"
 
 namespace {
 
-using Callback = std::function<void(const drogon::HttpResponsePtr&)>;
-
 constexpr std::uint16_t port = 8080;
+// A request keeps its thread until the database or the
+// documentserver answers (A2, A3).
+// With one thread, everybody waits for the document of one user.
+// So there are a few threads, each with its own connection to the database.
+constexpr std::size_t threads = 4;
 
-void status(const drogon::HttpRequestPtr& /*request*/, Callback&& callback) {
-    // Drogon hands the callback over, so this function takes it over.
-    const Callback respond = std::move(callback);
-    respond(drogon::HttpResponse::newHttpJsonResponse(icde::rest::makeStatus()));
-}
-
-// The user that the proxy has logged in, from its headers. See docs/login.md.
-void gebruiker(const drogon::HttpRequestPtr& request, Callback&& callback) {
-    const Callback respond = std::move(callback);
-    const icde::rest::IngelogdeGebruiker gebruiker{
-        .id = request->getHeader("X-Auth-Request-User"),
-        .email = request->getHeader("X-Auth-Request-Email"),
-        .naam = request->getHeader("X-Auth-Request-Preferred-Username"),
-        .groepen = request->getHeader("X-Auth-Request-Groups"),
-    };
-    // No header: the request did not pass the login.
-    if (gebruiker.id.empty()) {
-        const auto response = drogon::HttpResponse::newHttpResponse();
-        response->setStatusCode(drogon::k401Unauthorized);
-        respond(response);
-        return;
-    }
-    respond(drogon::HttpResponse::newHttpJsonResponse(icde::rest::makeGebruiker(gebruiker)));
+// The address of the documentserver. compose.yaml sets it.
+std::string documentserverUrl() {
+    // getenv is not safe when another thread changes the environment, and
+    // no thread does that.
+    const char* const url =
+        std::getenv("DOCUMENTSERVER_URL"); // NOLINT(concurrency-mt-unsafe)
+    return url == nullptr ? "http://documentserver:8080" : url;
 }
 
 } // namespace
 
-// The only file that knows both rest and datalaag.
-// It creates the repositories, hands them to the handlers, and registers the routes.
+// The only file that knows both the rest and the data layer.
+// It creates the repositories, hands them to the handlers, and
+// registers the routes.
 int main() {
-    // An exception that leaves main ends the program without a message, so log it here.
+    // An exception that leaves main ends the program without a
+    // message, so log it here.
     try {
-        // An empty connection string makes libpq read PGHOST, PGDATABASE, PGUSER and PGPASSWORD.
-        // The client has its own thread, so a handler may wait for it (design choice A3).
-        const drogon::orm::DbClientPtr database = drogon::orm::DbClient::newPgClient("", 1);
+        // An empty connection string makes libpq read PGHOST, PGDATABASE,
+        // PGUSER and PGPASSWORD.
+        // The client has its own thread, so a handler may wait for
+        // it (design choice A3).
+        const drogon::orm::DbClientPtr database =
+            drogon::orm::DbClient::newPgClient("", threads);
 
-        icde::datalaag::PostgresOpleidingRepository opleidingen{database};
-        const icde::applicatie::OpvragenDekkingHandler opvragenDekking{opleidingen};
-        const icde::rest::OpvragenDekkingController opvragenDekkingController{opvragenDekking};
+        icde::data::PostgresProgrammeRepository programmes{database};
+        const icde::application::ViewCoverageHandler viewCoverage{programmes};
+        const icde::rest::ViewCoverageController viewCoverageController{
+            viewCoverage
+        };
+        icde::rest::registerRoutes(viewCoverageController);
 
-        drogon::app().registerHandler("/api/status", &status, {drogon::Get});
-        drogon::app().registerHandler("/api/gebruiker", &gebruiker, {drogon::Get});
+        // The handlers get interfaces, so they do not know PostgreSQL or HTTP
+        // (Dependency Injection).
+        icde::data::PostgresCourseUnitRepository courseUnits{database};
+        icde::data::PostgresDocumentTemplateRepository documentTemplates{
+            database
+        };
+        icde::data::HttpDocumentConverter converter{documentserverUrl()};
 
-        // When the database fails, Drogon logs the exception and answers 500.
-        drogon::app().registerHandler(
-            "/api/opleidingen",
-            [&opvragenDekkingController](const drogon::HttpRequestPtr& /*request*/,
-                                         Callback&& callback) {
-                const Callback respond = std::move(callback);
-                respond(drogon::HttpResponse::newHttpJsonResponse(
-                    opvragenDekkingController.geefOpleidingen()));
-            },
-            {drogon::Get});
+        icde::application::ManageCourseUnitHandler manageCourseUnit{
+            programmes,
+            courseUnits
+        };
+        icde::rest::ManageCourseUnitController manageCourseUnitController{
+            manageCourseUnit
+        };
+        icde::rest::registerRoutes(manageCourseUnitController);
 
+        // The only list of the consistency rules. Add a new rule
+        // here (design choice K4).
+        const icde::domain::LearningOutcomeTestedRule learningOutcomeTested;
+        const icde::domain::LessonContributesRule lessonContributes;
+        const icde::domain::CriterionHasLessonRule criterionHasLesson;
+        const icde::domain::CriterionAssessedRule criterionAssessed;
+        const icde::domain::AssessmentLoadRule assessmentLoad;
+        const icde::application::CheckConsistencyHandler checkConsistency{
+            courseUnits,
+            {
+                &learningOutcomeTested,
+                &lessonContributes,
+                &criterionHasLesson,
+                &criterionAssessed,
+                &assessmentLoad,
+            }
+        };
+        const icde::rest::CheckConsistencyController checkConsistencyController{
+            checkConsistency
+        };
+        icde::rest::registerRoutes(checkConsistencyController);
+
+        icde::application::SharePartHandler sharePart{courseUnits};
+        icde::rest::SharePartController sharePartController{sharePart};
+        icde::rest::registerRoutes(sharePartController);
+
+        icde::application::ReusePartHandler reusePart{courseUnits};
+        icde::rest::ReusePartController reusePartController{reusePart};
+        icde::rest::registerRoutes(reusePartController);
+
+        icde::application::GenerateDocumentHandler generateDocument{
+            courseUnits,
+            documentTemplates,
+            converter
+        };
+        icde::rest::GenerateDocumentController generateDocumentController{
+            generateDocument
+        };
+        icde::rest::registerRoutes(generateDocumentController);
+
+        icde::rest::registerGeneralRoutes();
+
+        drogon::app().setThreadNum(threads);
         // Only /tmp is writable in the container.
         drogon::app().setUploadPath("/tmp/uploads");
         drogon::app().addListener("0.0.0.0", port);
         drogon::app().run();
-    } catch (const std::exception& fout) {
-        std::cerr << "icde-api stops: " << fout.what() << '\n';
+    } catch (const std::exception& error) {
+        std::cerr << "icde-api stops: " << error.what() << '\n';
         return 1;
     } catch (...) {
         std::cerr << "icde-api stops: unknown exception" << '\n';

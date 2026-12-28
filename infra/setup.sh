@@ -36,20 +36,20 @@ client() {
 	callbacks=$(printf '"%s",' $3)
 	settings="\"name\":\"$2\",\"callbackURLs\":[${callbacks%,}],\"isGroupRestricted\":true"
 	status=$(json --output /dev/null --write-out '%{http_code}' \
-		--header "X-API-KEY: $POCKET_ID_API_KEY" --request POST "$POCKET_ID/api/oidc/clients" \
+		--header "X-API-KEY: $POCKET_ID_API_KEY" --request POST "$POCKET_ID/api/admin/clients" \
 		--data "{\"id\":\"$1\",$settings}")
 	case "$status" in
 	201)
 		json --fail --output /dev/null \
 			--header "X-API-KEY: $POCKET_ID_API_KEY" \
-			--request POST "$POCKET_ID/api/oidc/clients/$1/secrets" \
+			--request POST "$POCKET_ID/api/admin/clients/$1/secrets" \
 			--data "{\"secret\":\"$4\"}"
 		echo "Pocket ID: client $1 made."
 		;;
 	409)
 		json --fail --output /dev/null \
 			--header "X-API-KEY: $POCKET_ID_API_KEY" \
-			--request PUT "$POCKET_ID/api/oidc/clients/$1" --data "{$settings}"
+			--request PUT "$POCKET_ID/api/admin/clients/$1" --data "{$settings}"
 		echo "Pocket ID: client $1 is already there, its settings are updated."
 		;;
 	*)
@@ -67,7 +67,7 @@ client icde ICDE "$ICDE_REDIRECTS" "$ICDE_OIDC_SECRET"
 # Arguments: name, display name, client ids separated by spaces.
 group() {
 	status=$(json --output /dev/null --write-out '%{http_code}' \
-		--header "X-API-KEY: $POCKET_ID_API_KEY" --request POST "$POCKET_ID/api/user-groups" \
+		--header "X-API-KEY: $POCKET_ID_API_KEY" --request POST "$POCKET_ID/api/admin/user-groups" \
 		--data "{\"name\":\"$1\",\"friendlyName\":\"$2\"}")
 	case "$status" in
 	201) echo "Pocket ID: group $1 made." ;;
@@ -78,12 +78,12 @@ group() {
 		;;
 	esac
 	group_id=$(json --fail --header "X-API-KEY: $POCKET_ID_API_KEY" \
-		"$POCKET_ID/api/user-groups?search=$1" |
+		"$POCKET_ID/api/admin/user-groups?search=$1" |
 		grep -o "\"id\":\"[^\"]*\",\"friendlyName\":\"[^\"]*\",\"name\":\"$1\"" | cut -d '"' -f 4)
 	clients=$(printf '"%s",' $3)
 	json --fail --output /dev/null --header "X-API-KEY: $POCKET_ID_API_KEY" \
-		--request PUT "$POCKET_ID/api/user-groups/$group_id/allowed-oidc-clients" \
-		--data "{\"oidcClientIds\":[${clients%,}]}"
+		--request PUT "$POCKET_ID/api/admin/user-groups/$group_id/allowed-clients" \
+		--data "{\"clientIds\":[${clients%,}]}"
 	echo "Pocket ID: members of $1 may log in to: $3."
 }
 
@@ -93,15 +93,15 @@ group developers Developers "icde beszel pgadmin"
 
 # Pocket ID: mark every email address as verified.
 # Beszel refuses an unverified address, and there is no mail server to verify one.
-users=$(json --fail --header "X-API-KEY: $POCKET_ID_API_KEY" "$POCKET_ID/api/users")
+users=$(json --fail --header "X-API-KEY: $POCKET_ID_API_KEY" "$POCKET_ID/api/admin/users")
 for id in $(echo "$users" | grep -o '"id":"[^"]*","username"' | cut -d '"' -f 4); do
-	user=$(json --fail --header "X-API-KEY: $POCKET_ID_API_KEY" "$POCKET_ID/api/users/$id")
+	user=$(json --fail --header "X-API-KEY: $POCKET_ID_API_KEY" "$POCKET_ID/api/admin/users/$id")
 	case "$user" in
 	*'"email":null'*) ;;
 	*'"emailVerified":false'*)
 		echo "$user" | sed 's/"emailVerified":false/"emailVerified":true/' |
 			json --fail --output /dev/null --header "X-API-KEY: $POCKET_ID_API_KEY" \
-				--request PUT "$POCKET_ID/api/users/$id" --data @-
+				--request PUT "$POCKET_ID/api/admin/users/$id" --data @-
 		echo "Pocket ID: email address of account $id marked as verified."
 		;;
 	esac

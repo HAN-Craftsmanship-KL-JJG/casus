@@ -1,0 +1,39 @@
+@startuml sd-br1-learning-outcome-tested
+' Sequence diagram of LearningOutcomeTestedRule.check (BR1).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+participant ":LearningOutcome\nTestedRule" as rule
+participant "courseUnit : CourseUnit" as courseUnit
+participant "rubric : Rubric" as rubric
+participant "criteria[j] :\nCriterion" as criterion
+participant "v : Violation" as violation
+
+[-> rule : violations = check(courseUnit)
+activate rule
+rule -> courseUnit : learningOutcomes = getLearningOutcomes()
+activate courseUnit
+deactivate courseUnit
+rule -> courseUnit : rubric = getRubric()
+activate courseUnit
+deactivate courseUnit
+rule -> rubric : criteria = getCriteria()
+activate rubric
+deactivate rubric
+loop for each l in learningOutcomes
+  loop for each criterion, until tested
+    rule -> criterion : tested = tests(l)
+    activate criterion
+    deactivate criterion
+  end
+  opt not tested
+    create violation
+    rule -> violation : create("BR1", message, [l])
+  end
+end
+[<-- rule : violations
+deactivate rule
+@enduml

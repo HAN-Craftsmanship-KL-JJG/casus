@@ -1,0 +1,28 @@
+@startuml ssd-uc06-generate-document
+' System sequence diagram of UC06 Generate document.
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":ICDE" as icde
+
+developer -> icde : getTemplates()
+activate icde
+icde --> developer : templates
+deactivate icde
+developer -> icde : generate(courseUnitCode, templateName,\nparts, fileType)
+activate icde
+alt course unit misses data
+  icde --> developer : message with the missing data (4A)
+else course unit has all data
+  icde --> developer : document
+end
+deactivate icde
+note over developer, icde
+  An empty list of parts means:
+  all parts of the template (3A).
+end note
+@enduml

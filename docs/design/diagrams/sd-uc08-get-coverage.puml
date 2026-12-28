@@ -1,0 +1,50 @@
+@startuml sd-uc08-get-coverage
+' Sequence diagram of the system operation getCoverage (UC08, steps 1 to 4).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Programme coordinator" as coordinator
+participant ":ViewCoverage\nHandler" as handler
+participant "programmes :\nProgrammeRepository" as programmes
+participant "programme :\nProgramme" as programme
+participant "courseUnits[i] : CourseUnit" as courseUnit
+participant "existing :\nCoverage" as existing
+
+coordinator -> handler : coverage = getCoverage(programmeName)
+activate handler
+handler -> programmes : programme = find(programmeName)
+activate programmes
+deactivate programmes
+handler -> programme : coverage = determineCoverage()
+activate programme
+loop for each CourseUnit in courseUnits
+  programme -> courseUnit : list = determineCoverage()
+  activate courseUnit
+  ref over courseUnit : SD CourseUnit.determineCoverage
+  deactivate courseUnit
+  loop for each c in list
+    alt coverage already has a Coverage for the learning outcome of c
+      programme -> existing : merge(c)
+      activate existing
+      deactivate existing
+    else
+      programme -> programme : coverage.add(c)
+    end
+  end
+end
+deactivate programme
+alt coverage is empty
+  handler --> coordinator : InvalidInputException (2A)
+else
+  handler --> coordinator : coverage
+end
+deactivate handler
+note over programme, existing
+  A reused learning outcome is in more
+  than one course unit. Programme merges
+  its coverages into one Coverage.
+end note
+@enduml

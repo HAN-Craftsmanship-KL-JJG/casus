@@ -1,0 +1,52 @@
+@startuml sd-uc07-reuse-part
+' Sequence diagram of the system operation reusePart (UC07, steps 3 and 4).
+' Explanation: docs/design/06-runtime.md
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide footbox
+
+actor ":Course developer" as developer
+participant ":ReusePart\nHandler" as handler
+participant "courseUnits :\nCourseUnitRepository" as courseUnits
+participant "courseUnit : CourseUnit" as courseUnit
+participant "part :\nCourseUnitPart" as part
+participant "planning :\nPlanning" as planning
+
+developer -> handler : reusePart(courseUnitCode, partId)
+activate handler
+handler -> courseUnits : courseUnit = find(courseUnitCode)
+activate courseUnits
+deactivate courseUnits
+handler -> courseUnits : part =\nfindSharedPart(partId)
+activate courseUnits
+deactivate courseUnits
+alt part is null
+  handler --> developer : InvalidInputException (4A)
+else
+  handler -> part : reuseIn(courseUnit)
+  activate part
+  note right of part
+    Polymorphic message.
+    Here a Lesson. An Assessment also goes
+    to Planning, a Dimension to Rubric,
+    a LearningOutcome to CourseUnit.
+  end note
+  part -> courseUnit : planning = getPlanning()
+  activate courseUnit
+  deactivate courseUnit
+  part -> planning : reuse(part)
+  activate planning
+  planning -> planning : reusedLessons.add(part)
+  deactivate planning
+  deactivate part
+  handler -> courseUnits : save(courseUnit)
+  activate courseUnits
+  deactivate courseUnits
+end
+deactivate handler
+note over planning
+  planning keeps a reference,
+  not a copy [BR6].
+end note
+@enduml
