@@ -37,7 +37,7 @@ bool Criterion::isSameAs(const Criterion& other) const {
 }
 
 void Criterion::changeName(const std::string& name) {
-    requireNotEmpty("The name of the criterion", name);
+    requireName("The name of the criterion", name);
     name_ = name;
 }
 

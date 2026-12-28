@@ -66,7 +66,7 @@ CourseUnit::CourseUnit(
           )
       ),
       reused_(std::move(parts.reusedLearningOutcomes)) {
-    requireNotEmpty("The code", code_);
+    requireCode("The code", code_);
     changeName(data.name);
     changeCredits(data.credits);
 }
@@ -295,7 +295,7 @@ std::vector<Coverage> CourseUnit::determineCoverage() const {
 }
 
 void CourseUnit::changeName(const std::string& name) {
-    requireNotEmpty("The name", name);
+    requireName("The name", name);
     name_ = name;
 }
 

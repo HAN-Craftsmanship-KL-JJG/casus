@@ -20,6 +20,7 @@ constexpr int notAllowed = 403;
 constexpr int notFound = 404;
 constexpr int conflict = 409;
 constexpr int invalidInput = 422;
+constexpr int maximumCodeLength = 50;
 
 // The path of something in course unit A or B, or of the course unit itself.
 std::string unitA(const std::string& path = "") {
@@ -132,6 +133,11 @@ TEST_F(RestApiTest, GivesTheStatusAndTheUser) {
 // UC01.
 TEST_F(RestApiTest, ManagesACourseUnit) {
     EXPECT_EQ(createCourseUnit("API-A"), invalidInput);
+    // The column of the code has at most 50 characters (K13).
+    EXPECT_EQ(
+        createCourseUnit(std::string(maximumCodeLength + 1, 'A')),
+        invalidInput
+    );
     const auto first = api().patch(
         unitA(),
         R"({"field": "name", "oldValue": "First", "newValue": "By Jan"})"

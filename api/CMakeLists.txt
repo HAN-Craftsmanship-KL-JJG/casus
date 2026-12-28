@@ -187,6 +187,7 @@ add_executable(icde_tests
     tests/domain/DocumentTemplateTest.cpp
     tests/domain/ProgrammeTest.cpp
     tests/domain/RubricTest.cpp
+    tests/domain/validationTest.cpp
     tests/exampleCourseUnit.hpp
     tests/rest/CheckConsistencyControllerTest.cpp
     tests/rest/GenerateDocumentControllerTest.cpp
