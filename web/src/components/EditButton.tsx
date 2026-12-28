@@ -2,6 +2,8 @@
 // Unlocks and locks the fields of a page, so nobody changes one by accident.
 import { useTranslation } from "react-i18next";
 
+import { CheckIcon, PencilIcon } from "./icons";
+
 interface EditButtonProps {
   isEditing: boolean;
   onChange: (isEditing: boolean) => void;
@@ -19,6 +21,7 @@ export function EditButton({ isEditing, onChange }: EditButtonProps) {
         onChange(!isEditing);
       }}
     >
+      {isEditing ? <CheckIcon /> : <PencilIcon />}
       {isEditing ? t("Done") : t("Edit")}
     </button>
   );

@@ -7,6 +7,7 @@ import { api } from "../api/client";
 import type { SharedPart } from "../api/types";
 import { useApi } from "../api/useApi";
 import { ActionButton } from "../components/ActionButton";
+import { CopyIcon, LinkIcon } from "../components/icons";
 import { partKinds } from "../components/kinds";
 import { Loaded } from "../components/Loaded";
 import { Table } from "../components/Table";
@@ -71,12 +72,12 @@ function SharedPartRow({ code, part, onDone }: SharedPartRowProps) {
       <td>{part.name}</td>
       <td>
         <div className="actions">
-          <ActionButton subject={part.name} send={addReference} onDone={onDone}>
+          <ActionButton subject={part.name} icon={<LinkIcon />} send={addReference} onDone={onDone}>
             {t("Add reference")}
           </ActionButton>
           {/* The server decides which kinds can be copied (K6). */}
           {part.copyable && (
-            <ActionButton subject={part.name} send={addCopy} onDone={onDone}>
+            <ActionButton subject={part.name} icon={<CopyIcon />} send={addCopy} onDone={onDone}>
               {t("Add copy")}
             </ActionButton>
           )}

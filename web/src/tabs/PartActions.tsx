@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { CourseUnitPart } from "../api/types";
 import { ActionButton } from "../components/ActionButton";
+import { ShareIcon } from "../components/icons";
 import type { CourseUnitProps } from "./tab";
 
 type PartActionsProps = CourseUnitProps & {
@@ -24,6 +25,7 @@ export function PartActions({ courseUnit, reload, part, name }: PartActionsProps
       {canShare && (
         <ActionButton
           subject={name}
+          icon={<ShareIcon />}
           send={() => api.PUT("/api/course-units/{code}/parts/{partId}/shared", { params })}
           onDone={reload}
         >

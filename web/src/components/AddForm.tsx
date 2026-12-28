@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { type ApiCall, call } from "../api/call";
 import { FormValues } from "./FormValues";
+import { PlusIcon } from "./icons";
 import { Message } from "./Message";
 import { announceSaved } from "./StatusMessage";
 
@@ -45,6 +46,7 @@ export function AddForm<T>({ title, children, send, onSaved }: AddFormProps<T>) 
   return (
     <>
       <button type="button" onClick={() => dialogRef.current?.showModal()}>
+        <PlusIcon />
         {title}
       </button>
       <dialog ref={dialogRef} aria-label={title} onClose={clear}>

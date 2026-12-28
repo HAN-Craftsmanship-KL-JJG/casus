@@ -10,6 +10,8 @@ import { useKeepFocus } from "./useKeepFocus";
 
 interface ActionButtonProps {
   children: ReactNode;
+  // Shown before the text. An action that cannot be undone has the bin.
+  icon?: ReactNode;
   // What the button works on. A screen reader reads it after the text of the button, because
   // "Remove" alone does not tell which row it is.
   subject: string;
@@ -19,7 +21,14 @@ interface ActionButtonProps {
   onDone: () => unknown;
 }
 
-export function ActionButton({ children, subject, confirm, send, onDone }: ActionButtonProps) {
+export function ActionButton({
+  children,
+  icon,
+  subject,
+  confirm,
+  send,
+  onDone,
+}: ActionButtonProps) {
   const [message, setMessage] = useState<string | null>(null);
   const rememberPlace = useKeepFocus();
 
@@ -47,7 +56,7 @@ export function ActionButton({ children, subject, confirm, send, onDone }: Actio
         className={isDanger ? "danger" : ""}
         onClick={(event) => void run(event.currentTarget)}
       >
-        {isDanger && <BinIcon />}
+        {isDanger ? <BinIcon /> : icon}
         {children}
         <span className="visually-hidden"> {subject}</span>
       </button>
