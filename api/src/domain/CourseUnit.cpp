@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -193,11 +194,26 @@ CourseUnitPartPtr CourseUnit::findPart(const std::string& partId) const {
     return planning_->findPart(partId);
 }
 
-// Unfinished instance operation from the class diagram.
-std::vector<LearningOutcomePtr>
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-CourseUnit::findLearningOutcomes(const std::vector<int>& /*numbers*/) const {
-    return {};
+std::vector<LearningOutcomePtr> CourseUnit::findLearningOutcomes(
+    const std::vector<int>& numbers
+) const {
+    const auto all = getLearningOutcomes();
+    std::vector<LearningOutcomePtr> found;
+    // A set, so a number that the user gives twice counts once.
+    for (const int number : std::set<int>{numbers.begin(), numbers.end()}) {
+        const auto match =
+            std::ranges::find_if(all, [number](const auto& item) {
+                return item->number() == number;
+            });
+        if (match == all.end()) {
+            throw InvalidInputException{
+                "The course unit has no learning outcome with the number " +
+                std::to_string(number) + "."
+            };
+        }
+        found.push_back(*match);
+    }
+    return found;
 }
 
 std::vector<LearningOutcomePtr> CourseUnit::getLearningOutcomes() const {

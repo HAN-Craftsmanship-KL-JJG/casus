@@ -10,6 +10,7 @@
 
 #include "LearningOutcome.hpp"
 #include "Level.hpp"
+#include "validation.hpp"
 
 namespace icde::domain {
 
@@ -28,6 +29,26 @@ bool Criterion::tests(const LearningOutcome& learningOutcome) const {
             return item->isSameAs(learningOutcome);
         }
     );
+}
+
+void Criterion::changeName(const std::string& name) {
+    requireNotEmpty("The name of the criterion", name);
+    name_ = name;
+}
+
+void Criterion::changeWeight(int weight) {
+    requirePositive("The weight", weight);
+    weight_ = weight;
+}
+
+// The lowest score is 1, so a minimum of 1 means that every score is enough.
+void Criterion::changeMinimumScore(int minimumScore) {
+    requirePositive("The minimum score", minimumScore);
+    minimumScore_ = minimumScore;
+}
+
+void Criterion::changeExplanation(const std::string& explanation) {
+    explanation_ = explanation;
 }
 
 const std::string& Criterion::id() const {

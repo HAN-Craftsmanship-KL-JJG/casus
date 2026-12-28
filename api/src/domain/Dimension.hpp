@@ -29,6 +29,8 @@ public:
     [[nodiscard]] std::string kind() const override;
     [[nodiscard]] std::string title() const override;
 
+    // Throws when a value is not valid, or when the criterion has no level or
+    // learning outcome. Rubric checks that the code is free.
     [[nodiscard]] CriterionPtr addCriterion(
         const std::string& code,
         const std::string& name,
@@ -39,7 +41,11 @@ public:
         const std::vector<LearningOutcomePtr>& learningOutcomes
     );
 
+    // Throws when it is the last criterion.
     void removeCriterion(const std::string& code);
+
+    // Empty when the dimension has no criterion with this code.
+    [[nodiscard]] CriterionPtr findCriterion(const std::string& code) const;
 
     [[nodiscard]] const std::string& name() const;
     [[nodiscard]] const std::vector<CriterionPtr>& criteria() const;
