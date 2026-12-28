@@ -11,9 +11,12 @@
 #include <string>
 #include <vector>
 
+#include "AssessmentLoadRule.hpp"
 #include "InvalidInputException.hpp"
 #include "Lesson.hpp"
+#include "LessonContributesRule.hpp"
 #include "ManageCourseUnitHandler.hpp"
+#include "ManagePlanningHandler.hpp"
 #include "ManageRubricHandler.hpp"
 #include "Planning.hpp"
 #include "PostgresProgrammeRepository.hpp"
@@ -363,4 +366,35 @@ TEST_F(PostgresCourseUnitRepositoryTest, AddsAndRemovesACriterion) {
     const auto criteria = courseUnits().find("TEST-A")->rubric().getCriteria();
     ASSERT_EQ(criteria.size(), 1);
     EXPECT_EQ(criteria.at(0)->code(), "C2");
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, StoresAndChangesALesson) {
+    addDimension();
+    const icde::domain::LessonContributesRule lessonRule;
+    const icde::domain::AssessmentLoadRule assessmentLoadRule;
+    icde::application::ManagePlanningHandler planning{
+        courseUnits(),
+        lessonRule,
+        assessmentLoadRule
+    };
+    EXPECT_TRUE(planning.addLesson("TEST-A", "UML", 2, "", {"C1"}).empty());
+    const auto lessonId =
+        courseUnits().find("TEST-A")->planning().ownLessons().at(0)->id();
+
+    EXPECT_TRUE(
+        planning.changeLesson("TEST-A", lessonId, "name", "UML", "Classes")
+    );
+    EXPECT_TRUE(planning.changeLesson("TEST-A", lessonId, "week", "2", "4"));
+    EXPECT_TRUE(
+        planning.changeLesson("TEST-A", lessonId, "description", "", "New")
+    );
+    // Someone else changed week 2 first (K8).
+    EXPECT_FALSE(planning.changeLesson("TEST-A", lessonId, "week", "2", "3"));
+
+    const auto lesson =
+        courseUnits().find("TEST-A")->planning().ownLessons().at(0);
+    EXPECT_EQ(lesson->name(), "Classes");
+    EXPECT_EQ(lesson->week(), 4);
+    EXPECT_EQ(lesson->description(), "New");
+    EXPECT_EQ(lesson->criteria().at(0)->code(), "C1");
 }
