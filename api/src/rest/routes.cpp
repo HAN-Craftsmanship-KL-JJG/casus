@@ -12,6 +12,7 @@
 
 #include "CheckConsistencyController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "SharePartController.hpp"
 #include "ViewCoverageController.hpp"
 #include "answer.hpp"
 #include "status.hpp"
@@ -230,6 +231,24 @@ void registerRoutes(const CheckConsistencyController& controller) {
         ) {
             answerJson(std::move(callback), [&] {
                 return controller.check(code);
+            });
+        }
+    );
+}
+
+void registerRoutes(SharePartController& controller) {
+    // PUT, because doing it twice gives the same result as doing it once.
+    addRoute(
+        drogon::Put,
+        "/api/course-units/{code}/parts/{partId}/shared",
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId
+        ) {
+            change(std::move(callback), succeeded, [&] {
+                controller.share(code, partId);
             });
         }
     );

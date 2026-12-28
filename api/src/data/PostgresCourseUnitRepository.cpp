@@ -47,6 +47,12 @@ const std::map<std::string, std::string>& updates() {
             "WHERE course_unit_id::text = $1 AND number_of_weeks::text IS NOT "
             "DISTINCT FROM $2",
         },
+        {
+            "CourseUnitPart.shared",
+            "UPDATE part SET shared = $3::text::boolean "
+            "WHERE part_id::text = $1 "
+            "AND shared::text IS NOT DISTINCT FROM $2",
+        },
     };
     return all;
 }

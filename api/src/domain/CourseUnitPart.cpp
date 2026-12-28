@@ -8,7 +8,9 @@ namespace icde::domain {
 CourseUnitPart::CourseUnitPart(PartData data)
     : id_(std::move(data.id)), shared_(data.shared) {}
 
-void CourseUnitPart::share() {}
+void CourseUnitPart::share() {
+    shared_ = true;
+}
 
 const std::string& CourseUnitPart::id() const {
     return id_;
