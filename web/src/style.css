@@ -169,7 +169,6 @@ dd {
   margin: 0;
 }
 
-/* A wide table scrolls by itself, so the page never does. */
 /* A table that is wider than the screen scrolls in its own box. */
 .table-box {
   overflow-x: auto;
@@ -495,5 +494,101 @@ fieldset {
 
   .summary > :first-child {
     grid-column: 1 / -1;
+  }
+
+  /* Each row of a table becomes a card. Table.tsx gives the headings of the columns. */
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr {
+    display: block;
+  }
+
+  tr {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: var(--border);
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0 12px;
+    align-items: baseline;
+    padding: 4px 0;
+    border: 0;
+  }
+
+  td::before {
+    color: var(--muted);
+    font-size: 14px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  td > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  td > .editable {
+    justify-self: stretch;
+    padding-block: 4px;
+  }
+
+  td:empty {
+    display: none;
+  }
+
+  tr.gap {
+    background: var(--warning);
+  }
+
+  .gap td::before {
+    color: inherit;
+  }
+
+  .actions button {
+    padding: 6px 12px;
+  }
+
+  .actions button.danger {
+    padding-inline: 4px;
+  }
+
+  /* Lines the icon up with the other values, because this button has no border. */
+  .actions button.danger:first-child {
+    margin-left: -6px;
+  }
+
+  td:nth-child(1)::before {
+    content: var(--label-1);
+  }
+
+  td:nth-child(2)::before {
+    content: var(--label-2);
+  }
+
+  td:nth-child(3)::before {
+    content: var(--label-3);
+  }
+
+  td:nth-child(4)::before {
+    content: var(--label-4);
+  }
+
+  td:nth-child(5)::before {
+    content: var(--label-5);
+  }
+
+  td:nth-child(6)::before {
+    content: var(--label-6);
+  }
+
+  td:nth-child(7)::before {
+    content: var(--label-7);
   }
 }
