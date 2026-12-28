@@ -91,6 +91,8 @@ public:
     ) const;
 
     [[nodiscard]] std::vector<LearningOutcomePtr> getLearningOutcomes() const;
+
+    // One coverage per learning outcome, own and reused.
     [[nodiscard]] std::vector<Coverage> determineCoverage() const;
 
     // Change one field, with the same rules as for a new course unit (BR8).
