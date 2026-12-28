@@ -143,6 +143,7 @@ cmake --preset release && cmake --build --preset release
 | [Tech stack](docs/techstack.md)                  | The chosen tools, with the reason           |
 | [Deployment](docs/deployment.md)                 | How a change reaches the server             |
 | [Working agreements](docs/working-agreements.md) | Commits, branches, issues and pull requests |
+| [Demo script](docs/demo.md)                      | The steps of the live demo                  |
 | [Server](docs/server.md)                         | The server and its settings                 |
 | [Database](db/README.md)                         | How to change the tables with migrations    |
 
