@@ -2,7 +2,7 @@
    Most rules style plain HTML elements, so the components need few classes. */
 
 :root {
-  /* The browser follows the light or dark setting of the user. */
+  /* The browser follows the setting of the device. DarkModeButton can overrule it. */
   color-scheme: light dark;
 
   --background: light-dark(#ffffff, #111111);
@@ -201,6 +201,24 @@ button:hover {
 
 :focus-visible {
   outline: 3px solid var(--accent);
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* For a screen reader only. "display: none" would hide it there too. */
