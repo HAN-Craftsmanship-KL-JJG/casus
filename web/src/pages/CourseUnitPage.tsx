@@ -10,11 +10,13 @@ import { ActionButton } from "../components/ActionButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
 import { LearningOutcomesTab } from "../tabs/LearningOutcomesTab";
+import { RubricTab } from "../tabs/RubricTab";
 import type { TabProps } from "../tabs/tab";
 
 // A new tab needs one line here and no change in the other tabs (Open/Closed Principle).
 const tabs: { path: string; title: string; Tab: ComponentType<TabProps> }[] = [
   { path: "learning-outcomes", title: "Learning outcomes", Tab: LearningOutcomesTab },
+  { path: "rubric", title: "Rubric", Tab: RubricTab },
 ];
 
 export function CourseUnitPage() {
