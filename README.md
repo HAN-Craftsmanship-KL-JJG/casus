@@ -123,5 +123,6 @@ cmake --preset release && cmake --build --preset release
 | [Deployment](docs/deployment.md)       | Hoe een wijziging op de server komt         |
 | [Werkafspraken](docs/werkafspraken.md) | Commits, branches, issues en pull requests  |
 | [Server](docs/server.md)               | De server en wat erop is ingesteld          |
+| [Database](db/README.md)               | De tabellen wijzigen met migraties          |
 
 [pdf]: https://github.com/HAN-Craftsmanship-KL-JJG/casus/releases/tag/preview

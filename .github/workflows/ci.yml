@@ -100,7 +100,7 @@ jobs:
   # This job does the same: it starts the database of main, the version in production,
   # and then the database of this commit on the same data.
   # It fails when the new version cannot read that data, such as after a wrong upgrade of
-  # PostgreSQL, or when db/schema.sql fails on tables that exist.
+  # PostgreSQL, or when a migration fails on tables that exist.
   upgrade:
     needs: check
     runs-on: ubuntu-latest
