@@ -7,16 +7,20 @@ let firstHeading: HTMLElement | null = null;
 
 interface PageHeadingProps {
   children: string;
+  // The code of what the page shows, before its name.
+  code?: string;
   // The open part of the page, such as a tab.
   part?: string;
 }
 
-export function PageHeading({ children, part }: PageHeadingProps) {
+export function PageHeading({ children, code, part }: PageHeadingProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    document.title = [part, children, "ICDE"].filter((text) => text !== undefined).join(" - ");
-  }, [children, part]);
+    document.title = [part, code, children, "ICDE"]
+      .filter((text) => text !== undefined)
+      .join(" - ");
+  }, [children, code, part]);
 
   // React changes the page without a load, so the focus would stay on a link that is gone.
   // A screen reader reads the new heading out. The first page keeps the focus at the top.
@@ -30,6 +34,7 @@ export function PageHeading({ children, part }: PageHeadingProps) {
 
   return (
     <h1 ref={headingRef} tabIndex={-1}>
+      {code !== undefined && <span className="code">{code} </span>}
       {children}
     </h1>
   );

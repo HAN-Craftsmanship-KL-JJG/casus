@@ -196,6 +196,12 @@ html:has(.sticky) {
   scroll-padding-top: 72px;
 }
 
+/* Lighter than the name, so both are easy to find. */
+h1 .code {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .heading > h1 {
   margin: 0;
 }

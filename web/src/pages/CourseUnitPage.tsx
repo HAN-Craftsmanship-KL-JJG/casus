@@ -175,12 +175,10 @@ function CourseUnitHeading({
 
   return (
     <>
-      <p className="label">
-        {t("Programme")}:{" "}
-        <Link to={programmeUrl(programmeName, "course-units")}>{programmeName}</Link>
-      </p>
       <div className={isEditing ? "heading sticky" : "heading"}>
-        <PageHeading part={tabTitle}>{`${courseUnit.code} · ${courseUnit.name}`}</PageHeading>
+        <PageHeading code={courseUnit.code} part={tabTitle}>
+          {courseUnit.name}
+        </PageHeading>
         <div className="actions">
           <EditButton
             roles={["course-developer", "programme-coordinator"]}
@@ -198,12 +196,19 @@ function CourseUnitHeading({
         </div>
       </div>
       {isEditing && <EditHint />}
-      <CourseUnitFields courseUnit={courseUnit} isEditing={isEditing} reload={reload} />
+      <CourseUnitFields
+        programmeName={programmeName}
+        courseUnit={courseUnit}
+        isEditing={isEditing}
+        reload={reload}
+      />
     </>
   );
 }
 
-function CourseUnitFields({ courseUnit, isEditing, reload }: TabProps) {
+type CourseUnitFieldsProps = TabProps & { programmeName: string };
+
+function CourseUnitFields({ programmeName, courseUnit, isEditing, reload }: CourseUnitFieldsProps) {
   const { t } = useTranslation();
   const params = { path: { code: courseUnit.code } };
   const editing = {
@@ -220,6 +225,12 @@ function CourseUnitFields({ courseUnit, isEditing, reload }: TabProps) {
         <dt>{t("Name")}</dt>
         <dd>
           <EditableField label={t("Name")} field="name" value={courseUnit.name} {...editing} />
+        </dd>
+      </div>
+      <div>
+        <dt>{t("Programme")}</dt>
+        <dd>
+          <Link to={programmeUrl(programmeName, "course-units")}>{programmeName}</Link>
         </dd>
       </div>
       <div>
