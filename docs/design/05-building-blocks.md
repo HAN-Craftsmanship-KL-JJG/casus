@@ -64,6 +64,8 @@ A layer is a folder in `api/src/` and a library in the build.
   That is why the arrow points from the data layer to the domain, and not the other way round.
 - An endpoint in `rest` calls a handler, never a repository.
   It reads the domain objects that the handler returns, and turns them into JSON (A5).
+  A controller holds the endpoints of a use case and is named after its handler:
+  ReusePartController calls ReusePartHandler.
 - Only the data layer sends SQL to the database and calls the document server.
 - Only `main` knows both `rest` and `data`.
   It makes the repositories and gives them to the handlers (Dependency Injection).
@@ -136,6 +138,8 @@ Not used:
 
 The user interface and the document server have no layers.
 The user interface shows data and has no rules of its own.
+A screen that manages items has the name of the class, such as DocumentTemplatesPage.
+Each other screen has the name of its use case, such as ReusePartTab for UC07.
 The document server is one endpoint that starts Pandoc or Typst.
 For these two programs, a division into layers only adds files.
 
