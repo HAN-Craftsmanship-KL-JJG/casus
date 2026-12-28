@@ -9,8 +9,10 @@
 #include <vector>
 
 #include "CourseUnit.hpp"
+#include "CourseUnitPart.hpp"
 #include "CourseUnitRepository.hpp"
 #include "InvalidInputException.hpp"
+#include "LearningOutcome.hpp"
 #include "NotFoundException.hpp"
 #include "OutcomeUnit.hpp"
 #include "Planning.hpp"
@@ -47,6 +49,26 @@ domain::InvalidInputException unknownField(const std::string& field) {
 domain::NotFoundException unknownProgramme(const std::string& programmeName) {
     return domain::NotFoundException{
         "The programme " + programmeName + " does not exist."
+    };
+}
+
+// Only the course unit of origin may remove a part (BR7).
+domain::CourseUnitPartPtr findOwnPart(
+    const domain::CourseUnit& courseUnit,
+    const std::string& partId
+) {
+    for (const auto& part : courseUnit.listOwnParts()) {
+        if (part->id() == partId) {
+            return part;
+        }
+    }
+    if (courseUnit.findPart(partId)) {
+        throw domain::InvalidInputException{
+            "This part belongs to another course unit."
+        };
+    }
+    throw domain::NotFoundException{
+        "This course unit does not have this part."
     };
 }
 
@@ -123,17 +145,47 @@ void ManageCourseUnitHandler::addOutcomeUnit(
     courseUnits_->save(*courseUnit);
 }
 
+// The class diagram gives these parameters.
 void ManageCourseUnitHandler::addLearningOutcome(
-    const std::string& /*courseUnitCode*/,
-    const std::string& /*outcomeUnitName*/,
-    int /*number*/,
-    const std::string& /*description*/
-) {}
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& outcomeUnitName,
+    int number,
+    const std::string& description
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    static_cast<void>(
+        courseUnit->addLearningOutcome(outcomeUnitName, number, description)
+    );
+    courseUnits_->save(*courseUnit);
+}
 
+// Works for every kind of part, because each one is a CourseUnitPart
+// (Polymorphism).
+// The class diagram gives these parameters.
 void ManageCourseUnitHandler::removePart(
-    const std::string& /*courseUnitCode*/,
-    const std::string& /*partId*/
-) {}
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const domain::CourseUnitPartPtr part = findOwnPart(*courseUnit, partId);
+    refuseWhenReused(*part);
+    courseUnit->remove(*part);
+    courseUnits_->removePart(*part);
+}
+
+// The handler checks BR13, because only the repository knows
+// the other course units.
+void ManageCourseUnitHandler::refuseWhenReused(
+    const domain::CourseUnitPart& part
+) const {
+    if (courseUnits_->isReused(part.id())) {
+        throw domain::InvalidInputException{
+            "Another course unit reuses \"" + part.title() + "\"."
+        };
+    }
+}
 
 // The class diagram gives these parameters.
 void ManageCourseUnitHandler::removeOutcomeUnit(
@@ -154,14 +206,8 @@ void ManageCourseUnitHandler::removeCourseUnit(
     const std::string& courseUnitCode
 ) {
     const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
-    // The handler checks BR13, because only the repository knows
-    // the other course units.
     for (const auto& part : courseUnit->listOwnParts()) {
-        if (courseUnits_->isReused(part->id())) {
-            throw domain::InvalidInputException{
-                "Another course unit reuses \"" + part->title() + "\"."
-            };
-        }
+        refuseWhenReused(*part);
     }
     courseUnits_->remove(*courseUnit);
 }
@@ -191,6 +237,42 @@ bool ManageCourseUnitHandler::changeCourseUnit(
     return courseUnits_->changeField(
         courseUnit->id(),
         "CourseUnit." + field,
+        oldValue,
+        newValue
+    );
+}
+
+// The same steps as changeCourseUnit: the domain checks, and the
+// repository changes one field (K8).
+bool ManageCourseUnitHandler::changeLearningOutcome(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& field,
+    const std::string& oldValue,
+    const std::string& newValue
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const domain::LearningOutcomePtr learningOutcome =
+        courseUnit->findOwnLearningOutcome(partId);
+    if (!learningOutcome) {
+        throw domain::NotFoundException{
+            "This course unit has no learning outcome of its own with this id."
+        };
+    }
+    if (field == "number") {
+        courseUnit->changeLearningOutcomeNumber(
+            *learningOutcome,
+            readNumber(newValue)
+        );
+    } else if (field == "description") {
+        learningOutcome->changeDescription(newValue);
+    } else {
+        throw unknownField(field);
+    }
+    return courseUnits_->changeField(
+        learningOutcome->id(),
+        "LearningOutcome." + field,
         oldValue,
         newValue
     );

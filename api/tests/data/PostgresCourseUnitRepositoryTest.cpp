@@ -218,3 +218,68 @@ TEST_F(
 TEST_F(PostgresCourseUnitRepositoryTest, FindsNothingForAnIdThatIsNoUuid) {
     EXPECT_EQ(courseUnits().findSharedPart("no uuid"), nullptr);
 }
+
+TEST_F(PostgresCourseUnitRepositoryTest, StoresAndChangesALearningOutcome) {
+    handler().addLearningOutcome("TEST-A", "Design", 1, "Draw a diagram");
+    const auto learningOutcomeId =
+        courseUnits().find("TEST-A")->getLearningOutcomes().at(0)->id();
+
+    EXPECT_TRUE(
+        handler().changeLearningOutcome(
+            "TEST-A",
+            learningOutcomeId,
+            "number",
+            "1",
+            "2"
+        )
+    );
+    EXPECT_TRUE(
+        handler().changeLearningOutcome(
+            "TEST-A",
+            learningOutcomeId,
+            "description",
+            "Draw a diagram",
+            "By Jan"
+        )
+    );
+    // Piet started from the old text, so Jan was first (K8).
+    EXPECT_FALSE(
+        handler().changeLearningOutcome(
+            "TEST-A",
+            learningOutcomeId,
+            "description",
+            "Draw a diagram",
+            "By Piet"
+        )
+    );
+
+    const auto learningOutcomes =
+        courseUnits().find("TEST-A")->getLearningOutcomes();
+    ASSERT_EQ(learningOutcomes.size(), 1);
+    EXPECT_EQ(learningOutcomes.at(0)->number(), 2);
+    EXPECT_EQ(learningOutcomes.at(0)->description(), "By Jan");
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, RemovesAPartUnlessItIsReused) {
+    handler().addLearningOutcome("TEST-A", "Design", 1, "Draw a diagram");
+    const auto learningOutcomeId =
+        courseUnits().find("TEST-A")->getLearningOutcomes().at(0)->id();
+    const auto lessonId = makeLesson();
+    icde::application::SharePartHandler{courseUnits()}.share(
+        "TEST-A",
+        lessonId
+    );
+    icde::application::ReusePartHandler{courseUnits()}.reusePart(
+        "TEST-B",
+        lessonId
+    );
+
+    handler().removePart("TEST-A", learningOutcomeId);
+
+    EXPECT_TRUE(courseUnits().find("TEST-A")->getLearningOutcomes().empty());
+    EXPECT_THROW(
+        handler().removePart("TEST-A", lessonId),
+        icde::domain::InvalidInputException
+    );
+    EXPECT_EQ(courseUnits().find("TEST-A")->planning().ownLessons().size(), 1);
+}
