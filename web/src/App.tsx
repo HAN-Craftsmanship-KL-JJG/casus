@@ -7,6 +7,7 @@ import { api } from "./api/client";
 import { useApi } from "./api/useApi";
 import { LanguageChoice } from "./components/LanguageChoice";
 import { PageHeading } from "./components/PageHeading";
+import { StatusMessage } from "./components/StatusMessage";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
@@ -47,6 +48,7 @@ export function App() {
         </Routes>
       </main>
       <Version />
+      <StatusMessage />
     </>
   );
 }

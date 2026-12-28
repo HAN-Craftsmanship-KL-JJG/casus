@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 
 import { type ApiCall, call } from "../api/call";
 import { Message } from "./Message";
+import { announceSaved } from "./StatusMessage";
 import { useKeepFocus } from "./useKeepFocus";
 
 interface ActionButtonProps {
@@ -29,6 +30,7 @@ export function ActionButton({ children, confirm, send, onDone }: ActionButtonPr
       return;
     }
     setMessage(null);
+    announceSaved();
     await onDone();
   }
 

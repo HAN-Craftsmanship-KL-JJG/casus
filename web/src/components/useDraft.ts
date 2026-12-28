@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { type ApiCall, call } from "../api/call";
 import type { Change } from "../api/types";
+import { announceSaved } from "./StatusMessage";
 
 export interface DraftOptions<T> {
   // The name of the field in the contract.
@@ -46,6 +47,7 @@ export function useDraft<T>({ field, value, save, onSaved, onConflict }: DraftOp
     setSending(true);
     const result = await call(save({ field, oldValue: original, newValue: text }));
     if (result.ok) {
+      announceSaved();
       await onSaved(result.data);
       cancel();
       setSending(false);
