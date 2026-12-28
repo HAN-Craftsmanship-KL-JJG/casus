@@ -198,7 +198,7 @@ button {
   cursor: pointer;
 }
 
-button.primary {
+.primary {
   background: var(--accent);
   color: var(--background);
 }
@@ -325,6 +325,32 @@ details {
 summary {
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Opens a form, and looks like a button. The plus replaces the triangle of the browser.
+   The empty text after the slash keeps a screen reader from reading the plus. */
+summary.add {
+  display: inline-block;
+  padding: 6px 10px;
+  border: var(--border);
+  list-style: none;
+}
+
+summary.add::before {
+  content: "+ " / "";
+}
+
+[open] > summary.add::before {
+  content: "− " / "";
+}
+
+summary.add::-webkit-details-marker {
+  display: none;
+}
+
+summary.add:hover {
+  background: var(--text);
+  color: var(--background);
 }
 
 form {
