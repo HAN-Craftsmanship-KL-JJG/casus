@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { Change, CourseUnit, Violation } from "../api/types";
 import { AddForm } from "../components/AddForm";
+import { Codes } from "../components/Codes";
 import { EditableField } from "../components/EditableField";
 import { NumberField, Select, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
@@ -83,7 +84,9 @@ function AssessmentRow({ courseUnit, isEditing, reload, assessment, onSaved }: A
           {...editing}
         />
       </td>
-      <td>{criterionCodes.join(", ")}</td>
+      <td>
+        <Codes codes={criterionCodes} />
+      </td>
       {isEditing && (
         <td>
           <PartActions

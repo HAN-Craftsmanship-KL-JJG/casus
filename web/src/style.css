@@ -258,6 +258,10 @@ tbody tr:hover {
   justify-content: flex-end;
 }
 
+.code {
+  white-space: nowrap;
+}
+
 .value {
   white-space: pre-line;
 }

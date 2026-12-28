@@ -133,7 +133,7 @@ function CriterionRow({ courseUnit, isEditing, reload, dimension, criterion }: C
 
   return (
     <tr>
-      <td>{code}</td>
+      <td className="code">{code}</td>
       <td>
         <EditableField label={t("Name")} field="name" value={name} {...editing} />
       </td>
