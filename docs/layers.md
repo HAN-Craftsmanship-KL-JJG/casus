@@ -65,11 +65,13 @@ These files have the steps that every use case needs, so do not write them again
 | File | Step |
 | --- | --- |
 | `application/findCourseUnit` | Finds a course unit, or gives status 404 |
+| `application/refuseWhenReused` | Refuses to remove a part that another course unit reuses (BR13) |
+| `application/fieldChange` | Turns the new value of a field into a number, and refuses an unknown field |
 | `domain/validation` | Checks that a text is not empty and that a number is positive |
 | `data/connectDatabase` | Connects to PostgreSQL, for the program and the integration tests |
 | `data/transaction` | Runs queries together, and waits until PostgreSQL has stored them |
 | `data/CourseUnitLoader` | Turns the rows of a course unit into objects |
-| `rest/answer` | Reads the JSON, and gives each exception its status code |
+| `rest/answer` | Reads the fields of the JSON, and gives each exception its status code |
 | `rest/courseUnitJson` | Turns a course unit into the JSON of the contract |
 | `rest/routes` | Connects each path to a controller |
 

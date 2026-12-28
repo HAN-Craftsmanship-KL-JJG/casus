@@ -6,6 +6,8 @@
 #include <json/value.h>
 
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "InvalidInputException.hpp"
 #include "NotFoundException.hpp"
@@ -61,6 +63,38 @@ TEST(AnswerTest, RefusesAMissingFieldOrAWrongType) {
     );
     EXPECT_THROW(
         (void)icde::rest::readText(Json::Value{Json::arrayValue}, "code"),
+        icde::rest::BadMessageException
+    );
+}
+
+TEST(AnswerTest, ReadsAList) {
+    Json::Value message;
+    message["codes"].append("C1");
+    message["numbers"].append(2);
+
+    EXPECT_EQ(
+        icde::rest::readTexts(message, "codes"),
+        std::vector<std::string>{"C1"}
+    );
+    EXPECT_EQ(icde::rest::readNumbers(message, "numbers"), std::vector<int>{2});
+}
+
+TEST(AnswerTest, RefusesAListWithAWrongType) {
+    Json::Value message;
+    message["name"] = "OOSE";
+    message["codes"].append("C1");
+    message["numbers"].append(2);
+
+    EXPECT_THROW(
+        (void)icde::rest::readList(message, "name"),
+        icde::rest::BadMessageException
+    );
+    EXPECT_THROW(
+        (void)icde::rest::readTexts(message, "numbers"),
+        icde::rest::BadMessageException
+    );
+    EXPECT_THROW(
+        (void)icde::rest::readNumbers(message, "codes"),
         icde::rest::BadMessageException
     );
 }

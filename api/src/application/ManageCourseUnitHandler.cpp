@@ -2,10 +2,7 @@
 
 #include "ManageCourseUnitHandler.hpp"
 
-#include <charconv>
-#include <memory>
 #include <string>
-#include <system_error>
 #include <vector>
 
 #include "CourseUnit.hpp"
@@ -18,33 +15,13 @@
 #include "Planning.hpp"
 #include "Programme.hpp"
 #include "ProgrammeRepository.hpp"
+#include "fieldChange.hpp"
 #include "findCourseUnit.hpp"
+#include "refuseWhenReused.hpp"
 
 namespace icde::application {
 
 namespace {
-
-// changeField takes every value as text, so one operation
-// works for every field.
-// The domain wants a number for a number field, and this makes one.
-int readNumber(const std::string& value) {
-    int number = 0;
-    const char* const end = std::to_address(value.end());
-    const auto [readUntil, error] =
-        std::from_chars(std::to_address(value.begin()), end, number);
-    if (error != std::errc{} || readUntil != end) {
-        throw domain::InvalidInputException{
-            "\"" + value + "\" is not a whole number."
-        };
-    }
-    return number;
-}
-
-domain::InvalidInputException unknownField(const std::string& field) {
-    return domain::InvalidInputException{
-        "The field " + field + " cannot be changed."
-    };
-}
 
 domain::NotFoundException unknownProgramme(const std::string& programmeName) {
     return domain::NotFoundException{
@@ -170,21 +147,9 @@ void ManageCourseUnitHandler::removePart(
 ) {
     const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
     const domain::CourseUnitPartPtr part = findOwnPart(*courseUnit, partId);
-    refuseWhenReused(*part);
+    refuseWhenReused(*courseUnits_, *part);
     courseUnit->remove(*part);
     courseUnits_->removePart(*part);
-}
-
-// The handler checks BR13, because only the repository knows
-// the other course units.
-void ManageCourseUnitHandler::refuseWhenReused(
-    const domain::CourseUnitPart& part
-) const {
-    if (courseUnits_->isReused(part.id())) {
-        throw domain::InvalidInputException{
-            "Another course unit reuses \"" + part.title() + "\"."
-        };
-    }
 }
 
 // The class diagram gives these parameters.
@@ -207,7 +172,7 @@ void ManageCourseUnitHandler::removeCourseUnit(
 ) {
     const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
     for (const auto& part : courseUnit->listOwnParts()) {
-        refuseWhenReused(*part);
+        refuseWhenReused(*courseUnits_, *part);
     }
     courseUnits_->remove(*courseUnit);
 }
@@ -228,9 +193,9 @@ bool ManageCourseUnitHandler::changeCourseUnit(
     if (field == "name") {
         courseUnit->changeName(newValue);
     } else if (field == "credits") {
-        courseUnit->changeCredits(readNumber(newValue));
+        courseUnit->changeCredits(toNumber(newValue));
     } else if (field == "numberOfWeeks") {
-        courseUnit->planning().changeNumberOfWeeks(readNumber(newValue));
+        courseUnit->planning().changeNumberOfWeeks(toNumber(newValue));
     } else {
         throw unknownField(field);
     }
@@ -263,7 +228,7 @@ bool ManageCourseUnitHandler::changeLearningOutcome(
     if (field == "number") {
         courseUnit->changeLearningOutcomeNumber(
             *learningOutcome,
-            readNumber(newValue)
+            toNumber(newValue)
         );
     } else if (field == "description") {
         learningOutcome->changeDescription(newValue);

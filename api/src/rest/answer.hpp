@@ -8,6 +8,7 @@
 #include <functional>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace icde::rest {
 
@@ -48,6 +49,33 @@ public:
     const char* field
 );
 [[nodiscard]] int readNumber(const Json::Value& message, const char* field);
+[[nodiscard]] const Json::Value& readObject(
+    const Json::Value& message,
+    const char* field
+);
+[[nodiscard]] const Json::Value& readList(
+    const Json::Value& message,
+    const char* field
+);
+[[nodiscard]] std::vector<std::string> readTexts(
+    const Json::Value& message,
+    const char* field
+);
+[[nodiscard]] std::vector<int> readNumbers(
+    const Json::Value& message,
+    const char* field
+);
+
+// Reads a text that becomes a part of the path of the API, such as the code of
+// a course unit. Throws an InvalidInputException when it has a slash.
+[[nodiscard]] std::string readKey(
+    const Json::Value& message,
+    const char* field
+);
+
+// Throws a ConflictException when the handler gives false: another user
+// changed the field first (K8).
+void requireChanged(bool changed);
 
 } // namespace icde::rest
 
