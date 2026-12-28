@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { Change, CourseUnit, Violation } from "../api/types";
 import { AddForm } from "../components/AddForm";
-import { Codes } from "../components/Codes";
 import { EditableField } from "../components/EditableField";
 import { NumberField, Select, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
@@ -14,10 +13,13 @@ import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import { ViolationList } from "../components/ViolationList";
 import { CriterionChoice } from "./CriterionChoice";
+import { CriterionLinks } from "./CriterionLinks";
 import { PartActions } from "./PartActions";
 import { PartStatus } from "./PartStatus";
 import type { TabProps } from "./tab";
 import { useViolations } from "./useViolations";
+
+const criterionPath = "/api/course-units/{code}/assessments/{partId}/criteria/{criterionCode}";
 
 export function AssessmentsTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
@@ -58,6 +60,9 @@ function AssessmentRow({ courseUnit, isEditing, reload, assessment, onSaved }: A
   const { t } = useTranslation();
   const { name, kind, startWeek, deadlineWeek, criterionCodes } = assessment;
   const params = { path: { code: courseUnit.code, partId: assessment.id } };
+  const linkParams = (criterionCode: string) => ({
+    params: { path: { ...params.path, criterionCode } },
+  });
   const editing = {
     isEditing: isEditing && !assessment.reused,
     save: (body: Change) =>
@@ -85,7 +90,14 @@ function AssessmentRow({ courseUnit, isEditing, reload, assessment, onSaved }: A
         />
       </td>
       <td>
-        <Codes codes={criterionCodes} />
+        <CriterionLinks
+          courseUnit={courseUnit}
+          criterionCodes={criterionCodes}
+          isEditing={editing.isEditing}
+          add={(criterionCode) => api.PUT(criterionPath, linkParams(criterionCode))}
+          remove={(criterionCode) => api.DELETE(criterionPath, linkParams(criterionCode))}
+          onSaved={onSaved}
+        />
       </td>
       {isEditing && (
         <td>
