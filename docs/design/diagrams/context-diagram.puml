@@ -8,6 +8,7 @@ skinparam defaultFontName Helvetica
 actor "Course developer" as developer
 actor "Programme\ncoordinator" as coordinator
 actor "Functional\nadministrator" as administrator
+actor "Guest" as guest
 
 rectangle ICDE as icde
 
@@ -18,6 +19,7 @@ actor "HAN login service" as login <<system>>
 developer <--> icde : course unit data /\ndocuments,\ninconsistency messages
 coordinator <--> icde : share requests /\ncoverage overviews
 administrator --> icde : document formats
+guest <-- icde : course unit data,\ndocuments, coverage overviews
 
 icde ..> brightspace : course unit\ndescriptions
 icde ..> osiris : course unit data

@@ -26,24 +26,32 @@ Each class and operation serves a use case, rule or requirement.
 
 ### Inconsistencies
 
-C2 is solved in this version.
-Of C1, the login is built (A7), and the check of the role follows with the use cases.
+C1 and C2 are solved in this version.
 
 #### C1 The design has no user or role
 
 Problem: each use case needs a logged-in user, and ICDE handles the login itself.
-Course developer and programme coordinator are separate roles.
-UC08 and UC09 are only for the programme coordinator, UC10 only for the functional administrator.
-The design has no user or role.
+Each primary actor is a role, and may do only its own use cases.
+UC09 is only for the programme coordinator, UC10 only for the functional administrator.
+A guest changes no data.
+The class diagram has no user or role.
 
 Alternative: each system operation gets the user as a parameter.
 Then a client can pretend to be another user.
 
 Improvement: Pocket ID and OAuth2 Proxy handle the login, in front of the web server (A7).
 The proxy passes on the user and their groups in headers, which a client cannot forge.
-The remote facade reads the user from those headers and checks the role.
-A group in Pocket ID is a role.
-Use cases of different actors share no handler (K1), so that is one check per handler.
+A group in Pocket ID is a role, and an account can have several roles.
+The remote facade checks the role before each system operation, and answers 403 without it.
+The check is per operation and not per handler, because a guest shares three handlers with other
+actors (K1).
+
+- Each path in `routes.cpp` names the roles that may call it.
+  Without a role in that list, nobody can call the operation.
+- Every role may read the data, because all users see the same data.
+- The domain and the application do not know the roles, so their rules stay about education.
+- PostgreSQL does not know the roles either.
+  The API logs in there with an account that can only read and write rows.
 
 #### C2 A copy can fall outside the duration
 

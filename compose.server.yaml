@@ -50,8 +50,9 @@ services:
     environment:
       PGHOST: db
       PGDATABASE: icde
-      PGUSER: icde
-      PGPASSWORD: icde
+      # This account cannot change the tables, see db/README.md.
+      PGUSER: icde_api
+      PGPASSWORD: icde_api
       DOCUMENTSERVER_URL: http://documentserver:8080
     depends_on:
       schema:
@@ -89,8 +90,11 @@ services:
   db:
     image: postgres:18.7-alpine
     restart: unless-stopped
+    # With --host, because an empty database first starts a temporary server without a port.
+    # Without it, the check already succeeds on that server, just before PostgreSQL stops it.
     healthcheck:
-      test: ["CMD", "pg_isready", "--username", "icde", "--dbname", "icde"]
+      test:
+        ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "icde", "--dbname", "icde"]
       interval: 30s
       timeout: 5s
       # Checks every second at the start, so the service schema need not wait 30 seconds.

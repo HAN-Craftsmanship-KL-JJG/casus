@@ -30,6 +30,7 @@ The prototype does the following:
 - It makes parts of a course unit shareable with other course units within HBO-ICT.
 - It handles the login itself, with its own login service (Pocket ID) and a passkey.
   All users see the same data.
+  The role of a user decides what they may change.
 
 Later, outside the prototype:
 
@@ -57,7 +58,7 @@ returns.
 ### Primary actors
 
 A primary actor uses ICDE to reach a goal of their own.
-Course developer and programme coordinator are separate roles.
+Each primary actor is a role, and one person can have several roles.
 
 - Course developer
   - Goal: design and record a consistent course unit.
@@ -70,6 +71,10 @@ Course developer and programme coordinator are separate roles.
 - Functional administrator
   - Goal: adapt document formats to the wishes of a programme.
   - Manages templates for course unit descriptions and assessment forms.
+- Guest
+  - Goal: judge a course unit or the programme, without changing it.
+  - Reads all data, checks the consistency, generates documents and views the coverage.
+  - Changes no data.
 
 ### Supporting actors
 

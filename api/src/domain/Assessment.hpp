@@ -42,6 +42,13 @@ public:
 
     [[nodiscard]] bool includes(int week) const;
 
+    // Change the name or the weeks, with the same rules as for a new
+    // assessment (BR14).
+    // Both weeks together, because the start week may not be after the
+    // deadline week. Planning checks that they are within the duration.
+    void changeName(const std::string& name);
+    void changeWeeks(int startWeek, int deadlineWeek);
+
     [[nodiscard]] const std::string& name() const;
     [[nodiscard]] AssessmentKind assessmentKind() const;
     [[nodiscard]] int startWeek() const;

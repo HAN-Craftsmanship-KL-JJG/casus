@@ -1,6 +1,7 @@
 // Pattern: uses Optimistic Offline Lock, through useDraft.
 // A field that saves when the user leaves it. Escape brings the old value back.
-import type { ChangeEvent, KeyboardEvent } from "react";
+import { type ChangeEvent, type KeyboardEvent, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Message } from "./Message";
 import { type DraftOptions, useDraft } from "./useDraft";
@@ -17,6 +18,8 @@ export function EditableField<T>({ readOnly = false, ...field }: EditableFieldPr
 
 function DraftField<T>({ label, ...options }: DraftOptions<T> & { label: string }) {
   const draft = useDraft(options);
+  // The field is one of the two elements, depending on the type of the value.
+  const elementRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
 
   function pressKey(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") {
@@ -30,9 +33,12 @@ function DraftField<T>({ label, ...options }: DraftOptions<T> & { label: string 
   }
 
   const input = {
+    ref: elementRef,
     "aria-label": label,
     className: "editable",
     value: draft.text,
+    // Input during the call would be lost when the answer comes.
+    readOnly: draft.sending,
     onBlur: () => void draft.submit(),
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       draft.type(event.target.value);
@@ -51,8 +57,15 @@ function DraftField<T>({ label, ...options }: DraftOptions<T> & { label: string 
       {draft.conflict && (
         <ConflictChoice
           newest={options.value}
-          onKeep={draft.cancel}
-          onOverwrite={() => void draft.overwrite()}
+          // The buttons disappear after the choice, so the focus goes back to the field.
+          onKeep={() => {
+            elementRef.current?.focus();
+            draft.cancel();
+          }}
+          onOverwrite={() => {
+            elementRef.current?.focus();
+            void draft.overwrite();
+          }}
         />
       )}
     </>
@@ -66,16 +79,18 @@ interface ConflictChoiceProps {
 }
 
 function ConflictChoice({ newest, onKeep, onOverwrite }: ConflictChoiceProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="actions">
       <span>
-        Newest value: <strong>{newest}</strong>
+        {t("Newest value:")} <strong>{newest}</strong>
       </span>
       <button type="button" onClick={onKeep}>
-        Keep newest value
+        {t("Keep newest value")}
       </button>
       <button type="button" onClick={onOverwrite}>
-        Save my input
+        {t("Save my input")}
       </button>
     </div>
   );

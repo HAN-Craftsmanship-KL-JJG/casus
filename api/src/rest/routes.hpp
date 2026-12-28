@@ -6,6 +6,9 @@
 #include "CheckConsistencyController.hpp"
 #include "GenerateDocumentController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "ManageDocumentTemplateController.hpp"
+#include "ManagePlanningController.hpp"
+#include "ManageRubricController.hpp"
 #include "ReusePartController.hpp"
 #include "SharePartController.hpp"
 #include "ViewCoverageController.hpp"
@@ -19,10 +22,17 @@ namespace icde::rest {
 // Each controller must exist as long as the server runs.
 void registerRoutes(const ViewCoverageController& controller);
 void registerRoutes(ManageCourseUnitController& controller);
+void registerRoutes(ManageRubricController& controller);
+void registerRoutes(ManagePlanningController& controller);
 void registerRoutes(const CheckConsistencyController& controller);
 void registerRoutes(SharePartController& controller);
 void registerRoutes(ReusePartController& controller);
 void registerRoutes(GenerateDocumentController& controller);
+void registerRoutes(ManageDocumentTemplateController& controller);
+
+// Lets Drogon check the roles of the user before each action (C1).
+// In one place in front of all actions, so a controller needs no check.
+void registerAccessCheck();
 
 // The routes that belong to no use case: the version and the logged-in user.
 void registerGeneralRoutes();

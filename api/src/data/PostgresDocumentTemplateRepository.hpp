@@ -1,4 +1,5 @@
 // Pattern: Repository and Data Mapper, for document templates.
+// Pattern: Optimistic Offline Lock in changeLayout (K8).
 
 #ifndef API_DATA_POSTGRESDOCUMENTTEMPLATEREPOSITORY_HPP
 #define API_DATA_POSTGRESDOCUMENTTEMPLATEREPOSITORY_HPP
@@ -28,6 +29,11 @@ public:
     [[nodiscard]] std::vector<domain::DocumentTemplatePtr>
     findAll() const override;
     void save(const domain::DocumentTemplate& documentTemplate) override;
+    [[nodiscard]] bool changeLayout(
+        const std::string& name,
+        const std::string& oldLayout,
+        const std::string& newLayout
+    ) override;
 
 private:
     drogon::orm::DbClientPtr database_;

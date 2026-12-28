@@ -13,6 +13,7 @@
 #include "CourseUnitPart.hpp"
 #include "Planning.hpp"
 #include "Violation.hpp"
+#include "joinTexts.hpp"
 
 namespace icde::domain {
 
@@ -33,11 +34,18 @@ std::vector<Violation> AssessmentLoadRule::check(
             }
         );
         if (std::cmp_greater(running.size(), maximum_)) {
+            // The names too, because UC11 shows each week with its
+            // assessments (flow 6A).
+            std::vector<std::string> names;
+            names.reserve(running.size());
+            for (const auto& assessment : running) {
+                names.push_back(assessment->title());
+            }
             const std::string message =
                 "In week " + std::to_string(week) + " there are " +
                 std::to_string(running.size()) +
-                " assessments at the same time, and the maximum is " +
-                std::to_string(maximum_) + ".";
+                " assessments at the same time (" + joinTexts(names, ", ") +
+                "), and the maximum is " + std::to_string(maximum_) + ".";
             violations.emplace_back("BR5", running, message);
         }
     }

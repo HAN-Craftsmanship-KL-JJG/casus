@@ -1,0 +1,143 @@
+@startuml database
+' Database design of ICDE. Explanation: docs/design/08-concepts.md
+' The tables of the schema public_en. The migrations in db/migrations/ make them.
+hide circle
+hide methods
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+
+entity programme {
+  * programme_id : uuid <<PK>>
+  --
+  * name : varchar(255)
+}
+
+entity course_unit {
+  * course_unit_id : uuid <<PK>>
+  --
+  * code : varchar(50) <<unique>>
+  * name : varchar(255)
+  * credits : integer
+  * number_of_weeks : integer
+  * programme_id : uuid <<FK>>
+}
+
+entity outcome_unit {
+  * outcome_unit_id : uuid <<PK>>
+  --
+  * name : varchar(255)
+  * credits : integer
+  * course_unit_id : uuid <<FK>>
+}
+
+entity part {
+  * part_id : uuid <<PK>>
+  --
+  * shared : boolean
+}
+
+entity reused_part {
+  * course_unit_id : uuid <<PK, FK>>
+  * part_id : uuid <<PK, FK>>
+}
+
+entity learning_outcome {
+  * part_id : uuid <<PK, FK>>
+  --
+  * number : integer
+  * description : text
+  * outcome_unit_id : uuid <<FK>>
+}
+
+entity dimension {
+  * part_id : uuid <<PK, FK>>
+  --
+  * name : varchar(255)
+  * course_unit_id : uuid <<FK>>
+}
+
+entity lesson {
+  * part_id : uuid <<PK, FK>>
+  --
+  * name : varchar(255)
+  * week : integer
+  description : text
+  * course_unit_id : uuid <<FK>>
+}
+
+entity assessment {
+  * part_id : uuid <<PK, FK>>
+  --
+  * name : varchar(255)
+  * kind : varchar(100)
+  * start_week : integer
+  * deadline_week : integer
+  * course_unit_id : uuid <<FK>>
+}
+
+entity criterion {
+  * criterion_id : uuid <<PK>>
+  --
+  * code : varchar(50)
+  * name : varchar(255)
+  * weight : numeric(8, 2)
+  * minimum_score : numeric(8, 2)
+  explanation : text
+  * dimension_id : uuid <<FK>>
+}
+
+entity level {
+  * level_id : uuid <<PK>>
+  --
+  * score : numeric(8, 2)
+  * description : text
+  * criterion_id : uuid <<FK>>
+}
+
+entity criterion_learning_outcome {
+  * criterion_id : uuid <<PK, FK>>
+  * learning_outcome_id : uuid <<PK, FK>>
+}
+
+entity lesson_criterion {
+  * lesson_id : uuid <<PK, FK>>
+  * criterion_id : uuid <<PK, FK>>
+}
+
+entity assessment_criterion {
+  * assessment_id : uuid <<PK, FK>>
+  * criterion_id : uuid <<PK, FK>>
+}
+
+entity document_template {
+  * document_template_id : uuid <<PK>>
+  --
+  * name : varchar(255)
+  * document_kind : varchar(100)
+  parts : jsonb
+  layout : text
+}
+
+programme ||--o{ course_unit
+course_unit ||--o{ outcome_unit
+course_unit ||--o{ dimension
+course_unit ||--o{ lesson
+course_unit ||--o{ assessment
+course_unit ||--o{ reused_part
+part ||--o{ reused_part
+outcome_unit ||--o{ learning_outcome
+
+part ||--o| learning_outcome
+part ||--o| dimension
+part ||--o| lesson
+part ||--o| assessment
+
+dimension ||--o{ criterion
+criterion ||--o{ level
+criterion ||--o{ criterion_learning_outcome
+learning_outcome ||--o{ criterion_learning_outcome
+lesson ||--o{ lesson_criterion
+criterion ||--o{ lesson_criterion
+assessment ||--o{ assessment_criterion
+criterion ||--o{ assessment_criterion
+@enduml

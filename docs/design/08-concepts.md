@@ -36,7 +36,7 @@ The [Glossary](12-glossary.md#dutch-terms) gives the Dutch nouns of the case.
 | rubric | no concept | A dimension with criteria and levels. |
 | assessment plan | no concept | The collection of assessments. |
 | teaching week | attribute | A week number without properties of its own. |
-| developer, coordinator, administrator | no concept | Roles of actors, not domain knowledge. |
+| developer, coordinator, administrator, guest | no concept | Roles of actors, not domain knowledge. |
 | course unit description, assessment form | no concept | Output of UC06, not stored. |
 | PDF, Word | no concept | File type that the user chooses in UC06. |
 | student, grade | no concept | ICDE records no grades. |
@@ -124,6 +124,97 @@ Each flow fits the multiplicities:
   of groups 0..*.
 - A rubric is a Dimension with its criteria and levels.
 
+## Database design
+
+PostgreSQL stores the objects of the domain in 15 tables.
+The data layer turns rows into objects and objects into rows (Data Mapper), so the domain does not
+know the tables.
+
+### Tables
+
+A line without a circle at its end means exactly one, a circle means zero, and a fork means many.
+A dot marks a column that always has a value.
+
+![Database design of ICDE](diagrams/database.svg)
+
+| Table | Class | One row is |
+| --- | --- | --- |
+| `programme` | Programme | A programme |
+| `course_unit` | CourseUnit, Planning | A course unit, with the number of weeks of its planning |
+| `outcome_unit` | OutcomeUnit | An outcome unit of a course unit |
+| `part` | CourseUnitPart | What all kinds of part have: the id, and if the part is shared |
+| `learning_outcome` | LearningOutcome | A learning outcome of an outcome unit |
+| `dimension` | Dimension | A dimension of a course unit |
+| `lesson` | Lesson | A lesson of a course unit |
+| `assessment` | Assessment | An assessment of a course unit |
+| `criterion` | Criterion | A criterion of a dimension |
+| `level` | Level | A score of a criterion, with its description |
+| `criterion_learning_outcome` | - | A criterion tests a learning outcome |
+| `lesson_criterion` | - | A lesson contributes to a criterion |
+| `assessment_criterion` | - | An assessment assesses a criterion |
+| `reused_part` | - | A course unit reuses a part of another course unit (BR6) |
+| `document_template` | DocumentTemplate | A document template |
+
+These classes have no table:
+
+- Rubric and Planning, because a course unit has exactly one of each (K9).
+  The dimensions, lessons and assessments point to the course unit itself.
+- Violation and Coverage, because ICDE determines them again for each question.
+
+### From class to table
+
+Each rule is a pattern of the data layer, see
+[Patterns per layer](05-building-blocks.md#patterns-per-layer).
+
+| In the class diagram | In the database | Pattern |
+| --- | --- | --- |
+| A class | A table with the same name in lowercase, with an underscore between two words | Data Mapper |
+| The identity of an object | A UUID as primary key, such as `criterion_id` | Identity Field |
+| An association to one object, or a list of parts | A foreign key in the table at the side of many, such as `dimension_id` in `criterion` | Foreign Key Mapping |
+| An association with many objects on both sides | A table with two foreign keys, which together are the primary key | Association Table Mapping |
+| The generalisation CourseUnitPart | The table `part`, and a table per kind with the same key `part_id` (A8) | Class Table Inheritance |
+
+### Keys and types
+
+- PostgreSQL makes the UUID when it stores a new row.
+  An object without an id is therefore new.
+- The code of a course unit is unique (BR8), and so are the number of a learning outcome within its
+  outcome unit and the code of a criterion within its dimension.
+- A foreign key in the table of a class has an index, and so has `part_id` in `reused_part`.
+- `weight`, `minimum_score` and `score` have two decimals.
+  The domain uses whole numbers.
+- `parts` of `document_template` is a JSON list, because the order counts and nothing refers to
+  one part of a template.
+
+### Deleting rows
+
+| Delete | Then the database |
+| --- | --- |
+| A row of `part` | Deletes the row of the kind, its links and its rows in `reused_part` |
+| A row of `criterion` | Deletes its links to learning outcomes, lessons and assessments |
+| A row of `course_unit` | Deletes its rows in `reused_part` |
+| A row that still has other rows, such as a dimension with criteria or a course unit with lessons | Refuses |
+
+The repository therefore deletes from the bottom up, in one transaction: levels, criteria, parts,
+outcome units, and then the course unit.
+A mistake in the code then gives an error, and does not silently delete a whole rubric.
+
+### Rules that the database does not check
+
+The domain checks the business rules (A1).
+The database checks only the keys and the empty columns, so it accepts rows that break these rules:
+
+- The number of a learning outcome is unique within the whole course unit (BR9), and the code of a
+  criterion too.
+- A week is within the duration of the course unit (BR11, BR14).
+- A dimension has at least one criterion, and a criterion at least one level and one learning
+  outcome.
+- A part that another course unit reuses cannot be removed (BR13).
+  The database would delete the row in `reused_part` as well, so the handler checks this first.
+
+Only the application server and the management program pgAdmin write to the tables.
+A change in pgAdmin skips these rules, so change data in ICDE itself.
+
 ## API conventions
 
 The REST API of the application server is a Remote Facade on the handlers.
@@ -188,6 +279,8 @@ An error from a lower layer does not leak to the layers above.
 | Error | Status code |
 | --- | --- |
 | The JSON message is invalid | 400 |
+| The request has no login | 401 |
+| The user does not have a role for the operation (C1) | 403 |
 | The course unit or the part does not exist | 404 |
 | CourseUnitRepository.changeField returns false (K8) | 409 |
 | An InvalidInputException, with the message in the answer | 422 |

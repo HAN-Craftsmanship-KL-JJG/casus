@@ -14,4 +14,5 @@
 
 Pocket ID sends you back to ICDE, which shows your name.
 If Pocket ID says "You are not allowed to access this service", your account is in no group.
-Ask the admin to add you to `icde`.
+Ask the admin for a role.
+If ICDE says "Your account does not have the role for this", another role may do that step.

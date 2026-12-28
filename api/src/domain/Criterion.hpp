@@ -34,6 +34,15 @@ public:
 
     [[nodiscard]] bool tests(const LearningOutcome& learningOutcome) const;
 
+    // Change one field, with the same rules as for a new criterion.
+    // There is no operation for the code: the API finds a criterion by
+    // its code.
+    void changeName(const std::string& name);
+    void changeWeight(int weight);
+    void changeMinimumScore(int minimumScore);
+    // May be empty, because the levels already tell what each score means.
+    void changeExplanation(const std::string& explanation);
+
     [[nodiscard]] const std::string& id() const;
     [[nodiscard]] const std::string& code() const;
     [[nodiscard]] const std::string& name() const;

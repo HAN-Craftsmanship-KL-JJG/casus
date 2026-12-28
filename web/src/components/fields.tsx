@@ -1,5 +1,6 @@
 // Pattern: none, a React component for the layout.
 // The fields of a form. `name` is the name of the field in the contract.
+import { useTranslation } from "react-i18next";
 
 interface FieldProps {
   label: string;
@@ -54,10 +55,12 @@ export function Select({ label, name, options }: FieldProps & { options: Option[
 }
 
 export function CheckboxGroup({ label, name, options }: FieldProps & { options: Option[] }) {
+  const { t } = useTranslation();
+
   return (
     <fieldset>
       <legend>{label}</legend>
-      {options.length === 0 && <p>There is nothing to choose from yet.</p>}
+      {options.length === 0 && <p>{t("There is nothing to choose from yet.")}</p>}
       {options.map(({ value, text }) => (
         <label key={value} className="checkbox">
           <input type="checkbox" name={name} value={value} />

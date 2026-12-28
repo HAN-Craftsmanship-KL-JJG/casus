@@ -13,7 +13,10 @@ namespace icde::domain {
 
 class Programme {
 public:
-    explicit Programme(std::string name);
+    explicit Programme(
+        std::string name,
+        std::vector<CourseUnitPtr> courseUnits = {}
+    );
 
     [[nodiscard]] const std::string& name() const;
 
@@ -26,6 +29,8 @@ public:
         int outcomeUnitCredits
     );
 
+    // One coverage per learning outcome of all course units.
+    // Empty when no course unit has learning outcomes.
     [[nodiscard]] std::vector<Coverage> determineCoverage() const;
 
 private:

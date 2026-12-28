@@ -7,7 +7,7 @@ openapi: 3.1.0
 info:
   title: ICDE API
   description: The REST API of the application server of ICDE.
-  version: 0.3.0
+  version: 0.4.0
 
 servers:
   - url: /
@@ -36,9 +36,14 @@ tags:
   - name: Login
     description: The logged-in user.
 
-# Every call needs a login, see docs/login.md.
+# Every call needs a login with one of these roles, see docs/login.md.
+# An operation with fewer roles has its own list.
+# Keep the roles equal to those in api/src/rest/routes.cpp.
 security:
-  - login: []
+  - login: [course-developer]
+  - login: [programme-coordinator]
+  - login: [functional-administrator]
+  - login: [guest]
 
 paths:
   /api/status:
@@ -55,6 +60,8 @@ paths:
                 $ref: "#/components/schemas/Status"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "500":
           $ref: "#/components/responses/ServerError"
 
@@ -75,6 +82,8 @@ paths:
                   $ref: "#/components/schemas/Programme"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "500":
           $ref: "#/components/responses/ServerError"
 
@@ -96,6 +105,8 @@ paths:
                   $ref: "#/components/schemas/CourseUnitSummary"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -111,6 +122,9 @@ paths:
         Calls ViewCoverageHandler.getCoverage.
         Status 422 means no learning outcomes (UC08, 2A).
       tags: [View coverage]
+      security:
+        - login: [programme-coordinator]
+        - login: [guest]
       responses:
         "200":
           description: One coverage per learning outcome.
@@ -122,6 +136,8 @@ paths:
                   $ref: "#/components/schemas/Coverage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -135,6 +151,8 @@ paths:
       summary: Add a course unit with its first outcome unit.
       description: Calls ManageCourseUnitHandler.createCourseUnit.
       tags: [Course units]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -148,6 +166,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -172,6 +192,8 @@ paths:
                 $ref: "#/components/schemas/CourseUnit"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -183,6 +205,8 @@ paths:
         Refuses the change when another user changed the field (K8).
         The fields are name, credits and numberOfWeeks.
       tags: [Course units]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -196,6 +220,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -211,11 +237,15 @@ paths:
         Calls ManageCourseUnitHandler.removeCourseUnit.
         Status 422 when another course unit reuses a part (BR13).
       tags: [Course units]
+      security:
+        - login: [course-developer]
       responses:
         "204":
           description: The course unit is removed.
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -231,6 +261,8 @@ paths:
       summary: Add an outcome unit.
       description: Calls ManageCourseUnitHandler.addOutcomeUnit.
       tags: [Course units]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -244,6 +276,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -262,11 +296,15 @@ paths:
         Calls ManageCourseUnitHandler.removeOutcomeUnit.
         Status 422 for the last outcome unit (BR8), or one with learning outcomes (BR9).
       tags: [Course units]
+      security:
+        - login: [course-developer]
       responses:
         "204":
           description: The outcome unit is removed.
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -282,6 +320,8 @@ paths:
       summary: Add a learning outcome to an outcome unit.
       description: Calls ManageCourseUnitHandler.addLearningOutcome.
       tags: [Course units]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -295,6 +335,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -314,6 +356,8 @@ paths:
         Refuses the change when another user changed the field (K8).
         The fields are number and description.
       tags: [Course units]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -327,6 +371,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -348,11 +394,15 @@ paths:
         Status 422 when another course unit reuses it (BR13), when it belongs to another course unit
         (BR7), or when it is the only learning outcome of a criterion.
       tags: [Course units]
+      security:
+        - login: [course-developer]
       responses:
         "204":
           description: The part is removed.
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -369,11 +419,15 @@ paths:
       summary: Share a part with the other course units.
       description: Calls SharePartHandler.share.
       tags: [Sharing]
+      security:
+        - login: [programme-coordinator]
       responses:
         "200":
           description: The part is shared.
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -387,6 +441,8 @@ paths:
       summary: Add a dimension with its first criterion.
       description: Calls ManageRubricHandler.addDimension.
       tags: [Rubric]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -400,6 +456,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -416,6 +474,8 @@ paths:
       summary: Add a criterion to a dimension.
       description: Calls ManageRubricHandler.addCriterion.
       tags: [Rubric]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -429,6 +489,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -448,6 +510,8 @@ paths:
         Refuses the change when another user changed the field (K8).
         The fields are name, weight, minimumScore and explanation.
       tags: [Rubric]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -461,6 +525,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -476,11 +542,15 @@ paths:
         Calls ManageRubricHandler.removeCriterion.
         Status 422 for the last criterion (BR10).
       tags: [Rubric]
+      security:
+        - login: [course-developer]
       responses:
         "204":
           description: The criterion is removed.
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -507,6 +577,8 @@ paths:
                   $ref: "#/components/schemas/Criterion"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -520,6 +592,8 @@ paths:
       summary: Add a lesson.
       description: Calls ManagePlanningHandler.addLesson.
       tags: [Planning]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -541,6 +615,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -559,6 +635,8 @@ paths:
         Refuses the change when another user changed the field (K8).
         The fields are name, week and description.
       tags: [Planning]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -580,6 +658,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -597,6 +677,8 @@ paths:
       summary: Add an assessment.
       description: Calls ManagePlanningHandler.addAssessment.
       tags: [Planning]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -618,6 +700,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -636,6 +720,8 @@ paths:
         Refuses the change when another user changed the field (K8).
         The fields are name, startWeek and deadlineWeek.
       tags: [Planning]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -657,6 +743,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -676,6 +764,9 @@ paths:
         Calls CheckConsistencyHandler.check.
         Status 422 means no learning outcomes (UC05, 2A).
       tags: [Consistency]
+      security:
+        - login: [course-developer]
+        - login: [guest]
       responses:
         "200":
           description: |
@@ -689,6 +780,8 @@ paths:
                   $ref: "#/components/schemas/Violation"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -706,6 +799,9 @@ paths:
         Calls GenerateDocumentHandler.generate.
         Status 422 names the missing data (UC06, 4A).
       tags: [Documents]
+      security:
+        - login: [course-developer]
+        - login: [guest]
       requestBody:
         required: true
         content:
@@ -730,6 +826,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -756,6 +854,8 @@ paths:
                   $ref: "#/components/schemas/SharedPart"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -772,11 +872,15 @@ paths:
         Calls ReusePartHandler.reusePart.
         Status 404 when the original is removed (UC07, 4A).
       tags: [Reuse]
+      security:
+        - login: [course-developer]
       responses:
         "200":
           description: The course unit has the part.
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "500":
@@ -792,6 +896,8 @@ paths:
         Calls ReusePartHandler.copyPart.
         Status 422 when the week does not fit (UC07, 3A2A).
       tags: [Reuse]
+      security:
+        - login: [course-developer]
       requestBody:
         required: true
         content:
@@ -805,6 +911,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "422":
@@ -829,6 +937,8 @@ paths:
                   $ref: "#/components/schemas/DocumentTemplate"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "500":
           $ref: "#/components/responses/ServerError"
     post:
@@ -836,6 +946,8 @@ paths:
       summary: Add a document template.
       description: Calls ManageDocumentTemplateHandler.addTemplate.
       tags: [Document templates]
+      security:
+        - login: [functional-administrator]
       requestBody:
         required: true
         content:
@@ -849,6 +961,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "422":
           $ref: "#/components/responses/InvalidInput"
         "500":
@@ -864,6 +978,8 @@ paths:
         Refuses the change when another user changed the field (K8).
         The field is layout.
       tags: [Document templates]
+      security:
+        - login: [functional-administrator]
       requestBody:
         required: true
         content:
@@ -877,6 +993,8 @@ paths:
           $ref: "#/components/responses/InvalidMessage"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
@@ -901,6 +1019,8 @@ paths:
                 $ref: "#/components/schemas/User"
         "401":
           $ref: "#/components/responses/NotLoggedIn"
+        "403":
+          $ref: "#/components/responses/NotAllowed"
         "500":
           $ref: "#/components/responses/ServerError"
 
@@ -1007,11 +1127,13 @@ components:
           type: string
           examples: [jan]
         groups:
-          description: The groups of the user in Pocket ID.
+          description: |
+            The groups of the user in Pocket ID.
+            A role is a group, such as course-developer.
           type: array
           items:
             type: string
-          examples: [[icde]]
+          examples: [[course-developer]]
 
     CourseUnitSummary:
       description: A course unit in a list, without its parts.
@@ -1292,7 +1414,22 @@ components:
       required: [learningOutcome, criterionCount, assessmentCount, lessonCount, complete]
       properties:
         learningOutcome:
-          $ref: "#/components/schemas/LearningOutcome"
+          description: |
+            Without the fields shared, reused and outcomeUnitName.
+            Those differ per course unit, and a coverage is of the whole programme.
+          type: object
+          required: [id, number, description]
+          properties:
+            id:
+              type: string
+              format: uuid
+              examples: [944b38b5-9d44-48ca-b9cb-643ff72b0151]
+            number:
+              type: integer
+              examples: [1]
+            description:
+              type: string
+              examples: [The student designs an application.]
         criterionCount:
           type: integer
           examples: [2]
@@ -1399,6 +1536,12 @@ components:
   responses:
     NotLoggedIn:
       description: No valid login. Reload the page to log in again.
+    NotAllowed:
+      description: The account does not have the role for this operation.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
     InvalidMessage:
       description: The JSON message is not valid.
       content:

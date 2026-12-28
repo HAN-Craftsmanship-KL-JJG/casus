@@ -1,6 +1,7 @@
 // Pattern: uses Gateway.
 // UC07: reuses a shared part of another course unit.
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 
 import { api } from "../api/client";
 import type { SharedPart } from "../api/types";
@@ -12,6 +13,7 @@ import { Table } from "../components/Table";
 import type { TabProps } from "./tab";
 
 export function ReusePartTab({ courseUnit: { code }, reload }: TabProps) {
+  const { t } = useTranslation();
   const load = useCallback(
     () => api.GET("/api/course-units/{code}/shared-parts", { params: { path: { code } } }),
     [code],
@@ -23,13 +25,17 @@ export function ReusePartTab({ courseUnit: { code }, reload }: TabProps) {
 
   return (
     <>
-      <h2>Shared parts</h2>
-      <p>A reference changes along with the original. A copy does not, and has no criteria yet.</p>
+      <h2>{t("Shared parts")}</h2>
+      <p>
+        {t(
+          "A reference changes along with the original. A copy does not, and has no criteria yet.",
+        )}
+      </p>
       <Loaded state={state}>
         {(parts) => (
           <Table
-            columns={["Kind", "Name", "Actions"]}
-            empty="There are no shared parts to add."
+            columns={[t("Kind"), t("Name"), t("Actions")]}
+            empty={t("There are no shared parts to add.")}
             rows={parts.map((part) => (
               <SharedPartRow key={part.id} code={code} part={part} onDone={reloadBoth} />
             ))}
@@ -47,6 +53,7 @@ interface SharedPartRowProps {
 }
 
 function SharedPartRow({ code, part, onDone }: SharedPartRowProps) {
+  const { t } = useTranslation();
   const addReference = () =>
     api.PUT("/api/course-units/{code}/reused-parts/{partId}", {
       params: { path: { code, partId: part.id } },
@@ -59,17 +66,17 @@ function SharedPartRow({ code, part, onDone }: SharedPartRowProps) {
 
   return (
     <tr>
-      <td>{partKinds[part.kind]}</td>
+      <td>{t(partKinds[part.kind])}</td>
       <td>{part.name}</td>
       <td>
         <div className="actions">
-          <ActionButton send={addReference} onDone={onDone}>
-            Add reference
+          <ActionButton subject={part.name} send={addReference} onDone={onDone}>
+            {t("Add reference")}
           </ActionButton>
           {/* The server decides which kinds can be copied (K6). */}
           {part.copyable && (
-            <ActionButton send={addCopy} onDone={onDone}>
-              Add copy
+            <ActionButton subject={part.name} send={addCopy} onDone={onDone}>
+              {t("Add copy")}
             </ActionButton>
           )}
         </div>

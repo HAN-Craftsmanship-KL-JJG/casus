@@ -128,7 +128,7 @@ The other patterns come from Patterns of Enterprise Application Architecture (Po
 | `data` | Adapter | HttpDocumentConverter | It gives the document server the interface that the domain expects | Replaceability |
 | `data` | Gateway | HttpDocumentConverter | One class knows the HTTP request to the document server | Replaceability |
 | `data` | Optimistic Offline Lock | changeField of CourseUnitRepository | Two users can work at the same time without locking (K8) | Working together |
-| tests | Service Stub | The fake repositories | A test of a handler needs no database | Correctness |
+| tests | Service Stub | The fake repositories and FakeDocumentserver | A test needs no database, or no Pandoc and Typst | Correctness |
 
 According to Larman, a handler also belongs to the GRASP pattern Controller (K1).
 The [Principles](08-concepts.md#principles) give the other GRASP patterns.
@@ -163,12 +163,8 @@ They do use patterns:
 | User interface | Gateway | `api/client.ts` and `api/call.ts` | One place for every call to the server and for its failures |
 | User interface | Data Transfer Object | `api/types.ts` | The types come from the contract of the API, without rules |
 | User interface | Optimistic Offline Lock | `useDraft.ts` | It sends the original value with each change, and shows a conflict (K8) |
-| User interface | Service Stub | `stub.ts` | The screens work without the server |
 | Document server | Remote Facade | `main.cpp` | One request makes one file |
 | Document server | Gateway | `convert.cpp` | One file knows the commands of Pandoc and Typst |
-
-The choice between the real API and the stub, in `main.tsx`, is similar to the Plugin pattern.
-A real Plugin chooses when the program starts, and Vite chooses when it builds the program.
 
 ## Level 3: classes of application and domain
 
@@ -262,7 +258,7 @@ lessons of a criterion and CourseUnitRepository.isReused for BR13.
 | --- | --- | --- |
 | UC01 | ManageCourseUnitHandler | Programme.createCourseUnit, CourseUnit.addOutcomeUnit, CourseUnit.removeOutcomeUnit |
 | UC02 | ManageCourseUnitHandler | CourseUnit.addLearningOutcome, OutcomeUnit.addLearningOutcome |
-| UC03 | ManageRubricHandler | Rubric.addDimension, Dimension.addCriterion |
+| UC03 | ManageRubricHandler | CourseUnit.findLearningOutcomes, Rubric.addDimension, Dimension.addCriterion |
 | UC04 | ManagePlanningHandler | Rubric.findCriteria, Planning.addLesson, LessonContributesRule |
 | UC05 | CheckConsistencyHandler | ConsistencyRule with five rules, Violation |
 | UC06 | GenerateDocumentHandler | DocumentTemplate.createContent, DocumentConverter.convert |
@@ -283,8 +279,8 @@ Removing works like this:
   CourseUnit passes the question on to OutcomeUnit, Rubric and Planning (K9).
   It refuses to remove the only learning outcome of a criterion, because a criterion tests at least
   one ([Associations](08-concepts.md#associations)).
-- A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion and
-  Dimension.removeCriterion.
+- A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion,
+  Dimension.removeCriterion and CourseUnitRepository.removeCriterion.
 - An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit,
   CourseUnit.removeOutcomeUnit and CourseUnitRepository.removeOutcomeUnit.
 - A course unit: ManageCourseUnitHandler.removeCourseUnit and CourseUnitRepository.remove.

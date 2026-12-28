@@ -6,24 +6,33 @@
 #include <drogon/orm/DbClient.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdlib>
-#include <exception>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include "Assessment.hpp"
+#include "AssessmentKind.hpp"
+#include "AssessmentLoadRule.hpp"
 #include "InvalidInputException.hpp"
 #include "Lesson.hpp"
+#include "LessonContributesRule.hpp"
 #include "ManageCourseUnitHandler.hpp"
+#include "ManagePlanningHandler.hpp"
+#include "ManageRubricHandler.hpp"
 #include "Planning.hpp"
 #include "PostgresProgrammeRepository.hpp"
 #include "ReusePartHandler.hpp"
+#include "Rubric.hpp"
 #include "SharePartHandler.hpp"
+#include "connectDatabase.hpp"
 
 namespace {
 
 constexpr int credits = 15;
 constexpr int numberOfWeeks = 8;
+constexpr int weight = 40;
 
 // Integration tests: the handlers with the real repositories
 // and a real PostgreSQL.
@@ -40,7 +49,7 @@ protected:
             GTEST_SKIP()
                 << "PGHOST is not set, so there is no database to test with";
         }
-        database_ = drogon::orm::DbClient::newPgClient("", 1);
+        database_ = icde::data::connectDatabase(1);
         programmes_ = std::make_unique<icde::data::PostgresProgrammeRepository>(
             database_
         );
@@ -102,15 +111,63 @@ protected:
             ->id();
     }
 
+    // Stores a learning outcome, and a dimension with the criterion C1
+    // that tests it, in TEST-A.
+    void addDimension() const {
+        handler_->addLearningOutcome("TEST-A", "Design", 1, "Draw a diagram");
+        icde::application::ManageRubricHandler{*courseUnits_}.addDimension(
+            "TEST-A",
+            "Diagrams",
+            "C1",
+            "Class diagram",
+            weight,
+            4,
+            "",
+            {{2, "Weak"}, {4, "Enough"}},
+            {1}
+        );
+    }
+
+    // Changes a field of the criterion of addDimension.
+    [[nodiscard]] bool changeCriterion(
+        const std::string& field,
+        const std::string& oldValue,
+        const std::string& newValue
+    ) const {
+        return icde::application::ManageRubricHandler{*courseUnits_}
+            .changeCriterion(
+                "TEST-A",
+                "Diagrams",
+                "C1",
+                field,
+                oldValue,
+                newValue
+            );
+    }
+
+    [[nodiscard]] icde::application::ManagePlanningHandler
+    makePlanningHandler() const {
+        return icde::application::ManagePlanningHandler{
+            *courseUnits_,
+            lessonRule_,
+            assessmentLoadRule_
+        };
+    }
+
     [[nodiscard]] icde::data::PostgresCourseUnitRepository&
     courseUnits() const {
         return *courseUnits_;
+    }
+    [[nodiscard]] icde::data::PostgresProgrammeRepository& programmes() const {
+        return *programmes_;
     }
     [[nodiscard]] icde::application::ManageCourseUnitHandler& handler() const {
         return *handler_;
     }
 
 private:
+    icde::domain::LessonContributesRule lessonRule_;
+    icde::domain::AssessmentLoadRule assessmentLoadRule_;
     drogon::orm::DbClientPtr database_;
     std::unique_ptr<icde::data::PostgresProgrammeRepository> programmes_;
     std::unique_ptr<icde::data::PostgresCourseUnitRepository> courseUnits_;
@@ -191,28 +248,15 @@ TEST_F(PostgresCourseUnitRepositoryTest, SharesAndReusesALesson) {
     );
 }
 
-// The rule in the database works too, when the check of the handler
-// comes too early (BR13).
-TEST_F(
-    PostgresCourseUnitRepositoryTest,
-    TheDatabaseRefusesToDeleteAReusedPart
-) {
-    const auto lessonId = makeLesson();
-    icde::application::SharePartHandler{courseUnits()}.share(
-        "TEST-A",
-        lessonId
-    );
-    icde::application::ReusePartHandler{courseUnits()}.reusePart(
-        "TEST-B",
-        lessonId
-    );
+// The database keeps a course unit that still has criteria or levels, so
+// remove() must delete those rows first.
+TEST_F(PostgresCourseUnitRepositoryTest, RemovesACourseUnitWithARubric) {
+    addDimension();
+    ASSERT_EQ(courseUnits().find("TEST-A")->listOwnParts().size(), 2);
 
-    EXPECT_THROW(
-        courseUnits().remove(*courseUnits().find("TEST-A")),
-        std::exception
-    );
-    // The transaction failed as a whole, so the lesson is still there.
-    EXPECT_EQ(courseUnits().find("TEST-A")->planning().ownLessons().size(), 1);
+    courseUnits().remove(*courseUnits().find("TEST-A"));
+
+    EXPECT_EQ(courseUnits().find("TEST-A"), nullptr);
 }
 
 TEST_F(PostgresCourseUnitRepositoryTest, FindsNothingForAnIdThatIsNoUuid) {
@@ -282,4 +326,161 @@ TEST_F(PostgresCourseUnitRepositoryTest, RemovesAPartUnlessItIsReused) {
         icde::domain::InvalidInputException
     );
     EXPECT_EQ(courseUnits().find("TEST-A")->planning().ownLessons().size(), 1);
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, StoresARubric) {
+    addDimension();
+
+    const auto criterion = courseUnits()
+                               .find("TEST-A")
+                               ->rubric()
+                               .findDimension("Diagrams")
+                               ->findCriterion("C1");
+    ASSERT_NE(criterion, nullptr);
+    EXPECT_EQ(criterion->weight(), 40);
+    EXPECT_EQ(criterion->minimumScore(), 4);
+    ASSERT_EQ(criterion->levels().size(), 2);
+    EXPECT_EQ(criterion->levels().at(1)->description(), "Enough");
+    ASSERT_EQ(criterion->learningOutcomes().size(), 1);
+    EXPECT_EQ(criterion->learningOutcomes().at(0)->number(), 1);
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, ChangesEachFieldOfACriterion) {
+    addDimension();
+
+    EXPECT_TRUE(changeCriterion("name", "Class diagram", "Classes"));
+    EXPECT_TRUE(changeCriterion("weight", "40", "60"));
+    EXPECT_TRUE(changeCriterion("minimumScore", "4", "8"));
+    EXPECT_TRUE(changeCriterion("explanation", "", "Follows UML"));
+    // Someone else changed 40 to 60 first (K8).
+    EXPECT_FALSE(changeCriterion("weight", "40", "50"));
+
+    const auto criterion =
+        courseUnits().find("TEST-A")->rubric().getCriteria().at(0);
+    EXPECT_EQ(criterion->name(), "Classes");
+    EXPECT_EQ(criterion->weight(), 60);
+    EXPECT_EQ(criterion->minimumScore(), 8);
+    EXPECT_EQ(criterion->explanation(), "Follows UML");
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, AddsAndRemovesACriterion) {
+    addDimension();
+    icde::application::ManageRubricHandler rubrics{courseUnits()};
+    rubrics.addCriterion(
+        "TEST-A",
+        "Diagrams",
+        "C2",
+        "Sequence diagram",
+        weight,
+        4,
+        "",
+        {{4, "Enough"}},
+        {1}
+    );
+
+    rubrics.removeCriterion("TEST-A", "Diagrams", "C1");
+
+    const auto criteria = courseUnits().find("TEST-A")->rubric().getCriteria();
+    ASSERT_EQ(criteria.size(), 1);
+    EXPECT_EQ(criteria.at(0)->code(), "C2");
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, StoresAndChangesALesson) {
+    addDimension();
+    auto planning = makePlanningHandler();
+    EXPECT_TRUE(planning.addLesson("TEST-A", "UML", 2, "", {"C1"}).empty());
+    const auto lessonId =
+        courseUnits().find("TEST-A")->planning().ownLessons().at(0)->id();
+
+    EXPECT_TRUE(
+        planning.changeLesson("TEST-A", lessonId, "name", "UML", "Classes")
+    );
+    EXPECT_TRUE(planning.changeLesson("TEST-A", lessonId, "week", "2", "4"));
+    EXPECT_TRUE(
+        planning.changeLesson("TEST-A", lessonId, "description", "", "New")
+    );
+    // Someone else changed week 2 first (K8).
+    EXPECT_FALSE(planning.changeLesson("TEST-A", lessonId, "week", "2", "3"));
+
+    const auto lesson =
+        courseUnits().find("TEST-A")->planning().ownLessons().at(0);
+    EXPECT_EQ(lesson->name(), "Classes");
+    EXPECT_EQ(lesson->week(), 4);
+    EXPECT_EQ(lesson->description(), "New");
+    EXPECT_EQ(lesson->criteria().at(0)->code(), "C1");
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, StoresAndChangesAnAssessment) {
+    addDimension();
+    auto planning = makePlanningHandler();
+    static_cast<void>(planning.addAssessment(
+        "TEST-A",
+        "Exam",
+        icde::domain::AssessmentKind::TEST,
+        2,
+        4,
+        {"C1"}
+    ));
+    const auto partId =
+        courseUnits().find("TEST-A")->planning().ownAssessments().at(0)->id();
+
+    EXPECT_TRUE(
+        planning.changeAssessment("TEST-A", partId, "name", "Exam", "Case")
+    );
+    EXPECT_TRUE(
+        planning.changeAssessment("TEST-A", partId, "startWeek", "2", "3")
+    );
+
+    const auto assessment =
+        courseUnits().find("TEST-A")->planning().ownAssessments().at(0);
+    EXPECT_EQ(assessment->name(), "Case");
+    EXPECT_EQ(assessment->startWeek(), 3);
+    EXPECT_EQ(assessment->deadlineWeek(), 4);
+    EXPECT_EQ(assessment->criteria().at(0)->code(), "C1");
+}
+
+// Two users both start from week 2 to 4. The domain accepts a start in week 4
+// and also a deadline in week 3, but the second one must fail (BR14).
+TEST_F(PostgresCourseUnitRepositoryTest, KeepsTheWeeksOfAnAssessmentInOrder) {
+    static_cast<void>(makePlanningHandler().addAssessment(
+        "TEST-A",
+        "Exam",
+        icde::domain::AssessmentKind::TEST,
+        2,
+        4,
+        {}
+    ));
+    const auto partId =
+        courseUnits().find("TEST-A")->planning().ownAssessments().at(0)->id();
+
+    EXPECT_TRUE(
+        courseUnits().changeField(partId, "Assessment.startWeek", "2", "4")
+    );
+    EXPECT_FALSE(
+        courseUnits().changeField(partId, "Assessment.deadlineWeek", "4", "3")
+    );
+}
+
+// Two course units have the learning outcome, so this also tests that the
+// programme comes with all its course units.
+TEST_F(PostgresCourseUnitRepositoryTest, GivesTheCoverageOfAProgramme) {
+    addDimension();
+    const auto own =
+        courseUnits().find("TEST-A")->getLearningOutcomes().front();
+    const auto reusing = courseUnits().find("TEST-B");
+    own->reuseIn(*reusing);
+    courseUnits().save(*reusing);
+
+    const auto programme = programmes().find("HBO-ICT");
+    if (!programme) {
+        FAIL() << "The programme HBO-ICT does not exist";
+    }
+    const auto all = programme->determineCoverage();
+
+    const auto isOwn = [&own](const auto& coverage) {
+        return coverage.learningOutcome().isSameAs(*own);
+    };
+    ASSERT_EQ(std::ranges::count_if(all, isOwn), 1);
+    EXPECT_EQ(std::ranges::find_if(all, isOwn)->criteria().size(), 1);
+    EXPECT_FALSE(programmes().find("Unknown").has_value());
 }

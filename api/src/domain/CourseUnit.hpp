@@ -85,11 +85,14 @@ public:
 
     [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
 
+    // Own and reused. Throws when one of the numbers does not exist.
     [[nodiscard]] std::vector<LearningOutcomePtr> findLearningOutcomes(
         const std::vector<int>& numbers
     ) const;
 
     [[nodiscard]] std::vector<LearningOutcomePtr> getLearningOutcomes() const;
+
+    // One coverage per learning outcome, own and reused.
     [[nodiscard]] std::vector<Coverage> determineCoverage() const;
 
     // Change one field, with the same rules as for a new course unit (BR8).

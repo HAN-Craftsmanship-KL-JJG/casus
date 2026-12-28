@@ -14,10 +14,21 @@
         "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_CXX_CLANG_TIDY": "clang-tidy"
       }
+    },
+    {
+      "name": "coverage",
+      "displayName": "Records which lines the tests run, see docs/layers.md",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build-coverage",
+      "cacheVariables": {
+        "CMAKE_CXX_CLANG_TIDY": "",
+        "CMAKE_CXX_FLAGS": "-fprofile-instr-generate -fcoverage-mapping"
+      }
     }
   ],
   "buildPresets": [
-    { "name": "release", "configurePreset": "release" }
+    { "name": "release", "configurePreset": "release" },
+    { "name": "coverage", "configurePreset": "coverage" }
   ],
   "testPresets": [
     {

@@ -6,40 +6,11 @@
 
 #include <string>
 
-#include "InvalidInputException.hpp"
 #include "ManageCourseUnitHandler.hpp"
 #include "answer.hpp"
 #include "courseUnitJson.hpp"
 
 namespace icde::rest {
-
-namespace {
-
-// The code of a course unit and the name of an outcome unit are a part of
-// the path of the API.
-// A slash splits the path, so the API could never find the object again.
-// This is a rule of HTTP and not of education, so it is here
-// and not in the domain.
-std::string readKey(const Json::Value& message, const char* field) {
-    auto key = readText(message, field);
-    if (key.find('/') != std::string::npos) {
-        throw domain::InvalidInputException{
-            "A code or the name of an outcome unit cannot contain a /."
-        };
-    }
-    return key;
-}
-
-// The handler gives false when another user changed the field first (K8).
-void requireChanged(bool changed) {
-    if (!changed) {
-        throw ConflictException{
-            "Someone else has changed this field in the meantime."
-        };
-    }
-}
-
-} // namespace
 
 ManageCourseUnitController::ManageCourseUnitController(
     application::ManageCourseUnitHandler& handler

@@ -36,6 +36,23 @@ DocumentTemplate makeDocumentTemplate() {
     }};
 }
 
+bool isAccepted(
+    const std::string& name,
+    const std::vector<std::string>& parts
+) {
+    try {
+        const DocumentTemplate documentTemplate{{
+            .name = name,
+            .documentKind = DocumentKind::ASSESSMENT_PLAN,
+            .parts = parts,
+            .layout = "",
+        }};
+        return documentTemplate.name() == name;
+    } catch (const icde::domain::InvalidInputException&) {
+        return false;
+    }
+}
+
 } // namespace
 
 TEST(DocumentTemplateTest, WritesAllPartsWhenTheUserChoosesNone) {
@@ -103,4 +120,11 @@ TEST(DocumentTemplateTest, KeepsMarkdownOfTheUserAsText) {
         content.find(R"(C\# \| \`\#read\(1\)\`\{\=typst\} line)"),
         std::string::npos
     ) << content;
+}
+
+TEST(DocumentTemplateTest, RefusesATemplateThatCannotMakeADocument) {
+    EXPECT_TRUE(isAccepted("Plan", {"assessments"}));
+    EXPECT_FALSE(isAccepted(" ", {"assessments"}));
+    EXPECT_FALSE(isAccepted("Plan", {}));
+    EXPECT_FALSE(isAccepted("Plan", {"grades"}));
 }

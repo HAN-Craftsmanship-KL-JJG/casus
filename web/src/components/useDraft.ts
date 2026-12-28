@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { type ApiCall, call } from "../api/call";
 import type { Change } from "../api/types";
+import { announceSaved } from "./StatusMessage";
 
 export interface DraftOptions<T> {
   // The name of the field in the contract.
@@ -29,6 +30,7 @@ export function useDraft<T>({ field, value, save, onSaved, onConflict }: DraftOp
   const [draft, setDraft] = useState<Draft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
+  const [sending, setSending] = useState(false);
   const text = draft?.text ?? saved;
 
   function type(newText: string) {
@@ -42,10 +44,13 @@ export function useDraft<T>({ field, value, save, onSaved, onConflict }: DraftOp
   }
 
   async function send(original: string) {
+    setSending(true);
     const result = await call(save({ field, oldValue: original, newValue: text }));
     if (result.ok) {
+      announceSaved();
       await onSaved(result.data);
       cancel();
+      setSending(false);
       return;
     }
     setMessage(result.message);
@@ -53,11 +58,13 @@ export function useDraft<T>({ field, value, save, onSaved, onConflict }: DraftOp
       await onConflict();
       setConflict(true);
     }
+    setSending(false);
   }
 
   async function submit() {
     // A conflict waits for the choice of the user.
-    if (draft === null || conflict) {
+    // Leaving the field while it is sending must not send the change twice.
+    if (draft === null || conflict || sending) {
       return;
     }
     if (draft.text === draft.original) {
@@ -73,5 +80,5 @@ export function useDraft<T>({ field, value, save, onSaved, onConflict }: DraftOp
     await send(saved);
   }
 
-  return { text, message, conflict, type, cancel, submit, overwrite };
+  return { text, message, conflict, sending, type, cancel, submit, overwrite };
 }

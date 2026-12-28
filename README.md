@@ -38,7 +38,7 @@ Besides ICDE itself, the hosting uses these programs:
 | Program        | Function                                                                  |
 | -------------- | ------------------------------------------------------------------------- |
 | Caddy          | Proxy: handles HTTPS and sends each name to the right container           |
-| GitHub Actions | Builds the images, runs the unit tests and checks lint and format         |
+| GitHub Actions | Builds the images, runs the tests and checks lint and format              |
 | doco-cd        | Deploys a new version after a merge                                       |
 | Beszel         | Monitoring of the server and the containers, at <https://monitor.icde.nl> |
 | Pocket ID      | Accounts and login with a passkey, at <https://auth.icde.nl>              |
@@ -84,18 +84,21 @@ The frontend makes its TypeScript client from the contract.
 `npm run dev`, `lint`, `build` and `format` do that automatically at the start.
 Start `npm run dev` again after a change in the contract.
 
-### Frontend without the API
+### Frontend with the API on a laptop
 
-The API does not have every endpoint of the contract yet.
-Run the frontend with example data instead, without the API, the database or a login:
+The frontend needs the API, and the API needs PostgreSQL.
+[db/README.md](db/README.md) explains how to make the tables, with example data.
+Build the API as above, and start it in `api/`:
 
 ```sh
-cd web && npm install && npm run dev:stub
+PGHOST=localhost PGUSER=icde_api PGPASSWORD=icde_api PGDATABASE=icde ./build/icde-api
 ```
 
-Open <http://localhost:5173>.
-A stub in the browser answers the calls, see [web/src/stub/stub.ts](web/src/stub/stub.ts).
-A reload of the page resets the example data.
+Then start the frontend in another terminal, and open <http://localhost:5173>:
+
+```sh
+cd web && npm install && npm run dev
+```
 
 ## Lint and format
 
@@ -108,6 +111,8 @@ contract.
 The image of a C++ program also runs clang-tidy on the files that the pull request changes.
 A change to a header or `.clang-tidy` checks all files.
 A finding fails the build.
+Last, the integration tests call the endpoints of the API with a real database, see
+[docs/layers.md](docs/layers.md#tests).
 VS Code with the recommended extensions formats a file when you save it.
 
 Check the frontend yourself, or fix the format with `npm run format`:

@@ -5,48 +5,21 @@
 #include <gtest/gtest.h>
 
 #include <cstddef>
-#include <memory>
 #include <string>
 #include <vector>
 
 #include "DocumentConverter.hpp"
-#include "DocumentKind.hpp"
-#include "DocumentTemplate.hpp"
-#include "DocumentTemplateRepository.hpp"
 #include "FakeCourseUnitRepository.hpp"
+#include "FakeDocumentTemplateRepository.hpp"
 #include "FileType.hpp"
 #include "InvalidInputException.hpp"
 #include "NotFoundException.hpp"
 #include "exampleCourseUnit.hpp"
 
 using icde::application::GenerateDocumentHandler;
-using icde::domain::DocumentTemplate;
 using icde::domain::FileType;
 
 namespace {
-
-class FakeDocumentTemplates : public icde::domain::DocumentTemplateRepository {
-public:
-    [[nodiscard]] icde::domain::DocumentTemplatePtr find(
-        const std::string& name
-    ) const override {
-        return name == documentTemplate_->name() ? documentTemplate_ : nullptr;
-    }
-    [[nodiscard]] std::vector<icde::domain::DocumentTemplatePtr>
-    findAll() const override {
-        return {documentTemplate_};
-    }
-    void save(const DocumentTemplate& /*documentTemplate*/) override {}
-
-private:
-    icde::domain::DocumentTemplatePtr documentTemplate_ =
-        std::make_shared<DocumentTemplate>(icde::domain::DocumentTemplateData{
-            .name = "Lessons",
-            .documentKind = icde::domain::DocumentKind::COURSE_UNIT_DESCRIPTION,
-            .parts = {"lessons"},
-            .layout = "#set text(size: 11pt)",
-        });
-};
 
 // Remembers what it gets, so the test needs no documentserver.
 class FakeConverter : public icde::domain::DocumentConverter {
@@ -85,7 +58,7 @@ protected:
         icde::tests::makeExampleCourseUnit("A"),
         icde::tests::makeEmptyCourseUnit("B"),
     }};
-    FakeDocumentTemplates documentTemplates;
+    icde::tests::FakeDocumentTemplateRepository documentTemplates;
     FakeConverter converter;
     GenerateDocumentHandler handler{courseUnits, documentTemplates, converter};
 };

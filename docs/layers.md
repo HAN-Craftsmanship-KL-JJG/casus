@@ -65,10 +65,15 @@ These files have the steps that every use case needs, so do not write them again
 | File | Step |
 | --- | --- |
 | `application/findCourseUnit` | Finds a course unit, or gives status 404 |
+| `application/refuseWhenReused` | Refuses to remove a part that another course unit reuses (BR13) |
+| `application/fieldChange` | Turns the new value of a field into a number, and refuses an unknown field |
 | `domain/validation` | Checks that a text is not empty and that a number is positive |
+| `data/connectDatabase` | Connects to PostgreSQL, for the program and the integration tests |
 | `data/transaction` | Runs queries together, and waits until PostgreSQL has stored them |
 | `data/CourseUnitLoader` | Turns the rows of a course unit into objects |
-| `rest/answer` | Reads the JSON, and gives each exception its status code |
+| `rest/answer` | Reads the fields of the JSON, and gives each exception its status code |
+| `rest/access` | Checks the role of the user, and gives status 401 or 403 |
+| `rest/documentKindJson` | Turns a kind of document into its name in the contract, and back |
 | `rest/courseUnitJson` | Turns a course unit into the JSON of the contract |
 | `rest/routes` | Connects each path to a controller |
 
@@ -109,9 +114,41 @@ The diagram's `id` parameters use the descriptive name `partId` in C++.
 
 `icde_tests` needs no database: the handlers get repositories in memory, such as
 `FakeCourseUnitRepository`.
-`icde_integration_tests` uses the real repositories with PostgreSQL.
-It skips its tests when the variable `PGHOST` is not set.
-Run `dbmate up` first, and set `PGHOST`, `PGUSER`, `PGPASSWORD` and `PGDATABASE`.
+`icde_integration_tests` has two groups of tests with a real PostgreSQL.
+CI runs them for each pull request, in the job `tests`.
+
+| Folder | What it tests | Skipped without |
+| --- | --- | --- |
+| `tests/data` | The repositories | `PGHOST` |
+| `tests/api` | Each use case through the REST endpoints of a running API | `API_URL` |
+
+`FakeDocumentserver` answers for the document server, so the tests need no Pandoc or Typst.
+It runs inside the test program, on port 8081.
+
+Run them on a laptop, in `api/`.
+[db/README.md](../db/README.md) explains how to make the database.
+
+```sh
+export PGHOST=localhost PGUSER=icde_api PGPASSWORD=icde_api PGDATABASE=icde
+DOCUMENTSERVER_URL=http://127.0.0.1:8081 ./build/icde-api &
+API_URL=http://127.0.0.1:8080 ctest --preset release
+kill %1
+```
+
+### Test report
+
+The job `tests` in CI runs all C++ tests, and measures with llvm-cov which lines of `src/` they run.
+The summary of the workflow run shows the coverage per file.
+The artifact `test-report` on the same page contains:
+
+| File | Content |
+| --- | --- |
+| `unit-tests.txt`, `integration-tests.txt` | The result of each test |
+| `coverage.txt` | The coverage per file |
+| `html/index.html` | The source, with how often each line ran |
+
+The preset `coverage` compiles the program with this measurement.
+The stage `tests` of each Dockerfile has the commands that make the report.
 
 ## How the build checks the rules
 

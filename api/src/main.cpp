@@ -22,6 +22,12 @@
 #include "LessonContributesRule.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ManageCourseUnitHandler.hpp"
+#include "ManageDocumentTemplateController.hpp"
+#include "ManageDocumentTemplateHandler.hpp"
+#include "ManagePlanningController.hpp"
+#include "ManagePlanningHandler.hpp"
+#include "ManageRubricController.hpp"
+#include "ManageRubricHandler.hpp"
 #include "PostgresCourseUnitRepository.hpp"
 #include "PostgresDocumentTemplateRepository.hpp"
 #include "PostgresProgrammeRepository.hpp"
@@ -31,6 +37,7 @@
 #include "SharePartHandler.hpp"
 #include "ViewCoverageController.hpp"
 #include "ViewCoverageHandler.hpp"
+#include "connectDatabase.hpp"
 #include "routes.hpp"
 
 namespace {
@@ -60,12 +67,10 @@ int main() {
     // An exception that leaves main ends the program without a
     // message, so log it here.
     try {
-        // An empty connection string makes libpq read PGHOST, PGDATABASE,
-        // PGUSER and PGPASSWORD.
         // The client has its own thread, so a handler may wait for
         // it (design choice A3).
         const drogon::orm::DbClientPtr database =
-            drogon::orm::DbClient::newPgClient("", threads);
+            icde::data::connectDatabase(threads);
 
         icde::data::PostgresProgrammeRepository programmes{database};
         const icde::application::ViewCoverageHandler viewCoverage{programmes};
@@ -91,6 +96,10 @@ int main() {
         };
         icde::rest::registerRoutes(manageCourseUnitController);
 
+        icde::application::ManageRubricHandler manageRubric{courseUnits};
+        icde::rest::ManageRubricController manageRubricController{manageRubric};
+        icde::rest::registerRoutes(manageRubricController);
+
         // The only list of the consistency rules. Add a new rule
         // here (design choice K4).
         const icde::domain::LearningOutcomeTestedRule learningOutcomeTested;
@@ -113,6 +122,18 @@ int main() {
         };
         icde::rest::registerRoutes(checkConsistencyController);
 
+        // The same rule objects as above, so a warning while planning and the
+        // check of the whole course unit cannot differ.
+        icde::application::ManagePlanningHandler managePlanning{
+            courseUnits,
+            lessonContributes,
+            assessmentLoad
+        };
+        icde::rest::ManagePlanningController managePlanningController{
+            managePlanning
+        };
+        icde::rest::registerRoutes(managePlanningController);
+
         icde::application::SharePartHandler sharePart{courseUnits};
         icde::rest::SharePartController sharePartController{sharePart};
         icde::rest::registerRoutes(sharePartController);
@@ -131,7 +152,16 @@ int main() {
         };
         icde::rest::registerRoutes(generateDocumentController);
 
+        icde::application::ManageDocumentTemplateHandler manageTemplate{
+            documentTemplates
+        };
+        icde::rest::ManageDocumentTemplateController manageTemplateController{
+            manageTemplate
+        };
+        icde::rest::registerRoutes(manageTemplateController);
+
         icde::rest::registerGeneralRoutes();
+        icde::rest::registerAccessCheck();
 
         drogon::app().setThreadNum(threads);
         // Only /tmp is writable in the container.

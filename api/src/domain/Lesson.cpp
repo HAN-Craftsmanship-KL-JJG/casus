@@ -12,6 +12,7 @@
 #include "CourseUnitPart.hpp"
 #include "Criterion.hpp"
 #include "Planning.hpp"
+#include "validation.hpp"
 
 namespace icde::domain {
 
@@ -54,6 +55,19 @@ bool Lesson::covers(const Criterion& criterion) const {
     return std::ranges::any_of(criteria_, [&criterion](const auto& item) {
         return item.get() == &criterion;
     });
+}
+
+void Lesson::changeName(const std::string& name) {
+    requireNotEmpty("The name of the lesson", name);
+    name_ = name;
+}
+
+void Lesson::changeWeek(int week) {
+    week_ = week;
+}
+
+void Lesson::changeDescription(const std::string& description) {
+    description_ = description;
 }
 
 const std::string& Lesson::name() const {

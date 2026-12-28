@@ -24,12 +24,15 @@ public:
     ProgrammeRepository& operator=(ProgrammeRepository&&) = delete;
     virtual ~ProgrammeRepository() = default;
 
+    // The programme with its course units.
     // Empty when no programme has this name.
     [[nodiscard]] virtual std::optional<Programme> find(
         const std::string& name
     ) const = 0;
 
-    // All programmes, sorted by name.
+    // All programmes, sorted by name, without their course units.
+    // The user only chooses a name from this list, and loading every course
+    // unit for that is slow. Use find for the coverage.
     [[nodiscard]] virtual std::vector<Programme> findAll() const = 0;
 };
 

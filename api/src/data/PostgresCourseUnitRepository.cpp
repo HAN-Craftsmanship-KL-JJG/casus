@@ -17,10 +17,13 @@
 #include "CourseUnitLoader.hpp"
 #include "CourseUnitPart.hpp"
 #include "Criterion.hpp"
+#include "Dimension.hpp"
 #include "LearningOutcome.hpp"
 #include "Lesson.hpp"
 #include "OutcomeUnit.hpp"
 #include "Planning.hpp"
+#include "Rubric.hpp"
+#include "joinTexts.hpp"
 #include "transaction.hpp"
 
 namespace icde::data {
@@ -68,6 +71,70 @@ const std::map<std::string, std::string>& updates() {
             "AND description IS NOT DISTINCT FROM $2",
         },
         {
+            "Lesson.name",
+            "UPDATE lesson SET name = $3 "
+            "WHERE part_id::text = $1 AND name IS NOT DISTINCT FROM $2",
+        },
+        {
+            "Lesson.week",
+            "UPDATE lesson SET week = $3::text::integer "
+            "WHERE part_id::text = $1 AND week::text IS NOT DISTINCT FROM $2",
+        },
+        // The user sees a description without value as an empty text.
+        {
+            "Lesson.description",
+            "UPDATE lesson SET description = $3 "
+            "WHERE part_id::text = $1 "
+            "AND COALESCE(description, '') = $2",
+        },
+        {
+            "Assessment.name",
+            "UPDATE assessment SET name = $3 "
+            "WHERE part_id::text = $1 AND name IS NOT DISTINCT FROM $2",
+        },
+        // The statement also compares the two weeks (BR14).
+        // One user can move the start week while another moves the deadline
+        // week. Each change is right on its own, but not together.
+        {
+            "Assessment.startWeek",
+            "UPDATE assessment SET start_week = $3::text::integer "
+            "WHERE part_id::text = $1 "
+            "AND start_week::text IS NOT DISTINCT FROM $2 "
+            "AND $3::text::integer <= deadline_week",
+        },
+        {
+            "Assessment.deadlineWeek",
+            "UPDATE assessment SET deadline_week = $3::text::integer "
+            "WHERE part_id::text = $1 "
+            "AND deadline_week::text IS NOT DISTINCT FROM $2 "
+            "AND start_week <= $3::text::integer",
+        },
+        {
+            "Criterion.name",
+            "UPDATE criterion SET name = $3 "
+            "WHERE criterion_id::text = $1 AND name IS NOT DISTINCT FROM $2",
+        },
+        // numeric(8, 2) as text is 40.00, and the user saw 40.
+        {
+            "Criterion.weight",
+            "UPDATE criterion SET weight = $3::text::integer "
+            "WHERE criterion_id::text = $1 "
+            "AND weight::integer::text IS NOT DISTINCT FROM $2",
+        },
+        {
+            "Criterion.minimumScore",
+            "UPDATE criterion SET minimum_score = $3::text::integer "
+            "WHERE criterion_id::text = $1 "
+            "AND minimum_score::integer::text IS NOT DISTINCT FROM $2",
+        },
+        // The user sees an explanation without value as an empty text.
+        {
+            "Criterion.explanation",
+            "UPDATE criterion SET explanation = $3 "
+            "WHERE criterion_id::text = $1 "
+            "AND COALESCE(explanation, '') = $2",
+        },
+        {
             "CourseUnitPart.shared",
             "UPDATE part SET shared = $3::text::boolean "
             "WHERE part_id::text = $1 "
@@ -86,8 +153,9 @@ std::string storeCourseUnitRow(
     }
     const auto rows = database.execSqlSync(
         R"(INSERT INTO course_unit
-               (code, name, credits, number_of_weeks, programme_name)
-           VALUES ($1, $2, $3, $4, $5)
+               (code, name, credits, number_of_weeks, programme_id)
+           SELECT $1::text, $2::text, $3::integer, $4::integer, programme_id
+           FROM programme WHERE name = $5 LIMIT 1
            RETURNING course_unit_id)",
         courseUnit.code(),
         courseUnit.name(),
@@ -136,6 +204,102 @@ void storeLearningOutcome(
         learningOutcome.description(),
         outcomeUnitId
     );
+}
+
+// The criterion with its levels, and a row for each learning outcome
+// that it tests (Association Table Mapping).
+void storeCriterion(
+    drogon::orm::DbClient& database,
+    const std::string& dimensionId,
+    const domain::Criterion& criterion
+) {
+    const auto rows = database.execSqlSync(
+        R"(INSERT INTO criterion
+               (code, name, weight, minimum_score, explanation, dimension_id)
+           VALUES ($1, $2, $3::integer, $4::integer, $5, $6)
+           RETURNING criterion_id)",
+        criterion.code(),
+        criterion.name(),
+        criterion.weight(),
+        criterion.minimumScore(),
+        criterion.explanation(),
+        dimensionId
+    );
+    const auto criterionId = rows.at(0).at("criterion_id").as<std::string>();
+    for (const auto& level : criterion.levels()) {
+        database.execSqlSync(
+            "INSERT INTO level (score, description, criterion_id) "
+            "VALUES ($1::integer, $2, $3)",
+            level->score(),
+            level->description(),
+            criterionId
+        );
+    }
+    for (const auto& learningOutcome : criterion.learningOutcomes()) {
+        database.execSqlSync(
+            "INSERT INTO criterion_learning_outcome "
+            "(criterion_id, learning_outcome_id) VALUES ($1, $2)",
+            criterionId,
+            learningOutcome->id()
+        );
+    }
+}
+
+// Two tables in one statement, as in storeLearningOutcome.
+// Gives the id, because a new criterion needs the id of its dimension
+// (Foreign Key Mapping).
+std::string storeDimensionRow(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::Dimension& dimension
+) {
+    if (!dimension.id().empty()) {
+        return dimension.id();
+    }
+    const auto rows = database.execSqlSync(
+        R"(WITH added AS (INSERT INTO part DEFAULT VALUES RETURNING part_id)
+           INSERT INTO dimension (part_id, name, course_unit_id)
+           SELECT part_id, $1::text, $2::text::uuid
+           FROM added
+           RETURNING part_id)",
+        dimension.name(),
+        courseUnitId
+    );
+    return rows.at(0).at("part_id").as<std::string>();
+}
+
+// The new outcome units and learning outcomes of the course unit.
+void storeOutcomeUnits(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::CourseUnit& courseUnit
+) {
+    for (const auto& outcomeUnit : courseUnit.outcomeUnits()) {
+        const std::string outcomeUnitId =
+            storeOutcomeUnitRow(database, courseUnitId, *outcomeUnit);
+        for (const auto& learningOutcome : outcomeUnit->learningOutcomes()) {
+            if (learningOutcome->id().empty()) {
+                storeLearningOutcome(database, outcomeUnitId, *learningOutcome);
+            }
+        }
+    }
+}
+
+// The new dimensions, and the new criteria of every own dimension.
+void storeRubric(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::Rubric& rubric
+) {
+    for (const auto& dimension : rubric.ownDimensions()) {
+        const std::string dimensionId =
+            storeDimensionRow(database, courseUnitId, *dimension);
+        for (const auto& criterion : dimension->criteria()) {
+            if (criterion->id().empty()) {
+                storeCriterion(database, dimensionId, *criterion);
+            }
+        }
+    }
 }
 
 // Two tables in one statement, as in storeLearningOutcome.
@@ -201,6 +365,29 @@ void storeAssessment(
     }
 }
 
+// Deletes parts of any kind. The ids are one text, with commas between them.
+// Only a dimension has rows that do not go with it: its criteria and
+// their levels.
+// So those go first.
+void deleteParts(drogon::orm::DbClient& database, const std::string& partIds) {
+    database.execSqlSync(
+        R"(DELETE FROM level WHERE criterion_id IN (
+               SELECT criterion_id FROM criterion
+               WHERE dimension_id = ANY(string_to_array($1, ',')::uuid[])))",
+        partIds
+    );
+    database.execSqlSync(
+        "DELETE FROM criterion "
+        "WHERE dimension_id = ANY(string_to_array($1, ',')::uuid[])",
+        partIds
+    );
+    database.execSqlSync(
+        "DELETE FROM part WHERE part_id = ANY(string_to_array($1, "
+        "',')::uuid[])",
+        partIds
+    );
+}
+
 } // namespace
 
 PostgresCourseUnitRepository::PostgresCourseUnitRepository(
@@ -217,7 +404,7 @@ domain::CourseUnitPtr PostgresCourseUnitRepository::find(
         [&courseUnits, &code](drogon::orm::DbClient& transaction) {
             courseUnits = CourseUnitLoader{transaction}.loadCourseUnits(
                 transaction.execSqlSync(
-                    "SELECT * FROM course_unit WHERE code = $1",
+                    std::string{selectCourseUnits} + "WHERE code = $1",
                     code
                 )
             );
@@ -234,7 +421,7 @@ PostgresCourseUnitRepository::findAll() const {
         [&courseUnits](drogon::orm::DbClient& transaction) {
             courseUnits = CourseUnitLoader{transaction}.loadCourseUnits(
                 transaction.execSqlSync(
-                    "SELECT * FROM course_unit ORDER BY code"
+                    std::string{selectCourseUnits} + "ORDER BY code"
                 )
             );
         }
@@ -299,23 +486,8 @@ void PostgresCourseUnitRepository::save(const domain::CourseUnit& courseUnit) {
         [&courseUnit](drogon::orm::DbClient& transaction) {
             const std::string courseUnitId =
                 storeCourseUnitRow(transaction, courseUnit);
-            for (const auto& outcomeUnit : courseUnit.outcomeUnits()) {
-                const std::string outcomeUnitId = storeOutcomeUnitRow(
-                    transaction,
-                    courseUnitId,
-                    *outcomeUnit
-                );
-                for (const auto& learningOutcome :
-                     outcomeUnit->learningOutcomes()) {
-                    if (learningOutcome->id().empty()) {
-                        storeLearningOutcome(
-                            transaction,
-                            outcomeUnitId,
-                            *learningOutcome
-                        );
-                    }
-                }
-            }
+            storeOutcomeUnits(transaction, courseUnitId, courseUnit);
+            storeRubric(transaction, courseUnitId, courseUnit.rubric());
             for (const auto& lesson : courseUnit.planning().ownLessons()) {
                 if (lesson->id().empty()) {
                     storeLesson(transaction, courseUnitId, *lesson);
@@ -364,18 +536,15 @@ void PostgresCourseUnitRepository::remove(
     inTransaction(
         *database_,
         [&courseUnit](drogon::orm::DbClient& transaction) {
-            // First the parts: the database refuses to delete a course unit
-            // that still has them.
+            // First the parts and the outcome units: the database refuses to
+            // delete a course unit that still has them.
+            std::vector<std::string> partIds;
+            for (const auto& part : courseUnit.listOwnParts()) {
+                partIds.push_back(part->id());
+            }
+            deleteParts(transaction, domain::joinTexts(partIds, ","));
             transaction.execSqlSync(
-                R"(DELETE FROM part WHERE part_id IN (
-                   SELECT part_id FROM learning_outcome
-                   JOIN outcome_unit USING (outcome_unit_id)
-                   WHERE course_unit_id = $1
-                   UNION SELECT part_id FROM dimension WHERE course_unit_id = $1
-                   UNION SELECT part_id FROM lesson WHERE course_unit_id = $1
-                   UNION SELECT part_id FROM assessment
-                   WHERE course_unit_id = $1
-               ))",
+                "DELETE FROM outcome_unit WHERE course_unit_id = $1",
                 courseUnit.id()
             );
             transaction.execSqlSync(
@@ -388,11 +557,30 @@ void PostgresCourseUnitRepository::remove(
 
 // The table part has a row for each kind of part, and the row of the kind
 // goes with it (Class Table Inheritance).
-// The database refuses a part that another course unit reuses (BR13).
 void PostgresCourseUnitRepository::removePart(
     const domain::CourseUnitPart& part
 ) {
-    database_->execSqlSync("DELETE FROM part WHERE part_id = $1", part.id());
+    inTransaction(*database_, [&part](drogon::orm::DbClient& transaction) {
+        deleteParts(transaction, part.id());
+    });
+}
+
+// The levels first, because the database does not delete them with the
+// criterion. It does delete the links to lessons, assessments and
+// learning outcomes.
+void PostgresCourseUnitRepository::removeCriterion(
+    const domain::Criterion& criterion
+) {
+    inTransaction(*database_, [&criterion](drogon::orm::DbClient& transaction) {
+        transaction.execSqlSync(
+            "DELETE FROM level WHERE criterion_id = $1",
+            criterion.id()
+        );
+        transaction.execSqlSync(
+            "DELETE FROM criterion WHERE criterion_id = $1",
+            criterion.id()
+        );
+    });
 }
 
 void PostgresCourseUnitRepository::removeOutcomeUnit(

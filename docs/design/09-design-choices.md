@@ -210,7 +210,7 @@ Choice: Pocket ID and OAuth2 Proxy handle the login, in front of the web server.
 - Pocket ID stores the accounts, and users log in with a passkey.
 - The proxy asks OAuth2 Proxy at each request if the user is logged in.
   Then the proxy passes on the user and their groups in headers.
-- The rest layer reads the user from those headers.
+- The rest layer reads the user from those headers, and checks the role per system operation (C1).
   Application and domain get a normal value, without Drogon (A1).
 - ICDE contains no login code, and the token does not reach the browser.
 
@@ -218,6 +218,31 @@ Consequence: the application server trusts the headers.
 That is safe, because only the web server can reach it and the proxy removes the headers of the
 browser.
 A later connection with SURFconext replaces only Pocket ID in the settings of OAuth2 Proxy.
+
+### A8 How does the database store the four kinds of part?
+
+Problem: LearningOutcome, Dimension, Lesson and Assessment are all a CourseUnitPart (D2).
+A relational database has no generalisation.
+A course unit can reuse each kind, so one reference must be able to point to all four.
+
+Alternatives:
+
+- One table for all kinds (Single Table Inheritance).
+  Then most columns are empty in each row, and the database cannot require a value for the week of
+  a lesson.
+- A table per kind, without a common table (Concrete Table Inheritance).
+  Then `reused_part` needs four foreign keys, of which three are empty.
+
+Choice: a table `part` with the common columns, and a table per kind with the same key (Class Table
+Inheritance).
+
+- `reused_part` has one foreign key, to `part`.
+- Each kind has only its own columns, and those can be required.
+- A new kind of part is a new table, without a change to the existing tables.
+
+Consequence: a part is in two tables.
+The repository stores both rows in one statement, and reading a part needs a join.
+The [Database design](08-concepts.md#database-design) shows the tables.
 
 ## Choices for the class diagram
 
@@ -243,6 +268,9 @@ operations.
 
 Use cases of different actors change for different reasons, so they share no handler
 (Single Responsibility Principle).
+The guest is the exception: it has no use case of its own, and shares UC05, UC06 and UC08 with
+another actor.
+So the check of the role is per system operation and not per handler (C1).
 
 ### K2 Repositories find the objects
 

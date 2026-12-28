@@ -86,8 +86,6 @@ public:
     );
 
 private:
-    void refuseWhenReused(const domain::CourseUnitPart& part) const;
-
     domain::ProgrammeRepository* programmes_;
     domain::CourseUnitRepository* courseUnits_;
 };

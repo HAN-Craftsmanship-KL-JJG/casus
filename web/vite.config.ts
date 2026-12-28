@@ -24,7 +24,9 @@ export default defineConfig({
           "X-Auth-Request-User": "00000000-0000-0000-0000-000000000000",
           "X-Auth-Request-Email": "developer@icde.nl",
           "X-Auth-Request-Preferred-Username": "developer",
-          "X-Auth-Request-Groups": "icde",
+          // All roles, so every screen works. Remove a role to see what another user sees.
+          "X-Auth-Request-Groups":
+            "course-developer,programme-coordinator,functional-administrator",
         },
       },
     },

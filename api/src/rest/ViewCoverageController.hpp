@@ -5,6 +5,8 @@
 
 #include <json/value.h>
 
+#include <string>
+
 #include "ViewCoverageHandler.hpp"
 
 namespace icde::rest {
@@ -20,6 +22,10 @@ public:
 
     // The answer of GET /api/programmes, such as [{"name": "HBO-ICT"}].
     [[nodiscard]] Json::Value getProgrammes() const;
+
+    [[nodiscard]] Json::Value getCoverage(
+        const std::string& programmeName
+    ) const;
 
 private:
     // A pointer, not a reference, so the controller can be copied (C.12).

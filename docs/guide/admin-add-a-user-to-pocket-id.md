@@ -21,10 +21,12 @@ Only an admin of Pocket ID can do this.
 
    ![The menu of an account, with Edit](images/admin-04-edit.png)
 
-6. Open the tab `User Groups` and tick a group.
-   Tick `icde` for a user of ICDE, or `developers` for a member of the team.
+6. Open the tab `User Groups` and tick a group for each role of the user, such as
+   `course-developer` or `guest`.
+   [Accounts](../server.md#groups) explains the groups.
+   Tick `developers` as well for a member of the team.
 
-   ![The tab User Groups, with the group icde](images/admin-05-groups.png)
+   ![The tab User Groups, with a list of groups](images/admin-05-groups.png)
 
 7. Click `Save` in the bar at the bottom.
 

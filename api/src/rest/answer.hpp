@@ -8,6 +8,7 @@
 #include <functional>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace icde::rest {
 
@@ -31,6 +32,9 @@ public:
     using std::runtime_error::runtime_error;
 };
 
+// An answer with a message for the user.
+[[nodiscard]] Answer makeError(int status, const char* message);
+
 // Runs the action, and turns its result or its exception into an answer.
 // The only place that connects an exception to a status code, so every endpoint
 // gives the same code for the same mistake. The table is in the chapter
@@ -48,6 +52,35 @@ public:
     const char* field
 );
 [[nodiscard]] int readNumber(const Json::Value& message, const char* field);
+[[nodiscard]] const Json::Value& readObject(
+    const Json::Value& message,
+    const char* field
+);
+[[nodiscard]] const Json::Value& readList(
+    const Json::Value& message,
+    const char* field
+);
+[[nodiscard]] std::vector<std::string> readTexts(
+    const Json::Value& message,
+    const char* field
+);
+[[nodiscard]] std::vector<int> readNumbers(
+    const Json::Value& message,
+    const char* field
+);
+
+// Reads a text that becomes a part of the path of the API, such as the code of
+// a course unit. Throws an InvalidInputException when it has a slash.
+[[nodiscard]] std::string readKey(
+    const Json::Value& message,
+    const char* field
+);
+
+// The refusal of a change to a field that another user changed first (K8).
+[[nodiscard]] ConflictException changedByAnotherUser();
+
+// Throws that ConflictException when the handler gives false.
+void requireChanged(bool changed);
 
 } // namespace icde::rest
 

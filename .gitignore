@@ -1,6 +1,8 @@
 # Build output
 build/
 build-lint/
+build-coverage/
+*.profraw
 dist/
 node_modules/
 

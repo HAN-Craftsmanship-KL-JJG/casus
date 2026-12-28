@@ -45,6 +45,17 @@ public:
         const std::string& code
     );
 
+    // Changes the name, weight, minimumScore or explanation.
+    // Gives false when another user changed the field first (K8).
+    [[nodiscard]] bool changeCriterion(
+        const std::string& courseUnitCode,
+        const std::string& dimensionName,
+        const std::string& code,
+        const std::string& field,
+        const std::string& oldValue,
+        const std::string& newValue
+    );
+
 private:
     domain::CourseUnitRepository* courseUnits_;
 };

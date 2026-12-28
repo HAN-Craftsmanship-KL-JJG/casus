@@ -20,6 +20,13 @@
 
 namespace icde::data {
 
+// The query for the rows that loadCourseUnits needs, with the name of the
+// programme from its own table (Foreign Key Mapping).
+// Each repository adds its own WHERE or ORDER BY.
+inline constexpr const char* selectCourseUnits =
+    R"(SELECT course_unit.*, programme.name AS programme_name
+       FROM course_unit JOIN programme USING (programme_id) )";
+
 // Turns rows into course units with all their parts (Data Mapper).
 // A class of its own, so PostgresCourseUnitRepository stays short (Single
 // Responsibility Principle).
@@ -35,7 +42,7 @@ class CourseUnitLoader {
 public:
     explicit CourseUnitLoader(drogon::orm::DbClient& database);
 
-    // The rows need the columns of the table course_unit.
+    // The rows of selectCourseUnits.
     [[nodiscard]] std::vector<domain::CourseUnitPtr> loadCourseUnits(
         const drogon::orm::Result& rows
     );

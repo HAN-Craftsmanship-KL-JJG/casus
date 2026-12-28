@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 # The Threads check of the libraries needs a C compiler.
-project(icde_api VERSION 0.3.0 LANGUAGES C CXX)
+project(icde_api VERSION 0.4.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -97,8 +97,12 @@ add_library(application
     src/application/SharePartHandler.hpp
     src/application/ViewCoverageHandler.cpp
     src/application/ViewCoverageHandler.hpp
+    src/application/fieldChange.cpp
+    src/application/fieldChange.hpp
     src/application/findCourseUnit.cpp
-    src/application/findCourseUnit.hpp)
+    src/application/findCourseUnit.hpp
+    src/application/refuseWhenReused.cpp
+    src/application/refuseWhenReused.hpp)
 target_include_directories(application PUBLIC src/application)
 target_link_libraries(application PUBLIC domain)
 
@@ -113,6 +117,8 @@ add_library(data
     src/data/PostgresDocumentTemplateRepository.hpp
     src/data/PostgresProgrammeRepository.cpp
     src/data/PostgresProgrammeRepository.hpp
+    src/data/connectDatabase.cpp
+    src/data/connectDatabase.hpp
     src/data/transaction.cpp
     src/data/transaction.hpp)
 target_include_directories(data PUBLIC src/data)
@@ -126,22 +132,34 @@ add_library(rest
     src/rest/GenerateDocumentController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
+    src/rest/ManageDocumentTemplateController.cpp
+    src/rest/ManageDocumentTemplateController.hpp
+    src/rest/ManagePlanningController.cpp
+    src/rest/ManagePlanningController.hpp
+    src/rest/ManageRubricController.cpp
+    src/rest/ManageRubricController.hpp
     src/rest/ReusePartController.cpp
     src/rest/ReusePartController.hpp
     src/rest/SharePartController.cpp
     src/rest/SharePartController.hpp
     src/rest/ViewCoverageController.cpp
     src/rest/ViewCoverageController.hpp
+    src/rest/access.cpp
+    src/rest/access.hpp
     src/rest/answer.cpp
     src/rest/answer.hpp
     src/rest/courseUnitJson.cpp
     src/rest/courseUnitJson.hpp
+    src/rest/documentKindJson.cpp
+    src/rest/documentKindJson.hpp
     src/rest/routes.cpp
     src/rest/routes.hpp
     src/rest/status.cpp
     src/rest/status.hpp
     src/rest/user.cpp
-    src/rest/user.hpp)
+    src/rest/user.hpp
+    src/rest/violationJson.cpp
+    src/rest/violationJson.hpp)
 target_include_directories(rest PUBLIC src/rest)
 target_compile_definitions(rest PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 target_link_libraries(rest PUBLIC application JsonCpp::JsonCpp PRIVATE Drogon::Drogon)
@@ -153,10 +171,14 @@ target_link_libraries(icde-api PRIVATE rest data Drogon::Drogon)
 enable_testing()
 add_executable(icde_tests
     tests/FakeCourseUnitRepository.hpp
+    tests/FakeDocumentTemplateRepository.hpp
     tests/FakeProgrammeRepository.hpp
     tests/application/CheckConsistencyHandlerTest.cpp
     tests/application/GenerateDocumentHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
+    tests/application/ManageDocumentTemplateHandlerTest.cpp
+    tests/application/ManagePlanningHandlerTest.cpp
+    tests/application/ManageRubricHandlerTest.cpp
     tests/application/ReusePartHandlerTest.cpp
     tests/application/SharePartHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
@@ -164,12 +186,17 @@ add_executable(icde_tests
     tests/domain/CourseUnitTest.cpp
     tests/domain/DocumentTemplateTest.cpp
     tests/domain/ProgrammeTest.cpp
+    tests/domain/RubricTest.cpp
     tests/exampleCourseUnit.hpp
     tests/rest/CheckConsistencyControllerTest.cpp
     tests/rest/GenerateDocumentControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
+    tests/rest/ManageDocumentTemplateControllerTest.cpp
+    tests/rest/ManagePlanningControllerTest.cpp
+    tests/rest/ManageRubricControllerTest.cpp
     tests/rest/ReusePartControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
+    tests/rest/accessTest.cpp
     tests/rest/answerTest.cpp
     tests/rest/statusTest.cpp
     tests/rest/userTest.cpp)
@@ -180,11 +207,19 @@ target_compile_definitions(icde_tests PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
 
-# The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
+# The integration tests use a real PostgreSQL and a running API.
+# Without the variables PGHOST and API_URL they skip themselves, see docs/layers.md.
 # A program of their own, because only they link data.
 add_executable(icde_integration_tests
+    tests/FakeDocumentserver.cpp
+    tests/FakeDocumentserver.hpp
+    tests/api/ApiClient.cpp
+    tests/api/ApiClient.hpp
+    tests/api/RestApiTest.cpp
+    tests/data/HttpDocumentConverterTest.cpp
     tests/data/PostgresCourseUnitRepositoryTest.cpp
     tests/data/PostgresDocumentTemplateRepositoryTest.cpp)
+target_include_directories(icde_integration_tests PRIVATE tests tests/api)
 target_link_libraries(icde_integration_tests PRIVATE application data GTest::gtest_main)
 # One test at a time, because they use the same rows.
 gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)

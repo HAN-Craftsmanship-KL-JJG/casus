@@ -6,14 +6,12 @@
 
 #include <cstddef>
 #include <string>
-#include <string_view>
-#include <vector>
 
-#include "DocumentKind.hpp"
 #include "DocumentTemplate.hpp"
 #include "FileType.hpp"
 #include "GenerateDocumentHandler.hpp"
 #include "answer.hpp"
+#include "documentKindJson.hpp"
 
 namespace icde::rest {
 
@@ -21,37 +19,6 @@ namespace {
 
 constexpr const char* wordType =
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-
-std::string_view makeDocumentKind(domain::DocumentKind kind) {
-    switch (kind) {
-    case domain::DocumentKind::COURSE_UNIT_DESCRIPTION:
-        return "COURSE_UNIT_DESCRIPTION";
-    case domain::DocumentKind::OUTCOME_UNIT_DESCRIPTION:
-        return "OUTCOME_UNIT_DESCRIPTION";
-    case domain::DocumentKind::ASSESSMENT_PLAN:
-        return "ASSESSMENT_PLAN";
-    case domain::DocumentKind::ASSESSMENT_FORM:
-        return "ASSESSMENT_FORM";
-    }
-    return "";
-}
-
-// The chosen parts of the document. The list is empty when the
-// user wants all parts.
-std::vector<std::string> readParts(const Json::Value& message) {
-    const Json::Value& list = message["parts"];
-    if (!list.isArray()) {
-        throw BadMessageException{"The field parts is not a list."};
-    }
-    std::vector<std::string> parts;
-    for (const auto& part : list) {
-        if (!part.isString()) {
-            throw BadMessageException{"A part is not a text."};
-        }
-        parts.push_back(part.asString());
-    }
-    return parts;
-}
 
 } // namespace
 
@@ -67,7 +34,7 @@ Json::Value GenerateDocumentController::getTemplates() const {
         Json::Value item;
         item["name"] = documentTemplate->name();
         item["documentKind"] =
-            std::string{makeDocumentKind(documentTemplate->documentKind())};
+            makeDocumentKind(documentTemplate->documentKind());
         item["parts"] = Json::Value{Json::arrayValue};
         for (const auto& part : documentTemplate->parts()) {
             item["parts"].append(part);
@@ -84,7 +51,8 @@ std::string GenerateDocumentController::generate(
     domain::FileType fileType
 ) {
     const auto templateName = readText(message, "templateName");
-    const auto parts = readParts(message);
+    // The list is empty when the user wants all parts.
+    const auto parts = readTexts(message, "parts");
     std::string file;
     for (const std::byte value :
          handler_->generate(code, templateName, parts, fileType)) {

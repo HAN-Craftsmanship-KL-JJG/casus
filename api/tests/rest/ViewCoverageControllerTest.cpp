@@ -10,11 +10,13 @@
 #include "FakeProgrammeRepository.hpp"
 #include "Programme.hpp"
 #include "ViewCoverageHandler.hpp"
+#include "exampleCourseUnit.hpp"
 
 using icde::application::ViewCoverageHandler;
 using icde::domain::Programme;
 using icde::rest::ViewCoverageController;
 using icde::tests::FakeProgrammeRepository;
+using icde::tests::makeExampleCourseUnit;
 
 TEST(ViewCoverageControllerTest, GivesEachProgrammeAsAnObjectWithItsName) {
     FakeProgrammeRepository programmes{{Programme{"HBO-ICT"}}};
@@ -37,4 +39,23 @@ TEST(ViewCoverageControllerTest, GivesAnEmptyArrayWhenThereAreNoProgrammes) {
 
     EXPECT_TRUE(json.isArray());
     EXPECT_TRUE(json.empty());
+}
+
+TEST(ViewCoverageControllerTest, GivesTheNumbersOfEachCoverage) {
+    FakeProgrammeRepository programmes{
+        {Programme{"HBO-ICT", {makeExampleCourseUnit("A")}}}
+    };
+    const ViewCoverageHandler handler{programmes};
+    const ViewCoverageController controller{handler};
+
+    const Json::Value json = controller.getCoverage("HBO-ICT");
+
+    ASSERT_EQ(json.size(), 1);
+    EXPECT_EQ(json[0]["learningOutcome"]["id"].asString(), "A-LO");
+    EXPECT_EQ(json[0]["learningOutcome"]["number"].asInt(), 1);
+    EXPECT_EQ(json[0]["learningOutcome"]["description"].asString(), "Design");
+    EXPECT_EQ(json[0]["criterionCount"].asInt(), 1);
+    EXPECT_EQ(json[0]["assessmentCount"].asInt(), 1);
+    EXPECT_EQ(json[0]["lessonCount"].asInt(), 1);
+    EXPECT_TRUE(json[0]["complete"].asBool());
 }
