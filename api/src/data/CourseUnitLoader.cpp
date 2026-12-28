@@ -268,7 +268,9 @@ void CourseUnitLoader::loadCriteria(const std::string& partIds) {
                SELECT string_to_array($1, ',')::uuid[] AS ids
            )
            SELECT DISTINCT
-               criterion_id, code, name, weight, minimum_score, explanation
+               criterion_id, code, name, weight::integer,
+               minimum_score::integer,
+               COALESCE(explanation, '') AS explanation
            FROM criterion
            LEFT JOIN lesson_criterion USING (criterion_id)
            LEFT JOIN assessment_criterion USING (criterion_id)
@@ -282,7 +284,7 @@ void CourseUnitLoader::loadCriteria(const std::string& partIds) {
 
     PerOwner<domain::Level> levels;
     const auto levelRows = database_->execSqlSync(
-        R"(SELECT criterion_id, score, description
+        R"(SELECT criterion_id, score::integer, description
            FROM level
            WHERE criterion_id = ANY(string_to_array($1, ',')::uuid[])
            ORDER BY score)",
@@ -373,7 +375,8 @@ void CourseUnitLoader::loadLessons(const std::string& partIds) {
     }
 
     const auto rows = database_->execSqlSync(
-        R"(SELECT part_id, shared, name, week, description
+        R"(SELECT part_id, shared, name, week,
+               COALESCE(description, '') AS description
            FROM lesson JOIN part USING (part_id)
            WHERE part_id = ANY(string_to_array($1, ',')::uuid[]))",
         partIds

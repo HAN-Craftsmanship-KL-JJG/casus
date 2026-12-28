@@ -48,6 +48,15 @@ std::string nameOf(domain::DocumentKind wanted) {
     throw std::logic_error{"This DocumentKind has no name in the database"};
 }
 
+// PostgreSQL turns the JSON list of parts into one text with commas, so this
+// file needs no JSON library.
+constexpr const char* selectTemplates =
+    R"(SELECT name, document_kind, COALESCE(layout, '') AS layout,
+           array_to_string(
+               ARRAY(SELECT jsonb_array_elements_text(parts)), ','
+           ) AS parts
+       FROM document_template )";
+
 domain::DocumentTemplatePtr makeDocumentTemplate(const drogon::orm::Row& row) {
     std::vector<std::string> parts;
     std::istringstream list{row.at("parts").as<std::string>()};
@@ -76,7 +85,7 @@ domain::DocumentTemplatePtr PostgresDocumentTemplateRepository::find(
     const std::string& name
 ) const {
     const auto rows = database_->execSqlSync(
-        "SELECT * FROM document_template WHERE name = $1",
+        std::string{selectTemplates} + "WHERE name = $1",
         name
     );
     return rows.empty() ? nullptr : makeDocumentTemplate(rows.at(0));
@@ -86,7 +95,7 @@ std::vector<domain::DocumentTemplatePtr>
 PostgresDocumentTemplateRepository::findAll() const {
     std::vector<domain::DocumentTemplatePtr> documentTemplates;
     for (const auto& row : database_->execSqlSync(
-             "SELECT * FROM document_template ORDER BY name"
+             std::string{selectTemplates} + "ORDER BY name"
          )) {
         documentTemplates.push_back(makeDocumentTemplate(row));
     }
@@ -99,7 +108,7 @@ void PostgresDocumentTemplateRepository::save(
     const std::string parts = domain::joinTexts(documentTemplate.parts(), ",");
     database_->execSqlSync(
         "INSERT INTO document_template (name, document_kind, parts, layout) "
-        "VALUES ($1, $2, $3, $4)",
+        "VALUES ($1, $2, to_jsonb(string_to_array($3, ',')), $4)",
         documentTemplate.name(),
         nameOf(documentTemplate.documentKind()),
         parts,

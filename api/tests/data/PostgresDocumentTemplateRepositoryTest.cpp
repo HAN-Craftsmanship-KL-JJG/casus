@@ -11,6 +11,7 @@
 
 #include "DocumentKind.hpp"
 #include "DocumentTemplate.hpp"
+#include "connectDatabase.hpp"
 
 // An integration test, see PostgresCourseUnitRepositoryTest.cpp.
 TEST(PostgresDocumentTemplateRepositoryTest, StoresAndLoadsATemplate) {
@@ -19,7 +20,7 @@ TEST(PostgresDocumentTemplateRepositoryTest, StoresAndLoadsATemplate) {
         GTEST_SKIP()
             << "PGHOST is not set, so there is no database to test with";
     }
-    const auto database = drogon::orm::DbClient::newPgClient("", 1);
+    const auto database = icde::data::connectDatabase(1);
     icde::data::PostgresDocumentTemplateRepository documentTemplates{database};
     const std::string cleanUp =
         "DELETE FROM document_template WHERE name = 'TEST'";

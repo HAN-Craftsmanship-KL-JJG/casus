@@ -141,7 +141,8 @@ jobs:
       - name: Show the version and the tables
         run: >-
           docker compose -f compose.server.yaml exec -T db
-          psql --username icde --dbname icde --command 'SELECT version()' --command '\dt'
+          psql --username icde --dbname icde --command 'SELECT version()'
+          --command '\dt public*.*'
 
       - name: Show the logs of the database
         if: failure()

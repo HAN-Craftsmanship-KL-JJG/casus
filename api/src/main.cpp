@@ -31,6 +31,7 @@
 #include "SharePartHandler.hpp"
 #include "ViewCoverageController.hpp"
 #include "ViewCoverageHandler.hpp"
+#include "connectDatabase.hpp"
 #include "routes.hpp"
 
 namespace {
@@ -60,12 +61,10 @@ int main() {
     // An exception that leaves main ends the program without a
     // message, so log it here.
     try {
-        // An empty connection string makes libpq read PGHOST, PGDATABASE,
-        // PGUSER and PGPASSWORD.
         // The client has its own thread, so a handler may wait for
         // it (design choice A3).
         const drogon::orm::DbClientPtr database =
-            drogon::orm::DbClient::newPgClient("", threads);
+            icde::data::connectDatabase(threads);
 
         icde::data::PostgresProgrammeRepository programmes{database};
         const icde::application::ViewCoverageHandler viewCoverage{programmes};
