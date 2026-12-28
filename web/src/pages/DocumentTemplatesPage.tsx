@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import type { Change, DocumentTemplate } from "../api/types";
 import { useApi } from "../api/useApi";
+import { ActionButton } from "../components/ActionButton";
 import { AddForm } from "../components/AddForm";
 import { EditButton, EditHint } from "../components/EditButton";
 import { EditableField } from "../components/EditableField";
@@ -39,6 +40,7 @@ export function DocumentTemplatesPage() {
         {(templates) => (
           <Table
             columns={[t("Name"), t("Kind of document"), t("Parts"), t("Layout")]}
+            hasActions={isEditing}
             empty={t("There are no templates yet.")}
             rows={templates.map((template) => (
               <TemplateRow
@@ -84,6 +86,21 @@ function TemplateRow({ template, isEditing, reload }: TemplateRowProps) {
           onConflict={reload}
         />
       </td>
+      {isEditing && (
+        <td>
+          <div className="actions">
+            <ActionButton
+              subject={template.name}
+              confirm={t("Remove this template?")}
+              roles={administrator}
+              send={() => api.DELETE("/api/document-templates/{templateName}", { params })}
+              onDone={reload}
+            >
+              {t("Remove")}
+            </ActionButton>
+          </div>
+        </td>
+      )}
     </tr>
   );
 }
