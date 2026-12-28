@@ -3,7 +3,7 @@
 // The tabs do not know each other (Low Coupling).
 import { type ComponentType, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { api } from "../api/client";
 import type { Change } from "../api/types";
@@ -54,13 +54,14 @@ export function CourseUnitPage() {
             <CourseUnitHeading courseUnit={courseUnit} reload={reload} tabTitle={t(active.title)} />
             <nav className="tabs" aria-label={t("Parts of the course unit")}>
               {tabs.map(({ path, title }) => (
-                <NavLink
+                <Link
                   key={path}
                   to={`/course-units/${encodeURIComponent(code)}/${path}`}
                   className={path === active.path ? "active" : ""}
+                  aria-current={path === active.path}
                 >
                   {t(title)}
-                </NavLink>
+                </Link>
               ))}
             </nav>
             <active.Tab courseUnit={courseUnit} reload={reload} />
