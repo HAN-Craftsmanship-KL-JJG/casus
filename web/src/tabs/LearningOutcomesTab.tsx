@@ -17,6 +17,8 @@ import type { CourseUnitProps, TabProps } from "./tab";
 
 export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
+  // With one unit, this column would have the same text in every row.
+  const hasUnits = courseUnit.outcomeUnits.length > 1;
 
   return (
     <>
@@ -44,7 +46,7 @@ export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps)
         actions={<AddLearningOutcome courseUnit={courseUnit} reload={reload} />}
       >
         <Table
-          columns={[t("Number"), t("Description"), t("Unit")]}
+          columns={[t("Number"), t("Description"), ...(hasUnits ? [t("Unit")] : [])]}
           hasActions={isEditing}
           empty={t("There are no learning outcomes yet.")}
           rows={courseUnit.learningOutcomes.map((learningOutcome) => (
@@ -54,6 +56,7 @@ export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps)
               isEditing={isEditing}
               reload={reload}
               learningOutcome={learningOutcome}
+              hasUnits={hasUnits}
             />
           ))}
         />
@@ -110,6 +113,7 @@ function AddOutcomeUnit({ courseUnit, reload }: CourseUnitProps) {
 
 type LearningOutcomeRowProps = TabProps & {
   learningOutcome: CourseUnit["learningOutcomes"][number];
+  hasUnits: boolean;
 };
 
 function LearningOutcomeRow({
@@ -117,6 +121,7 @@ function LearningOutcomeRow({
   isEditing,
   reload,
   learningOutcome,
+  hasUnits,
 }: LearningOutcomeRowProps) {
   const { t } = useTranslation();
   const { id, number, description, outcomeUnitName, reused } = learningOutcome;
@@ -143,7 +148,7 @@ function LearningOutcomeRow({
         />
         <PartStatus part={learningOutcome} />
       </td>
-      <td>{outcomeUnitName}</td>
+      {hasUnits && <td>{outcomeUnitName}</td>}
       {isEditing && (
         <td>
           <PartActions
