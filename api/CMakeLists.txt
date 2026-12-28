@@ -105,6 +105,8 @@ target_link_libraries(application PUBLIC domain)
 add_library(data
     src/data/CourseUnitLoader.cpp
     src/data/CourseUnitLoader.hpp
+    src/data/HttpDocumentConverter.cpp
+    src/data/HttpDocumentConverter.hpp
     src/data/PostgresCourseUnitRepository.cpp
     src/data/PostgresCourseUnitRepository.hpp
     src/data/PostgresDocumentTemplateRepository.cpp
