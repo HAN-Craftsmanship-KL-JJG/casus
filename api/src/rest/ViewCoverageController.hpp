@@ -13,7 +13,7 @@ class ViewCoverageController {
 public:
     explicit ViewCoverageController(const application::ViewCoverageHandler& handler);
 
-    // The answer of GET /api/opleidingen, such as [{"naam": "HBO-ICT"}].
+    // The answer of GET /api/programmes, such as [{"name": "HBO-ICT"}].
     [[nodiscard]] Json::Value getProgrammes() const;
 
 private:

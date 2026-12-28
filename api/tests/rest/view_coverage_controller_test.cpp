@@ -23,7 +23,7 @@ TEST(ViewCoverageControllerTest, GivesEachProgrammeAsAnObjectWithItsName) {
 
     ASSERT_TRUE(json.isArray());
     ASSERT_EQ(json.size(), 1);
-    EXPECT_EQ(json[0]["naam"].asString(), "HBO-ICT");
+    EXPECT_EQ(json[0]["name"].asString(), "HBO-ICT");
 }
 
 TEST(ViewCoverageControllerTest, GivesAnEmptyArrayWhenThereAreNoProgrammes) {

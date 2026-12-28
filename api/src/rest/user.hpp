@@ -15,7 +15,7 @@ struct LoggedInUser {
     std::string groups; // X-Auth-Request-Groups: group names, separated by commas
 };
 
-// The answer of GET /api/gebruiker.
+// The answer of GET /api/user.
 Json::Value makeUser(const LoggedInUser& user);
 
 } // namespace icde::rest

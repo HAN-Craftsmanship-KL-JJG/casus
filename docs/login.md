@@ -36,7 +36,7 @@ At every request, Caddy adds these headers:
 
 Use `X-Auth-Request-User` as the key of a user in the database, because it never changes.
 Only the function `user` in `api/src/main.cpp` reads the headers.
-`GET /api/gebruiker` returns them as JSON, and the React app shows the name.
+`GET /api/user` returns them as JSON, and the React app shows the name.
 When a use case needs the user, the `rest` layer passes the ID as a plain value to the handler.
 
 ## Without a login
@@ -56,8 +56,8 @@ A laptop has no login.
 
 - `npm run dev` in `web/` adds a fixed development user to `/api` calls, see `web/vite.config.ts`.
 - A call straight to the API needs the header:
-  `curl -H 'X-Auth-Request-User: test' http://localhost:8080/api/gebruiker`.
-- `docker compose up` adds no user, so `/api/gebruiker` answers `401`.
+  `curl -H 'X-Auth-Request-User: test' http://localhost:8080/api/user`.
+- `docker compose up` adds no user, so `/api/user` answers `401`.
 
 ## Settings
 

@@ -1,6 +1,6 @@
 # The contract of the REST API.
 # Add the endpoints of a use case here before you build its controller.
-# Chapter Concepten in the design document gives the rules for paths, methods and status codes.
+# The chapter Concepts in the design document gives the rules for paths, methods and status codes.
 # Swagger UI shows this file at /swagger/, and web/ generates its TypeScript client from it.
 openapi: 3.1.0
 
@@ -15,8 +15,8 @@ servers:
 tags:
   - name: Status
     description: Health of the application server.
-  - name: Opvragen dekking
-    description: UC08 Opvragen dekkingsoverzicht.
+  - name: View coverage
+    description: UC08 View coverage overview.
   - name: Login
     description: The logged-in user.
 
@@ -27,7 +27,7 @@ security:
 paths:
   /api/status:
     get:
-      operationId: geefStatus
+      operationId: getStatus
       summary: The name and version of the application server.
       tags: [Status]
       responses:
@@ -38,33 +38,33 @@ paths:
               schema:
                 $ref: "#/components/schemas/Status"
         "401":
-          $ref: "#/components/responses/NietIngelogd"
+          $ref: "#/components/responses/NotLoggedIn"
         "500":
-          $ref: "#/components/responses/Serverfout"
+          $ref: "#/components/responses/ServerError"
 
-  /api/opleidingen:
+  /api/programmes:
     get:
-      operationId: geefOpleidingen
-      summary: All opleidingen.
+      operationId: getProgrammes
+      summary: All programmes.
       description: Calls ViewCoverageHandler.getProgrammes.
-      tags: [Opvragen dekking]
+      tags: [View coverage]
       responses:
         "200":
-          description: The opleidingen, sorted by naam.
+          description: The programmes, sorted by name.
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Opleiding"
+                  $ref: "#/components/schemas/Programme"
         "401":
-          $ref: "#/components/responses/NietIngelogd"
+          $ref: "#/components/responses/NotLoggedIn"
         "500":
-          $ref: "#/components/responses/Serverfout"
+          $ref: "#/components/responses/ServerError"
 
-  /api/gebruiker:
+  /api/user:
     get:
-      operationId: geefGebruiker
+      operationId: getUser
       summary: The logged-in user.
       description: Reads the user from the headers that the proxy sets after the login.
       tags: [Login]
@@ -74,11 +74,11 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Gebruiker"
+                $ref: "#/components/schemas/User"
         "401":
-          $ref: "#/components/responses/NietIngelogd"
+          $ref: "#/components/responses/NotLoggedIn"
         "500":
-          $ref: "#/components/responses/Serverfout"
+          $ref: "#/components/responses/ServerError"
 
 components:
   schemas:
@@ -94,17 +94,17 @@ components:
           type: string
           examples: [0.1.0]
 
-    Opleiding:
+    Programme:
       type: object
-      required: [naam]
+      required: [name]
       properties:
-        naam:
+        name:
           type: string
           examples: [HBO-ICT]
 
-    Gebruiker:
+    User:
       type: object
-      required: [id, email, naam, groepen]
+      required: [id, email, name, groups]
       properties:
         id:
           description: The fixed ID of the account in Pocket ID.
@@ -113,11 +113,11 @@ components:
         email:
           type: string
           examples: [jan@icde.nl]
-        naam:
+        name:
           description: The user name in Pocket ID.
           type: string
           examples: [jan]
-        groepen:
+        groups:
           description: The groups of the user in Pocket ID.
           type: array
           items:
@@ -135,7 +135,7 @@ components:
       name: __Host-icde
 
   responses:
-    NietIngelogd:
+    NotLoggedIn:
       description: No valid login. Reload the page to log in again.
-    Serverfout:
+    ServerError:
       description: The application server or the database failed.

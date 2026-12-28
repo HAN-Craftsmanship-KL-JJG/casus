@@ -63,11 +63,11 @@ int main() {
         const icde::rest::ViewCoverageController viewCoverageController{viewCoverage};
 
         drogon::app().registerHandler("/api/status", &status, {drogon::Get});
-        drogon::app().registerHandler("/api/gebruiker", &user, {drogon::Get});
+        drogon::app().registerHandler("/api/user", &user, {drogon::Get});
 
         // When the database fails, Drogon logs the exception and answers 500.
         drogon::app().registerHandler(
-            "/api/opleidingen",
+            "/api/programmes",
             [&viewCoverageController](const drogon::HttpRequestPtr& /*request*/,
                                       Callback&& callback) {
                 const Callback respond = std::move(callback);

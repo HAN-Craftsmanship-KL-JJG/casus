@@ -14,7 +14,7 @@ Json::Value ViewCoverageController::getProgrammes() const {
     Json::Value programmes{Json::arrayValue};
     for (const auto& programme : handler_->getProgrammes()) {
         Json::Value item;
-        item["naam"] = programme.name();
+        item["name"] = programme.name();
         programmes.append(item);
     }
     return programmes;

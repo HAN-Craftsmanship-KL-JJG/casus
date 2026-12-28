@@ -9,15 +9,15 @@ TEST(UserTest, PassesTheHeadersOn) {
 
     EXPECT_EQ(user["id"].asString(), "4b1f");
     EXPECT_EQ(user["email"].asString(), "jan@icde.nl");
-    EXPECT_EQ(user["naam"].asString(), "jan");
-    ASSERT_EQ(user["groepen"].size(), 2U);
-    EXPECT_EQ(user["groepen"][0].asString(), "icde");
-    EXPECT_EQ(user["groepen"][1].asString(), "admins");
+    EXPECT_EQ(user["name"].asString(), "jan");
+    ASSERT_EQ(user["groups"].size(), 2U);
+    EXPECT_EQ(user["groups"][0].asString(), "icde");
+    EXPECT_EQ(user["groups"][1].asString(), "admins");
 }
 
 TEST(UserTest, GivesAnEmptyListWithoutGroups) {
     const Json::Value user = icde::rest::makeUser({.id = "4b1f"});
 
-    EXPECT_TRUE(user["groepen"].isArray());
-    EXPECT_EQ(user["groepen"].size(), 0U);
+    EXPECT_TRUE(user["groups"].isArray());
+    EXPECT_EQ(user["groups"].size(), 0U);
 }
