@@ -25,6 +25,8 @@ tags:
     description: UC04 and UC11, lessons and assessments.
   - name: Consistency
     description: UC05, the consistency rules.
+  - name: Documents
+    description: UC06, PDF and Word documents.
   - name: Login
     description: The logged-in user.
 
@@ -639,6 +641,67 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /api/course-units/{code}/documents:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    post:
+      operationId: generateDocument
+      summary: Generate a document of a course unit.
+      description: |
+        Calls GenerateDocumentHandler.generate.
+        Status 422 names the missing data (UC06, 4A).
+      tags: [Documents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentChoice"
+      responses:
+        "201":
+          description: |
+            The document.
+            The header Accept chooses PDF or Word.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/document-templates:
+    get:
+      operationId: getTemplates
+      summary: All document templates.
+      description: Calls GenerateDocumentHandler.getTemplates.
+      tags: [Documents]
+      responses:
+        "200":
+          description: The document templates, sorted by name.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentTemplate"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
   /api/user:
     get:
       operationId: getUser
@@ -1030,6 +1093,45 @@ components:
         message:
           type: string
           examples: [The lesson does not contribute to a criterion.]
+
+    DocumentKind:
+      description: The kind of document that a template makes.
+      type: string
+      enum: [COURSE_UNIT_DESCRIPTION, OUTCOME_UNIT_DESCRIPTION, ASSESSMENT_PLAN, ASSESSMENT_FORM]
+
+    DocumentTemplate:
+      type: object
+      required: [name, documentKind, parts, layout]
+      properties:
+        name:
+          type: string
+          examples: [Course unit description]
+        documentKind:
+          $ref: "#/components/schemas/DocumentKind"
+        parts:
+          description: The parts of the document, in order.
+          type: array
+          items:
+            type: string
+          examples: [[learning outcomes, lessons]]
+        layout:
+          description: The layout, as Typst code.
+          type: string
+          examples: ["#set text(size: 11pt)"]
+
+    DocumentChoice:
+      type: object
+      required: [templateName, parts]
+      properties:
+        templateName:
+          type: string
+          examples: [Course unit description]
+        parts:
+          description: An empty list means all parts of the template (UC06, 3A).
+          type: array
+          items:
+            type: string
+          examples: [[learning outcomes]]
 
     Error:
       type: object
