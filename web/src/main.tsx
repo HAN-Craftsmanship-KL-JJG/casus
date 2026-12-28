@@ -1,8 +1,17 @@
+// Starts the app, with the real API or the stub.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { api } from "./api/client";
 import { App } from "./App";
 import "./style.css";
+
+// `npm run dev:stub` sets this mode (the Plugin pattern).
+// Vite removes the block from a normal build, and the stub with it.
+if (import.meta.env.MODE === "stub") {
+  const { stub } = await import("./stub/stub");
+  api.use(stub);
+}
 
 const root = document.getElementById("root");
 if (root === null) {
