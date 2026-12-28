@@ -1,29 +1,29 @@
 @startuml ssd-uc08-view-coverage
-' System sequence diagram van UC08 Opvragen dekkingsoverzicht.
-' Toelichting: docs/design/06-runtime.md
+' System sequence diagram of UC08 View coverage overview.
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-actor ":Opleidingscoördinator" as coordinator
+actor ":Programme coordinator" as coordinator
 participant ":ICDE" as icde
 
-coordinator -> icde : geefOpleidingen()
+coordinator -> icde : getProgrammes()
 activate icde
-icde --> coordinator : opleidingen
+icde --> coordinator : programmes
 deactivate icde
-coordinator -> icde : geefDekking(opleidingNaam)
+coordinator -> icde : getCoverage(programmeName)
 activate icde
-alt geen leeruitkomsten
-  icde --> coordinator : melding: geen leeruitkomsten (2A)
+alt no learning outcomes
+  icde --> coordinator : message: no learning outcomes (2A)
 else
-  icde --> coordinator : dekking per leeruitkomst
+  icde --> coordinator : coverage per learning outcome
 end
 deactivate icde
 note over coordinator, icde
-  Een dekking met isVolledig() false
-  wordt gemarkeerd (stap 4).
-  Is elke dekking volledig, dan is alles afgedekt (4A).
+  A coverage with isComplete() false
+  gets a mark (step 4).
+  If each coverage is complete, everything is covered (4A).
 end note
 @enduml

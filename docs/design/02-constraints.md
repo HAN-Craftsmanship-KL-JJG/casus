@@ -1,31 +1,32 @@
-# Randvoorwaarden
+# Constraints
 
-Dit hoofdstuk noemt wat vastligt voordat het ontwerp begint.
-Het ontwerp kiest alleen binnen deze grenzen.
+This chapter lists what is fixed before the design starts.
+The design chooses only within these limits.
 
-## Uit de casus
+## From the case
 
-| Randvoorwaarde | Gevolg voor het ontwerp |
+| Constraint | Consequence for the design |
 | --- | --- |
-| Het resultaat is een prototype dat aantoont dat de belangrijkste requirements te realiseren zijn | Koppelingen met andere systemen vallen buiten het prototype |
-| Op termijn koppelt ICDE met Brightspace en Osiris | Een koppeling roept dezelfde systeemoperaties aan als de gebruikersinterface |
-| ICDE is flexibel in formaten en uitbreidbaar, zodat het HAN-breed inzetbaar is | Regels en documentformaten zijn uit te breiden zonder bestaande klassen te wijzigen |
+| The result is a prototype that shows that the most important requirements can be met | Connections with other systems are outside the prototype |
+| In time, ICDE connects with Brightspace and Osiris | A connection calls the same system operations as the user interface |
+| ICDE is flexible in formats and extensible, so the whole HAN can use it | Rules and document formats can be added without changing existing classes |
 
-## Techniek
+## Technology
 
-De docenten hebben de taal, de frameworks en de libraries goedgekeurd.
+The teachers have approved the language, the frameworks and the libraries.
 
-| Randvoorwaarde | Reden |
+| Constraint | Reason |
 | --- | --- |
-| C++20 met Clang, CMake en vcpkg | Het team kent C++ |
-| Drogon als webframework | Routing, JSON en een PostgreSQL-client in één library |
-| PostgreSQL als database | Drogon ondersteunt PostgreSQL het best |
-| React met TypeScript voor de gebruikersinterface | Veel gebruikt en goed te leren |
-| Pandoc en Typst voor PDF- en Word-bestanden | Sjablonen zijn te wijzigen terwijl ICDE draait (UC10) |
-| Het prototype werkt hetzelfde op macOS en Windows | Het team ontwikkelt op beide |
+| C++20 with Clang, CMake and vcpkg | The team knows C++ |
+| Drogon as web framework | Routing, JSON and a PostgreSQL client in one library |
+| PostgreSQL as database | Drogon supports PostgreSQL best |
+| React with TypeScript for the user interface | Widely used and easy to learn |
+| Pandoc and Typst for PDF and Word files | Templates can change while ICDE runs (UC10) |
+| The prototype works the same on macOS and Windows | The team develops on both |
 
-## Conventies
+## Conventions
 
-- De diagrammen gebruiken standaard UML, getekend in PlantUML.
-- Klassen, operaties en paden van de API gebruiken de Nederlandse namen uit het domeinmodel.
-- Datums en tijden staan in ISO 8601, een UUID in kleine letters zonder accolades.
+- The diagrams use standard UML, drawn in PlantUML.
+- Classes, operations and paths of the API use the English names from the domain model.
+  The [Glossary](12-glossary.md#dutch-terms) gives the Dutch term of the case for each name.
+- Dates and times are in ISO 8601, a UUID is in lowercase without braces.

@@ -1,56 +1,56 @@
 @startuml sd-course-unit-determine-coverage
-' Sequence diagram van OWE.bepaalDekking (UC08, stap 3).
-' Toelichting: docs/design/06-runtime.md
+' Sequence diagram of CourseUnit.determineCoverage (UC08, step 3).
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-participant "owe : OWE" as owe
+participant "courseUnit : CourseUnit" as courseUnit
 participant "rubric : Rubric" as rubric
 participant "planning :\nPlanning" as planning
-participant "criteria[j] :\nBeoordelingscriterium" as criterium
-participant "toetsmomenten[k] :\nToetsmoment" as toetsmoment
-participant "lessen[m] : Les" as les
-participant "d : Dekking" as dekking
+participant "criteria[j] :\nCriterion" as criterion
+participant "assessments[k] :\nAssessment" as assessment
+participant "lessons[m] : Lesson" as lesson
+participant "c : Coverage" as coverage
 
-[-> owe : dekking = bepaalDekking()
-activate owe
-owe -> owe : leeruitkomsten = geefLeeruitkomsten()
-owe -> rubric : criteria = geefCriteria()
+[-> courseUnit : coverage = determineCoverage()
+activate courseUnit
+courseUnit -> courseUnit : learningOutcomes = getLearningOutcomes()
+courseUnit -> rubric : criteria = getCriteria()
 activate rubric
 deactivate rubric
-owe -> planning : toetsmomenten = geefToetsmomenten()
+courseUnit -> planning : assessments = getAssessments()
 activate planning
 deactivate planning
-owe -> planning : lessen = geefLessen()
+courseUnit -> planning : lessons = getLessons()
 activate planning
 deactivate planning
-loop voor elke l in leeruitkomsten
-  loop voor elk criterium
-    owe -> criterium : getoetst = toetst(l)
-    activate criterium
-    deactivate criterium
-    opt getoetst
-      loop voor elk toetsmoment
-        owe -> toetsmoment : beoordeelt(criterium)
-        activate toetsmoment
-        deactivate toetsmoment
+loop for each l in learningOutcomes
+  loop for each criterion
+    courseUnit -> criterion : tested = tests(l)
+    activate criterion
+    deactivate criterion
+    opt tested
+      loop for each assessment
+        courseUnit -> assessment : assesses(criterion)
+        activate assessment
+        deactivate assessment
       end
-      loop voor elke les
-        owe -> les : dekt(criterium)
-        activate les
-        deactivate les
+      loop for each lesson
+        courseUnit -> lesson : covers(criterion)
+        activate lesson
+        deactivate lesson
       end
     end
   end
-  create dekking
-  owe -> dekking : create(l, lc, lt, ll)
+  create coverage
+  courseUnit -> coverage : create(l, lc, la, ll)
 end
-[<-- owe : dekking
-deactivate owe
-note over criterium, dekking
-  lc, lt en ll: de criteria, toetsmomenten en lessen
-  waarvoor de aanroep true gaf, zonder dubbele.
+[<-- courseUnit : coverage
+deactivate courseUnit
+note over criterion, coverage
+  lc, la and ll: the criteria, assessments and lessons
+  for which the call gave true, without duplicates.
 end note
 @enduml

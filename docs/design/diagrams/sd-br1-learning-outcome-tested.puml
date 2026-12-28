@@ -1,39 +1,39 @@
 @startuml sd-br1-learning-outcome-tested
-' Sequence diagram van LeeruitkomstGetoetstRegel.controleer (BR1).
-' Toelichting: docs/design/06-runtime.md
+' Sequence diagram of LearningOutcomeTestedRule.check (BR1).
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-participant ":LeeruitkomstGetoetst\nRegel" as regel
-participant "owe : OWE" as owe
+participant ":LearningOutcome\nTestedRule" as rule
+participant "courseUnit : CourseUnit" as courseUnit
 participant "rubric : Rubric" as rubric
-participant "criteria[j] :\nBeoordelingscriterium" as criterium
-participant "o : Overtreding" as overtreding
+participant "criteria[j] :\nCriterion" as criterion
+participant "v : Violation" as violation
 
-[-> regel : overtredingen = controleer(owe)
-activate regel
-regel -> owe : leeruitkomsten = geefLeeruitkomsten()
-activate owe
-deactivate owe
-regel -> owe : rubric = geefRubric()
-activate owe
-deactivate owe
-regel -> rubric : criteria = geefCriteria()
+[-> rule : violations = check(courseUnit)
+activate rule
+rule -> courseUnit : learningOutcomes = getLearningOutcomes()
+activate courseUnit
+deactivate courseUnit
+rule -> courseUnit : rubric = getRubric()
+activate courseUnit
+deactivate courseUnit
+rule -> rubric : criteria = getCriteria()
 activate rubric
 deactivate rubric
-loop voor elke l in leeruitkomsten
-  loop voor elk criterium, tot getoetst
-    regel -> criterium : getoetst = toetst(l)
-    activate criterium
-    deactivate criterium
+loop for each l in learningOutcomes
+  loop for each criterion, until tested
+    rule -> criterion : tested = tests(l)
+    activate criterion
+    deactivate criterion
   end
-  opt niet getoetst
-    create overtreding
-    regel -> overtreding : create("BR1", melding, [l])
+  opt not tested
+    create violation
+    rule -> violation : create("BR1", message, [l])
   end
 end
-[<-- regel : overtredingen
-deactivate regel
+[<-- rule : violations
+deactivate rule
 @enduml

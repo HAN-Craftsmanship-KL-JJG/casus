@@ -1,503 +1,501 @@
-# Ontwerpkeuzes
+# Design choices
 
-Dit hoofdstuk bevat alle ontwerpkeuzes, de architectuurbeslissingen van arc42.
-Elke keuze noemt het probleem, de alternatieven met hun nadeel, en de keuze.
-De code van een keuze toont het onderwerp: D voor het domeinmodel, A voor de architectuur, K voor
-het klassendiagram en S voor de sequence diagrams.
+This chapter contains all design choices, the architecture decisions of arc42.
+Each choice names the problem, the alternatives with their disadvantage, and the choice.
+The code of a choice shows the subject: D for the domain model, A for the architecture, K for the
+class diagram and S for the sequence diagrams.
 
-## Domeinmodel
+## Choices for the domain model
 
-### D1 Minimum 0 bij de consistentieregels
+### D1 Minimum 0 for the consistency rules
 
-Probleem: BR1 tot en met BR4 zeggen "minstens één".
-Welke multipliciteit krijgen die associaties?
+Problem: BR1 to BR4 say "at least one".
+Which multiplicity do those associations get?
 
-Alternatief: 1..*, zoals de regels zeggen.
-Dan kan ICDE een OWE met een inconsistentie niet bewaren, en kan UC05 die niet melden.
+Alternative: 1..*, as the rules say.
+Then ICDE cannot store a course unit with an inconsistency, and UC05 cannot report it.
 
-Keuze: 0..*.
-Een ontwikkelaar legt eerst een les vast en koppelt later de criteria.
-UC04 waarschuwt dan, maar slaat de les wel op (flow 6A).
+Choice: 0..*.
+A developer first records a lesson and links the criteria later.
+UC04 then warns, but does save the lesson (flow 6A).
 
-### D2 Generalisatie OWE-onderdeel
+### D2 Generalisation CourseUnitPart
 
-Probleem: UC09 deelt "een onderdeel, zoals een leeruitkomst of een rubric".
-Leeruitkomst, Beoordelingsdimensie, Les en Toetsmoment zijn allemaal te delen.
-Hoe toont het model dat?
+Problem: UC09 shares "a part, such as a learning outcome or a rubric".
+LearningOutcome, Dimension, Lesson and Assessment can all be shared.
+How does the model show that?
 
-Alternatief: een aparte associatie hergebruikt per soort onderdeel.
-Dat zijn vier lijnen die hetzelfde zeggen.
+Alternative: a separate association reuses for each kind of part.
+Those are four lines that say the same.
 
-Keuze: een abstract concept OWE-onderdeel met vier specialisaties.
-De generalisatie laat zien dat delen (UC09) en hergebruiken (UC07) voor alle vier hetzelfde
-werken.
-Een gedeelde dimensie neemt haar criteria en niveaus mee.
-Een kopie (UC07, flow 3A) is een nieuw onderdeel van de eigen OWE, geen hergebruik.
+Choice: an abstract concept CourseUnitPart with four specialisations.
+The generalisation shows that sharing (UC09) and reusing (UC07) work the same for all four.
+A shared dimension takes its criteria and levels along.
+A copy (UC07, flow 3A) is a new part of the own course unit, not reuse.
 
-### D3 Geen concept Profiel
+### D3 No concept Profile
 
-Probleem: de casus noemt delen "tussen opleidingen en profielen".
+Problem: the case mentions sharing "between programmes and profiles".
 
-Alternatief: een concept Profiel, als specialisatie binnen een opleiding.
-De HAN kent zulke profielen niet, en Opleiding dekt dit al.
+Alternative: a concept Profile, as a specialisation within a programme.
+The HAN does not have such profiles, and Programme already covers this.
 
-Keuze: geen concept Profiel.
-ICDE deelt alleen binnen HBO-ICT, dus een onderdeel is gedeeld of niet.
-Het attribuut gedeeld legt dat vast, en een gedeeld onderdeel is zichtbaar voor elke andere OWE.
+Choice: no concept Profile.
+ICDE shares only within HBO-ICT, so a part is shared or not.
+The attribute shared records that, and a shared part is visible to each other course unit.
 
-### D4 Les en Toetsmoment hangen aan de OWE, niet aan een EVL
+### D4 Lesson and Assessment belong to the CourseUnit, not to an OutcomeUnit
 
-Probleem: de [begrippen](12-glossary.md#begrippen) zeggen dat een EVL leeruitkomsten groepeert
-en de toetsen die ze beoordelen.
-In de lesplanning van OOSE-DT staat ook per les een EVL.
+Problem: the [terms](12-glossary.md#terms) say that an outcome unit groups learning outcomes and
+the assessments that assess them.
+The lesson plan of OOSE-DT also gives an outcome unit for each lesson.
 
-Alternatief: een directe associatie van Les en Toetsmoment naar EVL.
-Die EVL volgt al uit de criteria: criterium, leeruitkomst, EVL.
-Een directe associatie is dus dubbel en kan tegenspreken.
+Alternative: a direct association from Lesson and Assessment to OutcomeUnit.
+That outcome unit already follows from the criteria: criterion, learning outcome, outcome unit.
+So a direct association is double and can contradict.
 
-Keuze: Les en Toetsmoment hangen aan de OWE, zonder redundante associatie.
+Choice: Lesson and Assessment belong to the CourseUnit, without a redundant association.
 
-## Architectuur
+## Choices for the architecture
 
-### A1 Waar draait de domeinlogica?
+### A1 Where does the domain logic run?
 
-Probleem: de consistentieregels, de validatieregels en het genereren van documenten moeten ergens
-draaien.
-Meerdere gebruikers werken tegelijk aan dezelfde OWE.
+Problem: the consistency rules, the validation rules and the generation of documents must run
+somewhere.
+Several users work on the same course unit at the same time.
 
-Alternatieven:
+Alternatives:
 
-- In de gebruikersinterface, met een server die alleen gegevens opslaat.
-  Dan draait elke regel op elke client.
-  Een latere koppeling met Brightspace of Osiris moet de regels opnieuw bouwen.
-- In de database, als stored procedures en constraints.
-  Een regel als BR5 (toetsen per week) is dan moeilijk te schrijven en te testen.
-  De regels hangen dan af van één databaseproduct, en OO-patterns zoals Strategy zijn niet
-  bruikbaar.
+- In the user interface, with a server that only stores data.
+  Then each rule runs on each client.
+  A later connection with Brightspace or Osiris must build the rules again.
+- In the database, as stored procedures and constraints.
+  A rule such as BR5 (assessments per week) is then hard to write and to test.
+  The rules then depend on one database product, and OO patterns such as Strategy cannot be used.
 
-Keuze: een eigen applicatie- en domeinlaag op de applicatieserver.
-Elke regel staat op één plaats, voor alle gebruikers en latere koppelingen.
-Gebruikersinterface en database zijn vervangbaar zonder het domein te wijzigen (Low Coupling).
+Choice: a separate application and domain layer on the application server.
+Each rule is in one place, for all users and later connections.
+User interface and database can be replaced without changing the domain (Low Coupling).
 
-### A2 Waar wordt het bestand gemaakt?
+### A2 Where is the file made?
 
-Probleem: UC06 maakt van de inhoud van een OWE een PDF- of Word-bestand.
-Dat is zwaar werk, en het voert de opmaak uit die de functioneel beheerder aanpast (UC10).
+Problem: UC06 makes a PDF or Word file from the content of a course unit.
+That is heavy work, and it runs the layout that the functional administrator adapts (UC10).
 
-Alternatieven:
+Alternatives:
 
-- In het domein: Documentsjabloon maakt zelf het bestand.
-  Dan hangt het domein af van de programma's die het bestand maken, en is het moeilijk te testen.
-- Op de applicatieserver, buiten het domein.
-  Een trage of vastgelopen omzetting hindert dan alle andere use cases.
-  Een fout in een sjabloon draait dan op de server die bij alle gegevens kan.
+- In the domain: DocumentTemplate makes the file itself.
+  Then the domain depends on the programs that make the file, and is hard to test.
+- On the application server, outside the domain.
+  A slow or hanging conversion then slows down all other use cases.
+  A mistake in a template then runs on the server that can reach all data.
 
-Keuze: een eigen documentserver, achter de interface Documentomzetter.
+Choice: a separate document server, behind the interface DocumentConverter.
 
-- De applicatieserver bestuurt: hij kent de regels en de gegevens.
-  De documentserver rekent: hij krijgt inhoud en opmaak, en geeft een bestand terug.
-- De documentserver bewaart niets en kan niet bij de database.
-  Een fout in een sjabloon raakt dus geen gegevens.
-- De interface hoort bij het domein, de implementatie niet, net als bij de repositories
+- The application server directs: it knows the rules and the data.
+  The document server computes: it gets content and layout, and returns a file.
+- The document server stores nothing and cannot reach the database.
+  So a mistake in a template affects no data.
+- The interface belongs to the domain, the implementation does not, as with the repositories
   (Dependency Inversion Principle).
-- De documentserver is vervangbaar zonder het domein te wijzigen (Low Coupling).
+- The document server can be replaced without changing the domain (Low Coupling).
 
-Gevolg: het maken van een bestand is een aanroep over het netwerk.
-Is de documentserver niet bereikbaar, dan is er geen document gemaakt, zoals de postconditie bij
-falen van UC06 zegt.
-Dat is een technische fout, geen flow van de use case.
+Consequence: making a file is a call over the network.
+If the document server cannot be reached, no document has been made, as the postcondition on failure
+of UC06 says.
+That is a technical error, not a flow of the use case.
 
-### A3 Hoe wacht een handler op de database?
+### A3 How does a handler wait for the database?
 
-Probleem: Drogon voert een query uit op een eigen thread.
-Een handler vraagt een repository om gegevens en heeft het antwoord nodig om verder te gaan.
-De applicatie en het domein mogen geen Drogon-types gebruiken, zodat ze zonder database te testen
-zijn.
+Problem: Drogon runs a query on its own thread.
+A handler asks a repository for data and needs the answer to continue.
+The application and the domain may not use Drogon types, so they can be tested without a database.
 
-Alternatieven:
+Alternatives:
 
-- Een callback: de repository roept een functie aan zodra het antwoord er is.
-  Dan bestaat elke handler en elke test uit geneste functies, en is de code moeilijk te lezen.
-- Coroutines van Drogon: de code leest als gewone code, maar elke repository en handler geeft
-  `drogon::Task` terug.
-  Dan hangen domein en applicatie af van Drogon, en kan de build de lagen niet meer controleren.
+- A callback: the repository calls a function as soon as the answer is there.
+  Then each handler and each test consists of nested functions, and the code is hard to read.
+- Coroutines of Drogon: the code reads like normal code, but each repository and handler returns
+  `drogon::Task`.
+  Then domain and application depend on Drogon, and the build can no longer check the layers.
 
-Keuze: de repository wacht op het antwoord, met `execSqlSync` van Drogon.
-Een repository geeft gewone C++-types terug, zoals `std::vector<Opleiding>`.
-Een unittest vervangt de repository door een versie in het geheugen.
+Choice: the repository waits for the answer, with `execSqlSync` of Drogon.
+A repository returns normal C++ types, such as `std::vector<Programme>`.
+A unit test replaces the repository with a version in memory.
 
-Gevolg: een verzoek houdt een thread van de webserver bezet tot de database antwoordt.
-Bij het aantal gebruikers van ICDE is dat geen probleem.
-Wordt het dat wel, dan voert de rest-laag de handler uit op een eigen thread.
-Handlers en repositories blijven dan hetzelfde.
+Consequence: a request keeps a thread of the web server busy until the database answers.
+With the number of users of ICDE that is no problem.
+If it becomes one, the rest layer runs the handler on its own thread.
+Handlers and repositories then stay the same.
 
-### A4 Modules per laag of per functie?
+### A4 Modules per layer or per function?
 
-Probleem: de code van de applicatieserver moet in modules.
-De build moet de communicatieregels kunnen controleren.
+Problem: the code of the application server must go into modules.
+The build must be able to check the communication rules.
 
-Alternatieven:
+Alternatives:
 
-- Een module per functie, met het endpoint, de handler en de repository van één use case.
-  Alle use cases gebruiken OWE en haar delen.
-  Elke module hangt dan af van een gedeelde module met het domein, en binnen een module kan een
-  endpoint toch SQL sturen.
-- Eén module, met een map per laag als afspraak.
-  De build ziet dan geen verboden include, en alleen een review vindt een fout.
+- A module per function, with the endpoint, the handler and the repository of one use case.
+  All use cases use CourseUnit and its parts.
+  Each module then depends on a shared module with the domain, and inside a module an endpoint can
+  still send SQL.
+- One module, with a folder per layer as an agreement.
+  The build then sees no forbidden include, and only a review finds a mistake.
 
-Keuze: een module per laag, als eigen CMake-library.
-Elke library mag alleen de lagen van de
-[communicatieregels](05-building-blocks.md#communicatieregels) gebruiken.
-Een verboden include stopt de build.
+Choice: a module per layer, as its own CMake library.
+Each library may use only the layers of the
+[communication rules](05-building-blocks.md#communication-rules).
+A forbidden include stops the build.
 
-Gevolg: een nieuwe use case raakt vier mappen: `rest`, `applicatie`, `domein` en `datalaag`.
+Consequence: a new use case touches four folders: `rest`, `application`, `domain` and `data`.
 
-### A5 Wat geeft een handler terug aan de rest-laag?
+### A5 What does a handler return to the rest layer?
 
-Probleem: een endpoint heeft de gegevens van de handler nodig om JSON te maken.
+Problem: an endpoint needs the data of the handler to make JSON.
 
-Alternatieven:
+Alternatives:
 
-- Een Data Transfer Object per resultaat, in de applicatielaag.
-  Dan kent `rest` alleen de applicatielaag.
-  Maar elke systeemoperatie krijgt een extra klasse met dezelfde velden als een domeinklasse, en
-  een wijziging in het domein raakt twee klassen.
-- JSON in de handler.
-  Dan hangt de applicatielaag af van JsonCpp, en leest elke test van een handler JSON.
+- A Data Transfer Object per result, in the application layer.
+  Then `rest` knows only the application layer.
+  But each system operation gets an extra class with the same fields as a domain class, and a
+  change in the domain touches two classes.
+- JSON in the handler.
+  Then the application layer depends on JsonCpp, and each test of a handler reads JSON.
 
-Keuze: de handler geeft domeinobjecten terug, en `rest` zet ze om in JSON.
-`rest` leest de domeinobjecten alleen.
+Choice: the handler returns domain objects, and `rest` turns them into JSON.
+`rest` only reads the domain objects.
 
-Gevolg: `rest` ziet de headers van het domein.
-De build kan dus niet voorkomen dat een endpoint een repository aanroept.
-Een review controleert dat.
+Consequence: `rest` sees the headers of the domain.
+So the build cannot prevent an endpoint from calling a repository.
+A review checks that.
 
-### A6 Hoe heten de endpoints van de API?
+### A6 What are the names of the endpoints of the API?
 
-Probleem: de paden en JSON-velden van de REST API hebben namen nodig.
-Het domeinmodel, het klassendiagram en de code gebruiken Nederlandse namen.
+Problem: the paths and JSON fields of the REST API need names.
+The case uses Dutch terms.
+The domain model, the class diagram and the code use English names.
 
-Alternatieven:
+Alternatives:
 
-- Engelse namen, zoals `/api/courses`.
-  Dan vertaalt `rest` elke naam, en heet hetzelfde ding in de API anders dan in het ontwerp.
-- Een pad per systeemoperatie, zoals `POST /api/onderwijseenheden/{code}/controleer`.
-  Dan is de handler direct te vinden, maar de API is dan RPC en geen REST.
-  De HTTP-methode draagt dan geen betekenis meer.
+- Dutch names, such as `/api/onderwijseenheden`.
+  Then `rest` translates each name, and the same thing has another name in the API than in the
+  design.
+- A path per system operation, such as `POST /api/course-units/{code}/check`.
+  Then the handler is easy to find, but the API is RPC and not REST.
+  The HTTP method then has no meaning any more.
 
-Keuze: Nederlandse namen uit het klassendiagram, en paden die een ding noemen, volgens de
-[API-conventies](08-concepts.md#api-conventies).
-Eén naam geldt in het domeinmodel, de code en de API.
-Het OpenAPI-contract koppelt elk pad aan zijn systeemoperatie, zodat de handler toch te vinden is.
+Choice: English names from the class diagram, and paths that name a thing, according to the
+[API conventions](08-concepts.md#api-conventions).
+One name holds in the domain model, the code and the API.
+The [Glossary](12-glossary.md#dutch-terms) links each name to the Dutch term of the case.
+The OpenAPI contract links each path to its system operation, so the handler is still easy to find.
 
-### A7 Wie regelt het inloggen?
+### A7 Who handles the login?
 
-Probleem: elke use case eist een ingelogde gebruiker, en ICDE staat open op internet.
-De applicatieserver moet weten wie een verzoek doet, zonder dat een client dat kan vervalsen.
+Problem: each use case needs a logged-in user, and ICDE is open on the internet.
+The application server must know who makes a request, without a client being able to forge that.
 
-Alternatieven:
+Alternatives:
 
-- Eigen accounts met wachtwoorden in de database.
-  Dan bewaart ICDE wachtwoorden, en bouwt het team zelf hashen, herstellen en blokkeren.
-- De gebruikersinterface logt in bij Pocket ID en stuurt bij elke aanroep een token mee.
-  Dan staat het token in de browser, waar een script het kan lezen.
-  RFC 10017 raadt dit af voor een zakelijke toepassing.
-- De applicatieserver logt zelf in bij Pocket ID en houdt een sessie bij.
-  Dan schrijft het team zelf beveiligingscode in C++.
+- Own accounts with passwords in the database.
+  Then ICDE stores passwords, and the team builds hashing, recovery and blocking itself.
+- The user interface logs in at Pocket ID and sends a token with each call.
+  Then the token is in the browser, where a script can read it.
+  RFC 10017 advises against this for a business application.
+- The application server itself logs in at Pocket ID and keeps a session.
+  Then the team writes its own security code in C++.
 
-Keuze: Pocket ID en OAuth2 Proxy regelen het inloggen, vóór de webserver.
+Choice: Pocket ID and OAuth2 Proxy handle the login, in front of the web server.
 
-- Pocket ID bewaart de accounts, en gebruikers loggen in met een passkey.
-- De proxy vraagt OAuth2 Proxy bij elk verzoek of de gebruiker is ingelogd.
-  Daarna geeft de proxy de gebruiker en diens groepen door in headers.
-- De rest-laag leest de gebruiker uit die headers.
-  Applicatie en domein krijgen een gewone waarde, zonder Drogon (A1).
-- ICDE bevat geen inlogcode, en het token komt niet in de browser.
+- Pocket ID stores the accounts, and users log in with a passkey.
+- The proxy asks OAuth2 Proxy at each request if the user is logged in.
+  Then the proxy passes on the user and their groups in headers.
+- The rest layer reads the user from those headers.
+  Application and domain get a normal value, without Drogon (A1).
+- ICDE contains no login code, and the token does not reach the browser.
 
-Gevolg: de applicatieserver vertrouwt de headers.
-Dat is veilig, omdat alleen de webserver hem bereikt en de proxy de headers van de browser
-verwijdert.
-Een latere koppeling met SURFconext vervangt alleen Pocket ID in de instellingen van OAuth2 Proxy.
+Consequence: the application server trusts the headers.
+That is safe, because only the web server can reach it and the proxy removes the headers of the
+browser.
+A later connection with SURFconext replaces only Pocket ID in the settings of OAuth2 Proxy.
 
-## Klassendiagram
+## Choices for the class diagram
 
-### K1 Een handler per use case
+### K1 A handler per use case
 
-Probleem: ICDE heeft 11 use cases met samen meer dan 30 systeemoperaties.
-Welke klasse ontvangt ze (GRASP Controller)?
+Problem: ICDE has 11 use cases with more than 30 system operations together.
+Which class receives them (GRASP Controller)?
 
-Alternatieven:
+Alternatives:
 
-- Eén facade controller ICDE.
-  Alle operaties staan dan in één klasse, met lage cohesie (bloated controller).
-- Een eigen handler voor elk van de 11 use cases.
-  Vier handlers doen dan hetzelfde: een OWE ophalen, een onderdeel toevoegen en de OWE bewaren.
+- One facade controller ICDE.
+  All operations are then in one class, with low cohesion (bloated controller).
+- A separate handler for each of the 11 use cases.
+  Four handlers then do the same: get a course unit, add a part and save the course unit.
 
-Keuze: een use case controller per use case, met het achtervoegsel Handler.
-CRUD use cases van dezelfde actor over dezelfde gegevens delen een handler, tot ongeveer 10
-systeemoperaties.
+Choice: a use case controller per use case, with the suffix Handler.
+CRUD use cases of the same actor on the same data share a handler, up to about 10 system
+operations.
 
-- UC01 en UC02 delen BeheerOWEHandler.
-- UC04 en UC11 delen BeheerPlanningHandler.
-- UC03 heeft met dimensies, criteria en niveaus genoeg operaties voor een eigen handler.
+- UC01 and UC02 share ManageCourseUnitHandler.
+- UC04 and UC11 share ManagePlanningHandler.
+- UC03 has enough operations for its own handler, with dimensions, criteria and levels.
 
-Use cases van verschillende actoren veranderen om verschillende redenen, en delen dus geen handler
+Use cases of different actors change for different reasons, so they share no handler
 (Single Responsibility Principle).
 
-### K2 Repositories vinden de objecten
+### K2 Repositories find the objects
 
-Probleem: een handler krijgt een code of naam en moet het object vinden.
-De database draait op een eigen server.
+Problem: a handler gets a code or name and must find the object.
+The database runs on its own server.
 
-Alternatieven:
+Alternatives:
 
-- Een rootobject Catalogus, zoals Store bij Larman.
-  Dat laadt alle opleidingen voor elke vraag.
-- Statische zoekoperaties, zoals OWE.zoek(code).
-  Dan kent elke domeinklasse de database, en is ze moeilijk te testen.
+- A root object Catalogue, like Store in Larman.
+  That loads all programmes for each question.
+- Static find operations, such as CourseUnit.find(code).
+  Then each domain class knows the database, and is hard to test.
 
-Keuze: een repository-interface per ingang: OWERepository, OpleidingRepository en
-DocumentsjabloonRepository.
-De interface hoort bij het domein, de implementatie bij de datalaag.
-Zo hangt het domein niet af van de database (Dependency Inversion Principle).
+Choice: a repository interface per entry: CourseUnitRepository, ProgrammeRepository and
+DocumentTemplateRepository.
+The interface belongs to the domain, the implementation to the data layer.
+So the domain does not depend on the database (Dependency Inversion Principle).
 
-### K3 De delen van OWE geven alle gegevens
+### K3 The parts of CourseUnit give all data
 
-Probleem: de consistentieregels, de dekking en de documenten hebben alle leeruitkomsten,
-criteria, lessen en toetsmomenten van een OWE nodig.
-Daar horen ook de hergebruikte onderdelen bij.
+Problem: the consistency rules, the coverage and the documents need all learning outcomes,
+criteria, lessons and assessments of a course unit.
+That includes the reused parts.
 
-Alternatief: elke regel zoekt zelf in EVL's, dimensies en hergebruik.
-Dan kent elke regel de structuur van OWE.
+Alternative: each rule searches the outcome units, dimensions and reuse itself.
+Then each rule knows the structure of CourseUnit.
 
-Keuze: de klasse met de lijst geeft de gegevens (Information Expert).
-OWE heeft geefLeeruitkomsten, Rubric geefCriteria, en Planning geefLessen en geefToetsmomenten.
-Ze geven eigen en hergebruikte onderdelen samen, zodat de rest van het systeem het verschil niet
-ziet (information hiding).
+Choice: the class with the list gives the data (Information Expert).
+CourseUnit has getLearningOutcomes, Rubric getCriteria, and Planning getLessons and getAssessments.
+They return own and reused parts together, so the rest of the system does not see the difference
+(information hiding).
 
-### K4 Een klasse per consistentieregel
+### K4 A class per consistency rule
 
-Probleem: UC05 past BR1 tot en met BR5 toe.
-De opdrachtgever kan regels toevoegen of wijzigen.
+Problem: UC05 applies BR1 to BR5.
+The client can add or change rules.
 
-Alternatieven:
+Alternatives:
 
-- Een operatie per regel in OWE.
-  OWE krijgt dan meer taken, en elke nieuwe regel wijzigt OWE.
-- Alle regels in ControleerConsistentieHandler.
-  Dan staat domeinlogica in de handler, en kunnen UC04 en UC11 de regels niet hergebruiken.
+- An operation per rule in CourseUnit.
+  CourseUnit then gets more tasks, and each new rule changes CourseUnit.
+- All rules in CheckConsistencyHandler.
+  Then domain logic is in the handler, and UC04 and UC11 cannot reuse the rules.
 
-Keuze: een interface Consistentieregel, met een klasse per regel.
+Choice: an interface ConsistencyRule, with a class per rule.
 
-- ControleerConsistentieHandler loopt de lijst regels af en weet niet welke regels er zijn.
-- Een nieuwe regel is een nieuwe klasse, zonder wijziging van bestaande code (Open/Closed
-  Principle).
-- BeheerPlanningHandler hergebruikt LesDraagtBijRegel (BR2) en ToetsdrukRegel (BR5) in stap 6
-  van UC04 en UC11.
-- ToetsdrukRegel heeft het maximum als attribuut, dus een andere grens vraagt geen nieuwe klasse.
+- CheckConsistencyHandler goes through the list of rules and does not know which rules there are.
+- A new rule is a new class, without a change to existing code (Open/Closed Principle).
+- ManagePlanningHandler reuses LessonContributesRule (BR2) and AssessmentLoadRule (BR5) in step 6
+  of UC04 and UC11.
+- AssessmentLoadRule has the maximum as an attribute, so another limit needs no new class.
 
-Deze opzet lijkt op het Strategy pattern.
+This structure is similar to the Strategy pattern.
 
-### K5 Documentsjabloon maakt de inhoud van het document
+### K5 DocumentTemplate makes the content of the document
 
-Probleem: ICDE scheidt inhoud en vorm (UC06).
-De functioneel beheerder wil sjablonen aanpassen zonder programmeur (UC10).
-Het bestand zelf maakt de documentserver (A2).
+Problem: ICDE separates content and form (UC06).
+The functional administrator wants to adapt templates without a programmer (UC10).
+The document server makes the file itself (A2).
 
-Alternatieven:
+Alternatives:
 
-- OWE.genereer(sjabloon).
-  OWE kent dan de opmaak, en dat is niet zijn taak (High Cohesion).
-- Een generatorklasse per soort document.
-  Een nieuwe soort document vraagt dan een programmeur.
-- Documentsjabloon maakt ook het bestand.
-  Dan roept een domeinklasse de documentserver aan, en is ze niet te testen zonder die server.
+- CourseUnit.generate(documentTemplate).
+  CourseUnit then knows the layout, and that is not its task (High Cohesion).
+- A generator class per kind of document.
+  A new kind of document then needs a programmer.
+- DocumentTemplate also makes the file.
+  Then a domain class calls the document server, and cannot be tested without that server.
 
-Keuze: Documentsjabloon maakt de inhoud, want het kent zijn onderdelen (Information Expert).
-De interface Documentomzetter maakt van de inhoud een bestand.
+Choice: DocumentTemplate makes the content, because it knows its parts (Information Expert).
+The interface DocumentConverter makes a file from the content.
 
-- zoekOntbrekendeGegevens voert stap 4 uit.
-  maakInhoud en Documentomzetter.zetOm voeren samen stap 5 uit.
-- zoekOntbrekendeGegevens en maakInhoud krijgen de onderdelen die de ontwikkelaar in stap 3 koos.
-  Een lege lijst betekent alle onderdelen van het sjabloon (flow 3A).
-- maakInhoud geeft de inhoud als tekst terug, zonder opmaak.
-- GenereerDocumentHandler geeft de inhoud, de opmaak van het sjabloon en het bestandstype aan
-  zetOm.
-- zetOm geeft de inhoud van een PDF- of Word-bestand terug, daarom byte[].
-- Documentsjabloon kent OWE alleen als parameter: een dependency, geen associatie.
+- findMissingData performs step 4.
+  createContent and DocumentConverter.convert perform step 5 together.
+- findMissingData and createContent get the parts that the developer chose in step 3.
+  An empty list means all parts of the template (flow 3A).
+- createContent returns the content as text, without layout.
+- GenerateDocumentHandler gives the content, the layout of the template and the file type to
+  convert.
+- convert returns the content of a PDF or Word file, so the type is byte[].
+- DocumentTemplate knows CourseUnit only as a parameter: a dependency, not an association.
 
-### K6 Hergebruik: verwijzing of kopie
+### K6 Reuse: reference or copy
 
-Probleem: UC07 neemt een gedeeld onderdeel op in een OWE, als verwijzing of als kopie.
-Een verwijzing toont altijd de actuele versie (BR6).
-Een kopie hangt niet meer af van het origineel (flow 3A), en kan alleen van een les of
-toetsmoment.
-Hoe komt een kopie in de OWE?
+Problem: UC07 includes a shared part in a course unit, as a reference or as a copy.
+A reference always shows the current version (BR6).
+A copy no longer depends on the original (flow 3A), and is possible only for a lesson or
+assessment.
+How does a copy get into the course unit?
 
-Alternatieven:
+Alternatives:
 
-- De gebruikersinterface vult het toevoegscherm met het origineel.
-  Flow 3A heeft die stap niet: het systeem neemt de kopie zelf op, zonder invoer van de
-  ontwikkelaar.
-- Een abstracte operatie kopieerNaar op OWEOnderdeel.
-  Die geeft bij Leeruitkomst en Beoordelingsdimensie een fout, en dat schendt het Liskov
-  Substitution Principle.
-  Een gekopieerde leeruitkomst heeft een EVL en een nieuw nummer nodig (BR9).
-  Een gekopieerd criterium verliest zijn leeruitkomsten, terwijl het er minstens één toetst.
+- The user interface fills the add screen with the original.
+  Flow 3A does not have that step: the system includes the copy itself, without input of the
+  developer.
+- An abstract operation copyTo on CourseUnitPart.
+  It gives an error for LearningOutcome and Dimension, and that breaks the Liskov Substitution
+  Principle.
+  A copied learning outcome needs an outcome unit and a new number (BR9).
+  A copied criterion loses its learning outcomes, while it tests at least one.
 
-Keuze: een interface Kopieerbaar met de operatie kopieerNaar(planning), die Les en Toetsmoment
-elk op hun eigen manier uitwerken (Polymorphism).
+Choice: an interface Copyable with the operation copyTo(planning), which Lesson and Assessment each
+implement in their own way (Polymorphism).
 
-- Stap 2: HergebruikOnderdeelHandler.geefGedeeldeOnderdelen haalt de gedeelde onderdelen op die
-  de OWE nog niet bevat (OWE.bevat).
-- Stap 4: de polymorfe operatie OWEOnderdeel.hergebruikIn(owe) voegt het originele object toe aan
-  de lijst hergebruikt van zijn soort, dus de OWE ziet elke wijziging meteen.
-  Een leeruitkomst gaat naar OWE, een dimensie naar Rubric, een les of toetsmoment naar Planning.
-  Zo test de handler de soort niet (Polymorphism).
-- Flow 3A: HergebruikOnderdeelHandler.opnemenKopie controleert dat het onderdeel Kopieerbaar is,
-  en roept kopieerNaar aan (S3).
-- De kopie heeft geen criteria, want die horen bij de andere OWE.
-  UC05 meldt dat (BR2, BR4), en de ontwikkelaar koppelt daarna eigen criteria.
-- Flow 4A: OWERepository.zoekGedeeldOnderdeel vindt een verwijderd origineel niet, en de handler
-  meldt dat.
+- Step 2: ReusePartHandler.getSharedParts gets the shared parts that the course unit does not
+  contain yet (CourseUnit.contains).
+- Step 4: the polymorphic operation CourseUnitPart.reuseIn(courseUnit) adds the original object to
+  the list of reused parts of its kind, so the course unit sees each change immediately.
+  A learning outcome goes to CourseUnit, a dimension to Rubric, a lesson or assessment to Planning.
+  So the handler does not test the kind (Polymorphism).
+- Flow 3A: ReusePartHandler.copyPart checks that the part is Copyable, and calls copyTo (S3).
+- The copy has no criteria, because those belong to the other course unit.
+  UC05 reports that (BR2, BR4), and the developer then links their own criteria.
+- Flow 4A: CourseUnitRepository.findSharedPart does not find a removed original, and the handler
+  reports that.
 
-### K7 De eigenaar maakt een onderdeel
+### K7 The owner makes a part
 
-Probleem: welke klasse maakt een nieuw onderdeel (GRASP Creator)?
+Problem: which class makes a new part (GRASP Creator)?
 
-Alternatief: de handler maakt het onderdeel en geeft het aan de eigenaar.
-Dan kent de handler de constructors van het domein, en controleert de eigenaar zijn regels pas
-achteraf.
+Alternative: the handler makes the part and gives it to the owner.
+Then the handler knows the constructors of the domain, and the owner checks its rules only
+afterwards.
 
-Keuze: de klasse die het onderdeel bevat.
+Choice: the class that contains the part.
 
-| Klasse | Maakt |
+| Class | Makes |
 | --- | --- |
-| Opleiding | OWE, met de eerste EVL |
-| OWE | EVL, Rubric en Planning |
-| Rubric | Beoordelingsdimensie met het eerste criterium |
-| Planning | Les en Toetsmoment |
-| EVL | Leeruitkomst |
-| Beoordelingsdimensie | Beoordelingscriterium |
+| Programme | CourseUnit, with the first OutcomeUnit |
+| CourseUnit | OutcomeUnit, Rubric and Planning |
+| Rubric | Dimension with the first criterion |
+| Planning | Lesson and Assessment |
+| OutcomeUnit | LearningOutcome |
+| Dimension | Criterion |
 
-Gevolgen:
+Consequences:
 
-- Opleiding.maakOWE krijgt de gegevens van de eerste EVL mee, want BR8 eist minstens één EVL.
-  Zo bestaat er geen OWE zonder EVL.
-- Rubric.toevoegenDimensie krijgt de gegevens van het eerste criterium mee, want een dimensie
-  bestaat uit minstens één criterium (BR10).
-- Verwijderen weigert het laatste exemplaar.
-  OWE.verwijderEVL weigert de laatste EVL (BR8) en een EVL met leeruitkomsten (BR9).
-  Beoordelingsdimensie.verwijderCriterium weigert het laatste criterium (BR10).
-- De handler krijgt bij een les of toetsmoment de criteriumcodes, niet de criteria zelf.
-  Rubric.zoekCriteria zoekt ze op in de eigen en hergebruikte dimensies van de OWE.
-  Een code van een andere OWE vindt Rubric niet, en dat geeft een fout.
-  Zo dwingt het ontwerp BR11 en BR14 af.
-- De private operatie Planning.controleerWeek controleert onderwijsweek, startweek en
-  deadlineweek (BR11, BR14).
+- Programme.createCourseUnit also gets the data of the first outcome unit, because BR8 requires at
+  least one outcome unit.
+  So no course unit exists without an outcome unit.
+- Rubric.addDimension also gets the data of the first criterion, because a dimension consists of at
+  least one criterion (BR10).
+- Removing refuses the last one.
+  CourseUnit.removeOutcomeUnit refuses the last outcome unit (BR8) and an outcome unit with learning
+  outcomes (BR9).
+  Dimension.removeCriterion refuses the last criterion (BR10).
+- For a lesson or assessment, the handler gets the codes of the criteria, not the criteria
+  themselves.
+  Rubric.findCriteria finds them in the own and reused dimensions of the course unit.
+  Rubric does not find a code of another course unit, and that gives an error.
+  So the design enforces BR11 and BR14.
+- The private operation Planning.checkWeek checks week, startWeek and deadlineWeek (BR11, BR14).
 
-### K8 Conflicterende veldwijzigingen weigeren
+### K8 Refuse conflicting field changes
 
-Probleem: twee ontwikkelaars wijzigen hetzelfde veld van dezelfde OWE.
-Zonder controle kan de tweede wijziging de eerste overschrijven.
-Wijzigingen aan verschillende velden moeten wel mogelijk blijven.
+Problem: two developers change the same field of the same course unit.
+Without a check, the second change can overwrite the first.
+Changes to different fields must stay possible.
 
-Alternatieven:
+Alternatives:
 
-- Een vergrendeling per veld.
-  Deze vraagt om vrijgave of een vervaltijd wanneer iemand de applicatie verlaat.
-- Een versienummer op de hele OWE.
-  Dit weigert ook wijzigingen aan verschillende velden.
+- A lock per field.
+  It needs a release or an expiry time when someone leaves the application.
+- A version number on the whole course unit.
+  This also refuses changes to different fields.
 
-Keuze: de datalaag bewaart een wijziging alleen als het veld nog de oorspronkelijke waarde heeft.
+Choice: the data layer saves a change only when the field still has the original value.
 
-- De applicatie stuurt het veld, de oorspronkelijke en de nieuwe waarde (OWERepository.wijzigVeld).
-- De datalaag controleert en wijzigt in één UPDATE-opdracht.
-  De WHERE-voorwaarde vergelijkt met IS NOT DISTINCT FROM, zodat de vergelijking ook werkt bij NULL.
-- PostgreSQL voert elke UPDATE-opdracht op de nieuwste versie van de rij uit (MVCC).
-  Van twee gelijktijdige wijzigingen aan hetzelfde veld slaagt dus alleen de eerste.
-- Wijkt de waarde af, dan geeft wijzigVeld false terug.
-  De gebruiker krijgt de nieuwste gegevens, en houdt de eigen invoer om te vergelijken.
+- The application sends the field, the original value and the new value
+  (CourseUnitRepository.changeField).
+- The data layer checks and changes in one UPDATE statement.
+  The WHERE condition compares with IS NOT DISTINCT FROM, so the comparison also works with NULL.
+- PostgreSQL runs each UPDATE statement on the newest version of the row (MVCC).
+  So of two changes to the same field at the same time, only the first succeeds.
+- If the value differs, changeField returns false.
+  The user gets the newest data, and keeps their own input to compare.
 
-Gevolg: een wijziging die daarna is teruggedraaid naar de oorspronkelijke waarde, ziet de controle
-niet.
+Consequence: the check does not see a change that was later turned back to the original value.
 
-### K9 OWE splitsen in Rubric en Planning
+### K9 Split CourseUnit into Rubric and Planning
 
-Probleem: OWE had 19 operaties.
-EVL's, rubric, lesplanning, toetsplanning, hergebruik en dekking stonden in één klasse.
-Elke wijziging in een van die taken raakt OWE (lage cohesie).
+Problem: CourseUnit had 19 operations.
+Outcome units, rubric, lesson plan, assessment plan, reuse and coverage were in one class.
+Each change in one of those tasks touches CourseUnit (low cohesion).
 
-Alternatieven:
+Alternatives:
 
-- Alles in OWE laten.
-  Dat volgt Information Expert, maar OWE wordt een god class.
-- Gegevens en gedrag scheiden: OWE houdt de lijsten, een serviceklasse maakt en controleert de
-  onderdelen.
-  Dan bewaakt OWE zijn eigen gegevens niet meer (anemic domain model), en kent de service de
-  lijsten van OWE.
+- Leave everything in CourseUnit.
+  That follows Information Expert, but CourseUnit becomes a god class.
+- Separate data and behaviour: CourseUnit keeps the lists, a service class makes and checks the
+  parts.
+  Then CourseUnit no longer guards its own data (anemic domain model), and the service knows the
+  lists of CourseUnit.
 
-Keuze: OWE splitsen naar taak, met het gedrag bij de gegevens.
+Choice: split CourseUnit by task, with the behaviour next to the data.
 
-- Rubric beheert de beoordelingsdimensies en zoekt criteria op (BR10).
-- Planning beheert de lessen en toetsmomenten en controleert de weken (BR11, BR14).
-- OWE houdt de EVL's en leeruitkomsten (BR8, BR9) en de dekking.
-- Rubric en Planning hebben elk een eigen verwijder, bevat en zoekOnderdeel, voor de eigen en
-  hergebruikte onderdelen in hun lijsten (Information Expert).
-- OWE.verwijder, bevat en zoekOnderdeel doorzoeken de leeruitkomsten van OWE, en vragen daarna
-  Rubric en Planning.
-  OWE kent de lijsten van Rubric en Planning dus niet.
-  verwijder en bevat geven bij Rubric en Planning een boolean terug.
-  Zo weet OWE of het onderdeel gevonden is, zonder de soort te testen.
-- OWE maakt Rubric en Planning en heeft er precies één van (Creator).
+- Rubric manages the dimensions and finds criteria (BR10).
+- Planning manages the lessons and assessments and checks the weeks (BR11, BR14).
+- CourseUnit keeps the outcome units and learning outcomes (BR8, BR9) and the coverage.
+- Rubric and Planning each have their own remove, contains and findPart, for the own and reused
+  parts in their lists (Information Expert).
+- CourseUnit.remove, contains and findPart search the learning outcomes of CourseUnit, and then ask
+  Rubric and Planning.
+  So CourseUnit does not know the lists of Rubric and Planning.
+  remove and contains return a boolean in Rubric and Planning.
+  So CourseUnit knows if the part was found, without testing the kind.
+- CourseUnit makes Rubric and Planning and has exactly one of each (Creator).
 
-Rubric en Planning zijn Pure Fabrication: het domeinmodel kent ze niet.
-De namen komen wel uit de casus: de rubric van een OWE en de toetsplanning.
-OWE heeft nu 10 operaties, Rubric 8 en Planning 10.
+Rubric and Planning are Pure Fabrication: the domain model does not have them.
+Their names do come from the case: the rubric of a course unit and the assessment plan.
+CourseUnit now has 10 operations, Rubric 8 and Planning 10.
 
-Gevolg: het domeinmodel heeft één associatie hergebruikt naar OWEOnderdeel.
-Het ontwerp splitst die in een lijst per soort, bij het deel dat die soort beheert.
-OWEOnderdeel.hergebruikIn kiest de lijst, zodat geen klasse de soort test (K6).
+Consequence: the domain model has one association reuses to CourseUnitPart.
+The design splits it into a list per kind, in the class that manages that kind.
+CourseUnitPart.reuseIn chooses the list, so no class tests the kind (K6).
 
-## Sequence diagrams
+## Choices for the sequence diagrams
 
-### S1 Controle bij de gegevens
+### S1 Check next to the data
 
-Probleem: waar staan de controles voor exceptional flows, zoals 4A in UC04?
+Problem: where are the checks for exceptional flows, such as 4A in UC04?
 
-Alternatief: de handler controleert alle invoer.
-Dan kent de handler de regels van het domein en wordt hij een bloated controller.
+Alternative: the handler checks all input.
+Then the handler knows the rules of the domain and becomes a bloated controller.
 
-Keuze: het object met de gegevens controleert ze (Information Expert).
-Planning controleert de week, Rubric de criteria, Toetsmoment de volgorde van start- en
-deadlineweek.
-De handler controleert alleen of er iets te doen is, zoals 2A in UC05 en UC08.
+Choice: the object with the data checks it (Information Expert).
+Planning checks the week, Rubric the criteria, Assessment the order of start and deadline week.
+The handler checks only if there is something to do, such as 2A in UC05 and UC08.
 
-### S2 Overtreding kent haar onderdelen
+### S2 Violation knows its parts
 
-Probleem: UC04 en UC11 melden alleen overtredingen van het nieuwe onderdeel (6A).
-Een regel controleert de hele OWE.
+Problem: UC04 and UC11 report only violations of the new part (6A).
+A rule checks the whole course unit.
 
-Alternatieven:
+Alternatives:
 
-- Een tweede operatie `controleer(owe, onderdeel)` op elke regel.
-  Dan heeft elke regel twee bijna gelijke operaties.
-- De handler controleert BR2 zelf.
-  Dan staat BR2 op twee plaatsen, en voor BR5 werkt het niet.
+- A second operation `check(courseUnit, part)` on each rule.
+  Then each rule has two operations that are almost the same.
+- The handler checks BR2 itself.
+  Then BR2 is in two places, and it does not work for BR5.
 
-Keuze: Overtreding kent haar onderdelen en beantwoordt `betreft(onderdeel)`.
-De handler filtert daarmee, en elke regel blijft op één plaats.
-Een criterium is geen OWEOnderdeel, dus Overtreding kent voor BR3 en BR4 ook `0..1 criterium`.
+Choice: Violation knows its parts and answers `concerns(part)`.
+The handler filters with it, and each rule stays in one place.
+A criterion is not a CourseUnitPart, so for BR3 and BR4 Violation also knows `0..1 criterion`.
 
-### S3 Kopie via toevoegen
+### S3 Copy through adding
 
-Probleem: een kopie (UC07, 3A) moet in de lijst van haar soort, en Planning controleert de week
-(BR11, BR14).
+Problem: a copy (UC07, 3A) must go into the list of its kind, and Planning checks the week (BR11,
+BR14).
 
-Alternatief: Planning of de handler vraagt de kopie en test de soort.
-Dan vervangt een switch op de soort het Polymorphism.
+Alternative: Planning or the handler asks for the copy and tests the kind.
+Then a switch on the kind replaces the Polymorphism.
 
-Keuze: `Kopieerbaar.kopieerNaar(planning)`.
-Een Les roept `planning.toevoegenLes` aan, een Toetsmoment `planning.toevoegenToetsmoment`, zonder
-criteria.
-Zo controleert Planning de week zoals bij toevoegen.
+Choice: `Copyable.copyTo(planning)`.
+A Lesson calls `planning.addLesson`, an Assessment `planning.addAssessment`, without criteria.
+So Planning checks the week, as it does when adding.

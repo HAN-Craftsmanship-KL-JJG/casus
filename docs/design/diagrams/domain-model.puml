@@ -6,75 +6,75 @@ skinparam shadowing false
 skinparam defaultFontName Helvetica
 skinparam classAttributeIconSize 0
 
-class Opleiding {
-  naam
+class Programme {
+  name
 }
-class OWE {
+class CourseUnit {
   code
-  naam
-  studiepunten
-  aantalWeken
+  name
+  credits
+  numberOfWeeks
 }
-class EVL {
-  naam
-  studiepunten
+class OutcomeUnit {
+  name
+  credits
 }
-abstract class "OWE-onderdeel" as Onderdeel {
-  gedeeld
+abstract class CourseUnitPart {
+  shared
 }
-class Leeruitkomst {
-  nummer
-  omschrijving
+class LearningOutcome {
+  number
+  description
 }
-class Beoordelingsdimensie {
-  naam
+class Dimension {
+  name
 }
-class Beoordelingscriterium {
+class Criterion {
   code
-  naam
-  weging
-  minimumscore
-  uitleg
+  name
+  weight
+  minimumScore
+  explanation
 }
-class Niveau {
+class Level {
   score
-  beschrijving
+  description
 }
-class Les {
-  naam
-  onderwijsweek
-  beschrijving
+class Lesson {
+  name
+  week
+  description
 }
-class Toetsmoment {
-  naam
-  soort
-  startweek
-  deadlineweek
+class Assessment {
+  name
+  kind
+  startWeek
+  deadlineWeek
 }
-class Documentsjabloon {
-  naam
-  soortDocument
-  onderdelen
-  volgorde
-  opmaak
+class DocumentTemplate {
+  name
+  documentKind
+  parts
+  order
+  layout
 }
 
-Opleiding "1" -- "0..*" OWE : biedt aan >
-OWE "1" -- "1..*" EVL : bestaat uit >
-EVL "1" -- "0..*" Leeruitkomst : groepeert >
-OWE "1" -- "0..*" Beoordelingsdimensie : beoordeelt met >
-Beoordelingsdimensie "1" -- "1..*" Beoordelingscriterium : bestaat uit >
-Beoordelingscriterium "1" -- "1..*" Niveau : onderscheidt >
-OWE "1" -- "0..*" Les : plant >
-OWE "1" -- "0..*" Toetsmoment : plant >
+Programme "1" -- "0..*" CourseUnit : offers >
+CourseUnit "1" -- "1..*" OutcomeUnit : consists of >
+OutcomeUnit "1" -- "0..*" LearningOutcome : groups >
+CourseUnit "1" -- "0..*" Dimension : assesses with >
+Dimension "1" -- "1..*" Criterion : consists of >
+Criterion "1" -- "1..*" Level : distinguishes >
+CourseUnit "1" -- "0..*" Lesson : plans >
+CourseUnit "1" -- "0..*" Assessment : plans >
 
-Beoordelingscriterium "0..*" -- "1..*" Leeruitkomst : toetst >
-Les "0..*" -- "0..*" Beoordelingscriterium : draagt bij aan >
-Toetsmoment "0..*" -- "0..*" Beoordelingscriterium : beoordeelt >
+Criterion "0..*" -- "1..*" LearningOutcome : tests >
+Lesson "0..*" -- "0..*" Criterion : contributes to >
+Assessment "0..*" -- "0..*" Criterion : assesses >
 
-Onderdeel <|-- Leeruitkomst
-Onderdeel <|-- Beoordelingsdimensie
-Onderdeel <|-- Les
-Onderdeel <|-- Toetsmoment
-OWE "0..*" -- "0..*" Onderdeel : hergebruikt >
+CourseUnitPart <|-- LearningOutcome
+CourseUnitPart <|-- Dimension
+CourseUnitPart <|-- Lesson
+CourseUnitPart <|-- Assessment
+CourseUnit "0..*" -- "0..*" CourseUnitPart : reuses >
 @enduml

@@ -1,25 +1,25 @@
 @startuml context-diagram
-' Contextdiagram van ICDE. Toelichting: docs/design/03-context-and-scope.md
-' Een stippellijn is een koppeling voor later, buiten het prototype.
+' Context diagram of ICDE. Explanation: docs/design/03-context-and-scope.md
+' A dotted line is a connection for later, outside the prototype.
 left to right direction
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 
-actor Onderwijsontwikkelaar as ontwikkelaar
-actor "Opleidings-\ncoördinator" as coordinator
-actor "Functioneel\nbeheerder" as beheerder
+actor "Course developer" as developer
+actor "Programme\ncoordinator" as coordinator
+actor "Functional\nadministrator" as administrator
 
 rectangle ICDE as icde
 
-actor Brightspace as brightspace <<systeem>>
-actor Osiris as osiris <<systeem>>
-actor "HAN-inlogdienst" as inlogdienst <<systeem>>
+actor Brightspace as brightspace <<system>>
+actor Osiris as osiris <<system>>
+actor "HAN login service" as login <<system>>
 
-ontwikkelaar <--> icde : OWE-gegevens /\ndocumenten,\ninconsistentiemeldingen
-coordinator <--> icde : deelverzoeken /\ndekkingsoverzichten
-beheerder --> icde : documentformaten
+developer <--> icde : course unit data /\ndocuments,\ninconsistency messages
+coordinator <--> icde : share requests /\ncoverage overviews
+administrator --> icde : document formats
 
-icde ..> brightspace : OWE-beschrijvingen
-icde ..> osiris : OWE-gegevens
-icde ..> inlogdienst : identiteit\ncontroleren
+icde ..> brightspace : course unit\ndescriptions
+icde ..> osiris : course unit data
+icde ..> login : check\nidentity
 @enduml

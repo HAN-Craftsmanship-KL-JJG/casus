@@ -1,28 +1,28 @@
 @startuml ssd-uc06-generate-document
-' System sequence diagram van UC06 Genereren document.
-' Toelichting: docs/design/06-runtime.md
+' System sequence diagram of UC06 Generate document.
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-actor ":Onderwijsontwikkelaar" as ontwikkelaar
+actor ":Course developer" as developer
 participant ":ICDE" as icde
 
-ontwikkelaar -> icde : geefSjablonen()
+developer -> icde : getTemplates()
 activate icde
-icde --> ontwikkelaar : sjablonen
+icde --> developer : templates
 deactivate icde
-ontwikkelaar -> icde : genereer(oweCode, sjabloonNaam,\nonderdelen, bestandstype)
+developer -> icde : generate(courseUnitCode, templateName,\nparts, fileType)
 activate icde
-alt OWE mist gegevens
-  icde --> ontwikkelaar : melding met ontbrekende gegevens (4A)
-else OWE heeft alle gegevens
-  icde --> ontwikkelaar : document
+alt course unit misses data
+  icde --> developer : message with the missing data (4A)
+else course unit has all data
+  icde --> developer : document
 end
 deactivate icde
-note over ontwikkelaar, icde
-  Een lege lijst onderdelen betekent:
-  alle onderdelen van het sjabloon (3A).
+note over developer, icde
+  An empty list of parts means:
+  all parts of the template (3A).
 end note
 @enduml

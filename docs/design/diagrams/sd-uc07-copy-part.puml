@@ -1,55 +1,55 @@
 @startuml sd-uc07-copy-part
-' Sequence diagram van systeemoperatie opnemenKopie (UC07, flow 3A).
-' Toelichting: docs/design/06-runtime.md
+' Sequence diagram of the system operation copyPart (UC07, flow 3A).
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-actor ":Onderwijsontwikkelaar" as ontwikkelaar
-participant ":HergebruikOnderdeel\nHandler" as handler
-participant "owes :\nOWERepository" as owes
-participant "owe : OWE" as owe
-participant "onderdeel :\nKopieerbaar" as onderdeel
+actor ":Course developer" as developer
+participant ":ReusePart\nHandler" as handler
+participant "courseUnits :\nCourseUnitRepository" as courseUnits
+participant "courseUnit : CourseUnit" as courseUnit
+participant "part :\nCopyable" as part
 participant "planning :\nPlanning" as planning
 
-ontwikkelaar -> handler : opnemenKopie(oweCode, onderdeelId)
+developer -> handler : copyPart(courseUnitCode, partId)
 activate handler
-handler -> owes : owe = zoek(oweCode)
-activate owes
-deactivate owes
-handler -> owes : onderdeel =\nzoekGedeeldOnderdeel(onderdeelId)
-activate owes
-deactivate owes
-alt onderdeel is null
-  handler --> ontwikkelaar : OngeldigeInvoerException (4A)
-else onderdeel is geen Kopieerbaar
-  handler --> ontwikkelaar : OngeldigeInvoerException
+handler -> courseUnits : courseUnit = find(courseUnitCode)
+activate courseUnits
+deactivate courseUnits
+handler -> courseUnits : part =\nfindSharedPart(partId)
+activate courseUnits
+deactivate courseUnits
+alt part is null
+  handler --> developer : InvalidInputException (4A)
+else part is not Copyable
+  handler --> developer : InvalidInputException
 else
-  handler -> owe : planning = geefPlanning()
-  activate owe
-  deactivate owe
-  handler -> onderdeel : kopie = kopieerNaar(planning)
-  activate onderdeel
-  note right of onderdeel
-    Polymorfe message.
-    Hier een Les. Een Toetsmoment
-    roept toevoegenToetsmoment aan.
+  handler -> courseUnit : planning = getPlanning()
+  activate courseUnit
+  deactivate courseUnit
+  handler -> part : copy = copyTo(planning)
+  activate part
+  note right of part
+    Polymorphic message.
+    Here a Lesson. An Assessment
+    calls addAssessment.
   end note
-  onderdeel -> planning : kopie = toevoegenLes(naam,\nonderwijsweek, beschrijving, [])
+  part -> planning : copy = addLesson(name,\nweek, description, [])
   activate planning
-  planning -> planning : controleerWeek(onderwijsweek)
+  planning -> planning : checkWeek(week)
   deactivate planning
-  deactivate onderdeel
-  handler -> owes : bewaar(owe)
-  activate owes
-  deactivate owes
+  deactivate part
+  handler -> courseUnits : save(courseUnit)
+  activate courseUnits
+  deactivate courseUnits
 end
 deactivate handler
-note over onderdeel, planning
-  De kopie heeft geen criteria:
-  die horen bij de andere OWE [BR11, BR14].
-  Ligt de week buiten de looptijd, dan gooit
-  controleerWeek een OngeldigeInvoerException (3A2A).
+note over part, planning
+  The copy has no criteria:
+  those belong to the other course unit [BR11, BR14].
+  If the week is outside the duration,
+  checkWeek throws an InvalidInputException (3A2A).
 end note
 @enduml

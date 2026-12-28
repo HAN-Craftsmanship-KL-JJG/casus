@@ -1,28 +1,28 @@
 @startuml ssd-uc07-reuse-part
-' System sequence diagram van UC07 Hergebruiken gedeeld onderdeel.
-' Toelichting: docs/design/06-runtime.md
+' System sequence diagram of UC07 Reuse shared part.
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-actor ":Onderwijsontwikkelaar" as ontwikkelaar
+actor ":Course developer" as developer
 participant ":ICDE" as icde
 
-ontwikkelaar -> icde : geefGedeeldeOnderdelen(oweCode)
+developer -> icde : getSharedParts(courseUnitCode)
 activate icde
-icde --> ontwikkelaar : gedeelde onderdelen
+icde --> developer : shared parts
 deactivate icde
-alt verwijzing
-  ontwikkelaar -> icde : opnemenOnderdeel(oweCode, onderdeelId)
-else kopie (3A)
-  ontwikkelaar -> icde : opnemenKopie(oweCode, onderdeelId)
+alt reference
+  developer -> icde : reusePart(courseUnitCode, partId)
+else copy (3A)
+  developer -> icde : copyPart(courseUnitCode, partId)
 end
 activate icde
-alt origineel verwijderd
-  icde --> ontwikkelaar : melding: onderdeel bestaat niet meer (4A)
+alt original removed
+  icde --> developer : message: the part no longer exists (4A)
 else
-  icde --> ontwikkelaar : onderdeel opgenomen
+  icde --> developer : part included
 end
 deactivate icde
 @enduml

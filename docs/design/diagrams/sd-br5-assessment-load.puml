@@ -1,43 +1,43 @@
 @startuml sd-br5-assessment-load
-' Sequence diagram van ToetsdrukRegel.controleer (BR5).
-' Toelichting: docs/design/06-runtime.md
+' Sequence diagram of AssessmentLoadRule.check (BR5).
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-participant ":ToetsdrukRegel" as regel
-participant "owe : OWE" as owe
+participant ":AssessmentLoadRule" as rule
+participant "courseUnit : CourseUnit" as courseUnit
 participant "planning :\nPlanning" as planning
-participant "toetsmomenten[j] :\nToetsmoment" as toetsmoment
-participant "o : Overtreding" as overtreding
+participant "assessments[j] :\nAssessment" as assessment
+participant "v : Violation" as violation
 
-[-> regel : overtredingen = controleer(owe)
-activate regel
-regel -> owe : planning = geefPlanning()
-activate owe
-deactivate owe
-regel -> planning : weken = geefAantalWeken()
+[-> rule : violations = check(courseUnit)
+activate rule
+rule -> courseUnit : planning = getPlanning()
+activate courseUnit
+deactivate courseUnit
+rule -> planning : weeks = getNumberOfWeeks()
 activate planning
 deactivate planning
-regel -> planning : toetsmomenten = geefToetsmomenten()
+rule -> planning : assessments = getAssessments()
 activate planning
 deactivate planning
-loop week = 1 tot en met weken
-  loop voor elk toetsmoment
-    regel -> toetsmoment : loopt = omvat(week)
-    activate toetsmoment
-    deactivate toetsmoment
+loop week = 1 to weeks
+  loop for each assessment
+    rule -> assessment : running = includes(week)
+    activate assessment
+    deactivate assessment
   end
-  opt aantal lopende toetsmomenten > maximum
-    create overtreding
-    regel -> overtreding : create("BR5", melding met week, lopend)
+  opt number of running assessments > maximum
+    create violation
+    rule -> violation : create("BR5", message with week, running)
   end
 end
-[<-- regel : overtredingen
-deactivate regel
-note over regel, toetsmoment
-  lopend: de toetsmomenten waarvoor
-  omvat(week) true gaf.
+[<-- rule : violations
+deactivate rule
+note over rule, assessment
+  running: the assessments for which
+  includes(week) gave true.
 end note
 @enduml

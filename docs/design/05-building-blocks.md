@@ -1,290 +1,292 @@
-# Bouwstenen
+# Building blocks
 
-Dit hoofdstuk beschrijft de modulestructuur van ICDE in drie niveaus.
-Niveau 1 verdeelt ICDE in programma's, elk op een eigen server.
-Niveau 2 verdeelt de applicatieserver in lagen.
-Niveau 3 werkt de lagen applicatie en domein uit als klassendiagram.
-De keuzes A1 tot en met A5 in het hoofdstuk [Ontwerpkeuzes](09-design-choices.md#ontwerpkeuzes)
-onderbouwen de structuur.
+This chapter describes the module structure of ICDE in three levels.
+Level 1 divides ICDE into programs, each on its own server.
+Level 2 divides the application server into layers.
+Level 3 works out the layers application and domain as a class diagram.
+The choices A1 to A5 in the chapter [Design choices](09-design-choices.md#design-choices) give the
+reasons for the structure.
 
-## Niveau 1: programma's
+## Level 1: programs
 
-Het component diagram toont de programma's en de interfaces ertussen.
+The component diagram shows the programs and the interfaces between them.
 
-![Component diagram van ICDE](diagrams/component-diagram.svg)
+![Component diagram of ICDE](diagrams/component-diagram.svg)
 
-Motivatie: ICDE is verdeeld naar taak.
-Elk programma heeft één taak uit de tabel, en praat met de andere alleen via de getekende
+Motivation: ICDE is divided by task.
+Each program has one task from the table, and talks to the others only through the drawn
 interfaces.
-Twee grenzen zijn een keuze: de regels op een eigen applicatieserver (A1), en het maken van
-bestanden op een eigen documentserver (A2).
-Die keuzes geven de alternatieven.
+Two borders are a choice: the rules on their own application server (A1), and making files on
+their own document server (A2).
+Those choices give the alternatives.
 
-| Programma | Taak | Interface die het aanbiedt |
+| Program | Task | Interface that it offers |
 | --- | --- | --- |
-| Gebruikersinterface | Toont de schermen en stuurt de systeemoperaties | Geen |
-| Applicatieserver | Voert de use cases en de bedrijfsregels uit | REST API, met JSON |
-| Documentserver | Maakt van inhoud en opmaak een PDF- of Word-bestand | Omzetten: `POST /convert/{format}` |
-| Database | Bewaart de gegevens | SQL |
+| User interface | Shows the screens and sends the system operations | None |
+| Application server | Performs the use cases and the business rules | REST API, with JSON |
+| Document server | Makes a PDF or Word file from content and layout | Convert: `POST /convert/{format}` |
+| Database | Stores the data | SQL |
 
-Een webserver met Caddy levert de gebruikersinterface aan de browser.
-Hij stuurt elk verzoek naar `/api` door naar de applicatieserver, en voegt zelf geen logica toe.
+A web server with Caddy serves the user interface to the browser.
+It passes each request for `/api` on to the application server, and adds no logic of its own.
 
-Communicatieregels:
+Communication rules:
 
-- De gebruikersinterface praat alleen met de REST API (A1).
-- Alleen de applicatieserver praat met de database en de documentserver.
-- De documentserver bewaart niets en roept niemand aan (A2).
-- Elke aanroep gaat van links naar rechts in het diagram.
-  Geen programma roept een programma links van zich aan.
+- The user interface talks only to the REST API (A1).
+- Only the application server talks to the database and the document server.
+- The document server stores nothing and calls no one (A2).
+- Each call goes from left to right in the diagram.
+  No program calls a program on its left.
 
-## Niveau 2: lagen van de applicatieserver
+## Level 2: layers of the application server
 
-Het package diagram toont de lagen van de applicatieserver.
-Een laag is een map in `api/src/` en een library in de build.
+The package diagram shows the layers of the application server.
+A layer is a folder in `api/src/` and a library in the build.
 
-![Package diagram van de applicatieserver](diagrams/package-diagram.svg)
+![Package diagram of the application server](diagrams/package-diagram.svg)
 
-| Laag | Taak | Mag gebruiken |
+| Layer | Task | May use |
 | --- | --- | --- |
-| `rest` | Zet HTTP en JSON om in een aanroep van een handler | `applicatie`, `domein`, Drogon, JsonCpp |
-| `applicatie` | Een handler per use case, met de systeemoperaties | `domein` |
-| `domein` | Domeinklassen, regels, interfaces van repositories en Documentomzetter | Niets |
-| `datalaag` | Implementeert de interfaces met PostgreSQL en de documentserver | `domein`, Drogon |
-| `main` | Maakt de objecten en verbindt ze bij de start | Alle lagen |
+| `rest` | Turns HTTP and JSON into a call of a handler | `application`, `domain`, Drogon, JsonCpp |
+| `application` | A handler per use case, with the system operations | `domain` |
+| `domain` | Domain classes, rules, interfaces of repositories and DocumentConverter | Nothing |
+| `data` | Implements the interfaces with PostgreSQL and the document server | `domain`, Drogon |
+| `main` | Makes the objects and connects them at the start | All layers |
 
-### Communicatieregels
+### Communication rules
 
-- Een laag gebruikt alleen de lagen in de tabel.
-  Er is geen cyclus tussen de lagen.
-- Het domein kent geen andere laag en geen library.
-  Het is dus zonder database en zonder netwerk te testen.
-- Het domein bevat de interfaces van de repositories en van Documentomzetter.
-  De datalaag implementeert ze (Dependency Inversion Principle).
-  Daarom wijst de pijl van de datalaag naar het domein, en niet andersom.
-- Een endpoint in `rest` roept een handler aan, nooit een repository.
-  Het leest de domeinobjecten die de handler teruggeeft, en zet ze om in JSON (A5).
-- Alleen de datalaag stuurt SQL naar de database en roept de documentserver aan.
-- Alleen `main` kent zowel `rest` als `datalaag`.
-  Het maakt de repositories en geeft ze aan de handlers (Dependency Injection).
+- A layer uses only the layers in the table.
+  There is no cycle between the layers.
+- The domain knows no other layer and no library.
+  So it can be tested without a database and without a network.
+- The domain contains the interfaces of the repositories and of DocumentConverter.
+  The data layer implements them (Dependency Inversion Principle).
+  That is why the arrow points from the data layer to the domain, and not the other way round.
+- An endpoint in `rest` calls a handler, never a repository.
+  It reads the domain objects that the handler returns, and turns them into JSON (A5).
+- Only the data layer sends SQL to the database and calls the document server.
+- Only `main` knows both `rest` and `data`.
+  It makes the repositories and gives them to the handlers (Dependency Injection).
 
-### Wat over een grens gaat
+### What crosses a border
 
-| Grens | Vorm |
+| Border | Form |
 | --- | --- |
-| Gebruikersinterface en `rest` | JSON over HTTP |
-| `rest` en `applicatie` | Strings, getallen en lijsten als parameters, domeinobjecten als resultaat |
-| `applicatie` en `domein` | Domeinobjecten |
-| `datalaag` en database | SQL met parameters, rijen terug |
-| `datalaag` en documentserver | Inhoud en opmaak over HTTP, het bestand terug |
+| User interface and `rest` | JSON over HTTP |
+| `rest` and `application` | Strings, numbers and lists as parameters, domain objects as result |
+| `application` and `domain` | Domain objects |
+| `data` and database | SQL with parameters, rows back |
+| `data` and document server | Content and layout over HTTP, the file back |
 
-JSON komt alleen in `rest` voor.
-Een ander dataformaat wijzigt dus alleen `rest`.
-SQL komt alleen in de datalaag voor.
-Een andere database wijzigt dus alleen de datalaag.
+JSON exists only in `rest`.
+So another data format changes only `rest`.
+SQL exists only in the data layer.
+So another database changes only the data layer.
 
-### Hoe de build de regels controleert
+### How the build checks the rules
 
-Elke laag is een eigen CMake-library.
-Een library ziet alleen de headers van de lagen die ze mag gebruiken.
-Een verboden include stopt de build dus, zoals deze include in de applicatielaag:
+Each layer is its own CMake library.
+A library sees only the headers of the layers that it may use.
+So a forbidden include stops the build, such as this include in the application layer:
 
 ```text
-src/applicatie/OpvragenDekkingHandler.cpp:2:10: fatal error: 'PostgresOpleidingRepository.hpp' file not found
+src/application/ViewCoverageHandler.cpp:2:10: fatal error: 'PostgresProgrammeRepository.hpp' file not found
 ```
 
-De build stopt ook als het domein of de applicatielaag een library linkt.
-Twee regels kan de build niet controleren, omdat `rest` de headers van het domein ziet:
-een endpoint roept geen repository aan, en stuurt geen SQL.
-Een review controleert die twee.
+The build also stops when the domain or the application layer links a library.
+The build cannot check two rules, because `rest` sees the headers of the domain:
+an endpoint calls no repository, and sends no SQL.
+A review checks those two.
 
-### Patterns per laag
+### Patterns per layer
 
-De lagen volgen het Layers pattern met de drie lagen van Fowler.
-`rest` is de presentatielaag van de server, `applicatie` en `domein` vormen de domeinlaag, en
-`datalaag` is de data source layer.
-Per laag gebruikt ICDE deze patterns uit Patterns of Enterprise Application Architecture (PoEAA):
+The layers follow the Layers pattern with the three layers of Fowler.
+`rest` is the presentation layer of the server, `application` and `domain` form the domain layer,
+and `data` is the data source layer.
+Each layer of ICDE uses these patterns from Patterns of Enterprise Application Architecture
+(PoEAA):
 
-| Laag | Pattern | Waar | Waarom |
+| Layer | Pattern | Where | Why |
 | --- | --- | --- | --- |
-| `rest` | Remote Facade | Een endpoint per systeemoperatie | Eén netwerkaanroep per stap van de gebruiker, niet één per domeinobject |
-| `rest` | Data Transfer Object | Het JSON-bericht van een endpoint | De gebruikersinterface krijgt alleen de gegevens, niet de domeinobjecten |
-| `applicatie` | Service Layer | De handlers | Eén ingang per use case, die de domeinobjecten en repositories aanstuurt |
-| `domein` | Domain Model | De domeinklassen | Regels zoals BR5 en hergebruik (K6) vragen om objecten met gedrag en polymorfie |
-| `domein` | Separated Interface | De interfaces van de repositories en Documentomzetter | Het domein kent de implementatie niet |
-| `datalaag` | Repository | De Postgres-repositories | Het domein vraagt objecten op zonder SQL te kennen (K2) |
-| `datalaag` | Data Mapper | De Postgres-repositories | Ze zetten rijen om in domeinobjecten, en die blijven vrij van SQL |
-| `datalaag` | Gateway | HttpDocumentomzetter | Eén klasse kent het HTTP-verzoek aan de documentserver |
-| `datalaag` | Optimistic Offline Lock | OWERepository.wijzigVeld | Twee gebruikers kunnen tegelijk werken zonder vergrendeling (K8) |
+| `rest` | Remote Facade | An endpoint per system operation | One network call per step of the user, not one per domain object |
+| `rest` | Data Transfer Object | The JSON message of an endpoint | The user interface gets only the data, not the domain objects |
+| `application` | Service Layer | The handlers | One entry per use case, which directs the domain objects and repositories |
+| `domain` | Domain Model | The domain classes | Rules such as BR5 and reuse (K6) need objects with behaviour and polymorphism |
+| `domain` | Separated Interface | The interfaces of the repositories and DocumentConverter | The domain does not know the implementation |
+| `data` | Repository | The Postgres repositories | The domain asks for objects without knowing SQL (K2) |
+| `data` | Data Mapper | The Postgres repositories | They turn rows into domain objects, and those stay free of SQL |
+| `data` | Gateway | HttpDocumentConverter | One class knows the HTTP request to the document server |
+| `data` | Optimistic Offline Lock | CourseUnitRepository.changeField | Two users can work at the same time without locking (K8) |
 
-Een handler hoort volgens Larman ook bij het GRASP-pattern Controller (K1).
+According to Larman, a handler also belongs to the GRASP pattern Controller (K1).
 
-Niet gebruikt:
+Not used:
 
-- Transaction Script en Active Record.
-  Beide zetten de regels of de SQL bij elkaar, en dan is het domein niet zonder database te
-  testen (A1).
-- Identity Map, Unit of Work en Lazy Load.
-  Een verzoek laadt één OWE, wijzigt die en bewaart haar.
-  Bij het aantal gebruikers van ICDE is een cache of uitgesteld laden niet nodig.
-- De web presentation patterns, zoals Page Controller en Template View.
-  Die maken HTML op de server, en ICDE maakt de schermen in de browser met React.
+- Transaction Script and Active Record.
+  Both put the rules or the SQL together, and then the domain cannot be tested without a database
+  (A1).
+- Identity Map, Unit of Work and Lazy Load.
+  A request loads one course unit, changes it and saves it.
+  With the number of users of ICDE, a cache or delayed loading is not needed.
+- The web presentation patterns, such as Page Controller and Template View.
+  They make HTML on the server, and ICDE makes the screens in the browser with React.
 
-### Gebruikersinterface en documentserver
+### User interface and document server
 
-De gebruikersinterface en de documentserver hebben geen lagen.
-De gebruikersinterface toont gegevens en heeft geen eigen regels.
-De documentserver is één endpoint dat Pandoc of Typst start.
-Een indeling in lagen voegt bij deze twee programma's alleen bestanden toe.
+The user interface and the document server have no layers.
+The user interface shows data and has no rules of its own.
+The document server is one endpoint that starts Pandoc or Typst.
+For these two programs, a division into layers only adds files.
 
-## Niveau 3: klassen van applicatie en domein
+## Level 3: classes of application and domain
 
-Niveau 3 werkt de lagen applicatie en domein uit als design class diagram (DCD).
+Level 3 works out the layers application and domain as a design class diagram (DCD).
 
-### Aanpak
+### Approach of the class diagram
 
-Een associatie heeft geen naam.
-Multipliciteit en rolnaam staan alleen aan de doelkant (Larman 7.4).
-De systeemoperaties komen uit de
+An association has no name.
+Multiplicity and role name are only at the target side (Larman 7.4).
+The system operations come from the
 [system sequence diagrams](06-runtime.md#system-sequence-diagrams).
-De GRASP-patterns verdelen de verantwoordelijkheden, en de sequence diagrams controleren het
-ontwerp.
+The GRASP patterns divide the responsibilities, and the sequence diagrams check the design.
 
-### Klassendiagrammen
+### Class diagrams
 
-Het ontwerp staat in zes diagrammen, zodat elk diagram leesbaar blijft.
-Elke klasse staat in één diagram volledig, met attributen en operaties.
-In een ander diagram staat ze alleen met haar naam.
-Elke parameter van een operatie staat op een eigen regel.
+The design is in six diagrams, so each diagram stays readable.
+Each class is complete in one diagram, with attributes and operations.
+In another diagram it has only its name.
+Each parameter of an operation is on its own line.
 
-De kleur van een klasse toont in welk diagram ze volledig staat.
-Een klasse heeft in elk diagram dezelfde kleur.
+The colour of a class shows in which diagram it is complete.
+A class has the same colour in each diagram.
 
-| Kleur | Diagram waarin de klasse volledig staat |
+| Colour | Diagram in which the class is complete |
 | --- | --- |
-| Blauw | OWE en documentsjabloon |
-| Groen | Rubric |
-| Geel | Planning |
-| Oranje | OWEOnderdeel en hergebruik |
-| Paars | Consistentieregels en dekking |
-| Grijs | Handlers en repositories |
+| Blue | CourseUnit and DocumentTemplate |
+| Green | Rubric |
+| Yellow | Planning |
+| Orange | CourseUnitPart and reuse |
+| Purple | Consistency rules and coverage |
+| Grey | Handlers and repositories |
 
-Soms lopen twee pijlen van dezelfde klasse naar dezelfde klasse, zoals van Planning naar Les.
-Dat zijn twee associaties, elk met een eigen rolnaam.
-De ene pijl wijst naar de eigen onderdelen van de OWE, zoals `lessen`.
-De andere pijl wijst naar de onderdelen die de OWE hergebruikt van een andere OWE, zoals
-`hergebruikteLessen` (K6).
-Een hergebruikt onderdeel is hetzelfde object als bij de OWE van herkomst, geen kopie (BR6).
-Alleen de OWE van herkomst wijzigt het (BR7), dus het ontwerp houdt de twee lijsten apart.
-Dit geldt voor OWE en Leeruitkomst, Rubric en Beoordelingsdimensie, en Planning met Les en
-Toetsmoment.
+Sometimes two arrows go from the same class to the same class, such as from Planning to Lesson.
+Those are two associations, each with its own role name.
+One arrow points to the own parts of the course unit, such as `lessons`.
+The other arrow points to the parts that the course unit reuses from another course unit, such as
+`reusedLessons` (K6).
+A reused part is the same object as in the course unit of origin, not a copy (BR6).
+Only the course unit of origin changes it (BR7), so the design keeps the two lists apart.
+This holds for CourseUnit and LearningOutcome, Rubric and Dimension, and Planning with Lesson and
+Assessment.
 
-#### OWE en documentsjabloon
+#### CourseUnit and DocumentTemplate
 
-OWE heeft de EVL's en leeruitkomsten, en één Rubric en één Planning (K9).
+CourseUnit has the outcome units and learning outcomes, and one Rubric and one Planning (K9).
 
-![OWE en documentsjabloon van ICDE](diagrams/class-diagram-course-unit.svg)
+![CourseUnit and DocumentTemplate of ICDE](diagrams/class-diagram-course-unit.svg)
 
 #### Rubric
 
-![Rubric van ICDE](diagrams/class-diagram-rubric.svg)
+![Rubric of ICDE](diagrams/class-diagram-rubric.svg)
 
 #### Planning
 
-![Planning van ICDE](diagrams/class-diagram-planning.svg)
+![Planning of ICDE](diagrams/class-diagram-planning.svg)
 
-#### OWEOnderdeel en hergebruik
+#### CourseUnitPart and reuse
 
-Leeruitkomst, Beoordelingsdimensie, Les en Toetsmoment zijn een OWEOnderdeel.
-Alleen Les en Toetsmoment zijn Kopieerbaar (K6).
+LearningOutcome, Dimension, Lesson and Assessment are a CourseUnitPart.
+Only Lesson and Assessment are Copyable (K6).
 
-![OWEOnderdeel en hergebruik van ICDE](diagrams/class-diagram-part.svg)
+![CourseUnitPart and reuse of ICDE](diagrams/class-diagram-part.svg)
 
-#### Consistentieregels en dekking
+#### Consistency rules and coverage
 
-![Consistentieregels en dekking van ICDE](diagrams/class-diagram-consistency.svg)
+![Consistency rules and coverage of ICDE](diagrams/class-diagram-consistency.svg)
 
-#### Handlers en repositories
+#### Handlers and repositories
 
-![Handlers en repositories van ICDE](diagrams/class-diagram-handlers.svg)
+![Handlers and repositories of ICDE](diagrams/class-diagram-handlers.svg)
 
-### Van domeinmodel naar ontwerp
+### From domain model to design
 
-De elf concepten zijn elf klassen met dezelfde naam, zonder streepje: OWEOnderdeel.
-Net als het domeinmodel gebruikt het klassendiagram geen compositie.
-OWEOnderdeel krijgt een id (UUID), waarmee UC07 en UC09 een onderdeel aanwijzen.
-Rubric en Planning zijn ontwerpklassen zonder concept in het domeinmodel (K9).
-Het attribuut aantalWeken van OWE staat in Planning, omdat alleen de planning de looptijd gebruikt.
+The eleven concepts are eleven classes with the same name.
+Like the domain model, the class diagram uses no composition.
+CourseUnitPart gets an id (UUID), which UC07 and UC09 use to point to a part.
+Rubric and Planning are design classes without a concept in the domain model (K9).
+The attribute numberOfWeeks of CourseUnit is in Planning, because only the planning uses the
+duration.
 
-Elke associatie is navigeerbaar in één richting, van eigenaar naar onderdeel en van les of
-toetsmoment naar criterium, zonder cyclus (Low Coupling).
-Een vraag in de andere richting gaat naar een klasse met overzicht, zoals Planning voor de lessen
-bij een criterium en OWERepository.wordtHergebruikt voor BR13.
+Each association can be navigated in one direction, from owner to part and from lesson or
+assessment to criterion, without a cycle (Low Coupling).
+A question in the other direction goes to a class with the overview, such as Planning for the
+lessons of a criterion and CourseUnitRepository.isReused for BR13.
 
-### Traceerbaarheid
+### Traceability
 
 #### Per use case
 
-| Use case | Handler | Klassen en operaties |
+| Use case | Handler | Classes and operations |
 | --- | --- | --- |
-| UC01 | BeheerOWEHandler | Opleiding.maakOWE, OWE.toevoegenEVL, OWE.verwijderEVL |
-| UC02 | BeheerOWEHandler | OWE.toevoegenLeeruitkomst, EVL.toevoegenLeeruitkomst |
-| UC03 | BeheerRubricHandler | Rubric.toevoegenDimensie, Beoordelingsdimensie.toevoegenCriterium |
-| UC04 | BeheerPlanningHandler | Rubric.zoekCriteria, Planning.toevoegenLes, LesDraagtBijRegel |
-| UC05 | ControleerConsistentieHandler | Consistentieregel met vijf regels, Overtreding |
-| UC06 | GenereerDocumentHandler | Documentsjabloon.maakInhoud, Documentomzetter.zetOm |
-| UC07 | HergebruikOnderdeelHandler | OWE.bevat, OWEOnderdeel.hergebruikIn, kopieerNaar |
-| UC08 | OpvragenDekkingHandler | Opleiding.bepaalDekking, OWE.bepaalDekking, Dekking.voegToe |
-| UC09 | DeelOnderdeelHandler | OWEOnderdeel.deel |
-| UC10 | BeheerDocumentsjabloonHandler | Documentsjabloon |
-| UC11 | BeheerPlanningHandler | Planning.toevoegenToetsmoment, ToetsdrukRegel |
+| UC01 | ManageCourseUnitHandler | Programme.createCourseUnit, CourseUnit.addOutcomeUnit, CourseUnit.removeOutcomeUnit |
+| UC02 | ManageCourseUnitHandler | CourseUnit.addLearningOutcome, OutcomeUnit.addLearningOutcome |
+| UC03 | ManageRubricHandler | Rubric.addDimension, Dimension.addCriterion |
+| UC04 | ManagePlanningHandler | Rubric.findCriteria, Planning.addLesson, LessonContributesRule |
+| UC05 | CheckConsistencyHandler | ConsistencyRule with five rules, Violation |
+| UC06 | GenerateDocumentHandler | DocumentTemplate.createContent, DocumentConverter.convert |
+| UC07 | ReusePartHandler | CourseUnit.contains, CourseUnitPart.reuseIn, copyTo |
+| UC08 | ViewCoverageHandler | Programme.determineCoverage, CourseUnit.determineCoverage, Coverage.merge |
+| UC09 | SharePartHandler | CourseUnitPart.share |
+| UC10 | ManageDocumentTemplateHandler | DocumentTemplate |
+| UC11 | ManagePlanningHandler | Planning.addAssessment, AssessmentLoadRule |
 
-De namen van de use cases staan in het
-[overzicht use cases](01-introduction-and-goals.md#overzicht-use-cases).
+The names of the use cases are in the
+[overview of the use cases](01-introduction-and-goals.md#overview-of-the-use-cases).
 
-Verwijderen gaat zo:
+Removing works like this:
 
-- Een leeruitkomst, dimensie, les of toetsmoment: BeheerOWEHandler.verwijderOnderdeel en
-  OWE.verwijder.
-  Eén operatie is genoeg, omdat het allemaal een OWEOnderdeel is.
-  OWE geeft de vraag door aan Rubric en Planning (K9).
-- Een criterium is geen OWEOnderdeel: BeheerRubricHandler.verwijderCriterium en
-  Beoordelingsdimensie.verwijderCriterium.
-- Een EVL is geen OWEOnderdeel: BeheerOWEHandler.verwijderEVL en OWE.verwijderEVL.
-- Een OWE: BeheerOWEHandler.verwijderOWE en OWERepository.verwijder.
+- A learning outcome, dimension, lesson or assessment: ManageCourseUnitHandler.removePart and
+  CourseUnit.remove.
+  One operation is enough, because each of them is a CourseUnitPart.
+  CourseUnit passes the question on to Rubric and Planning (K9).
+- A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion and
+  Dimension.removeCriterion.
+- An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit and
+  CourseUnit.removeOutcomeUnit.
+- A course unit: ManageCourseUnitHandler.removeCourseUnit and CourseUnitRepository.remove.
 
-#### Per bedrijfsregel
+#### Per business rule
 
-Per regel de klasse die de regel controleert, en het sequence diagram (SD) dat de regel toont.
-De regels zonder SD horen bij CRUD use cases, zie de
-[aanpak van de sequence diagrams](06-runtime.md#aanpak).
+For each rule, the class that checks it, and the sequence diagram (SD) that shows it.
+The rules without an SD belong to CRUD use cases, see the
+[approach of the sequence diagrams](06-runtime.md#approach-of-the-sequence-diagrams).
 
-| Regel | Klasse en operatie | SD |
+| Rule | Class and operation | SD |
 | --- | --- | --- |
-| BR1 | LeeruitkomstGetoetstRegel, met Beoordelingscriterium.toetst | BR1 |
-| BR2 | LesDraagtBijRegel, met Les.heeftCriteria | controleer, toevoegenLes |
-| BR3 | CriteriumHeeftLesRegel, met Les.dekt | controleer |
-| BR4 | CriteriumBeoordeeldRegel, met Toetsmoment.beoordeelt | controleer |
-| BR5 | ToetsdrukRegel, met Toetsmoment.omvat | BR5, toevoegenToetsmoment |
-| BR6 | OWEOnderdeel.hergebruikIn bewaart een verwijzing, geen kopie | opnemenOnderdeel |
-| BR7 | Alleen de OWE die het onderdeel in de eigen lijsten heeft, wijzigt het | - |
-| BR8 | Opleiding.maakOWE met de eerste EVL, OWE.verwijderEVL, OWERepository.zoek | - |
-| BR9 | EVL.toevoegenLeeruitkomst, met OWE voor een uniek nummer | - |
-| BR10 | Rubric.toevoegenDimensie, Beoordelingsdimensie.toevoegenCriterium, verwijderCriterium | - |
-| BR11 | Planning.toevoegenLes, controleerWeek, Rubric.zoekCriteria | toevoegenLes, opnemenKopie |
-| BR12 | BeheerDocumentsjabloonHandler, met DocumentsjabloonRepository.zoek | - |
-| BR13 | verwijderOnderdeel, verwijderCriterium, verwijderOWE, OWERepository.wordtHergebruikt | - |
-| BR14 | Planning.toevoegenToetsmoment, controleerWeek, Rubric.zoekCriteria | toevoegenToetsmoment |
+| BR1 | LearningOutcomeTestedRule, with Criterion.tests | BR1 |
+| BR2 | LessonContributesRule, with Lesson.hasCriteria | check, addLesson |
+| BR3 | CriterionHasLessonRule, with Lesson.covers | check |
+| BR4 | CriterionAssessedRule, with Assessment.assesses | check |
+| BR5 | AssessmentLoadRule, with Assessment.includes | BR5, addAssessment |
+| BR6 | CourseUnitPart.reuseIn keeps a reference, not a copy | reusePart |
+| BR7 | Only the CourseUnit that has the part in its own lists changes it | - |
+| BR8 | Programme.createCourseUnit with the first outcome unit, CourseUnit.removeOutcomeUnit, CourseUnitRepository.find | - |
+| BR9 | OutcomeUnit.addLearningOutcome, with CourseUnit for a unique number | - |
+| BR10 | Rubric.addDimension, Dimension.addCriterion, removeCriterion | - |
+| BR11 | Planning.addLesson, checkWeek, Rubric.findCriteria | addLesson, copyPart |
+| BR12 | ManageDocumentTemplateHandler, with DocumentTemplateRepository.find | - |
+| BR13 | removePart, removeCriterion, removeCourseUnit, CourseUnitRepository.isReused | - |
+| BR14 | Planning.addAssessment, checkWeek, Rubric.findCriteria | addAssessment |
 
-### Wat niet in de diagrammen staat
+### What the diagrams leave out
 
-- Getters en setters, omdat ze weinig informatie toevoegen (Larman 7.6).
-- Constructors, omdat de maak-operaties al tonen wie wat maakt (K7).
-- Wijzigen en bekijken bij de CRUD use cases.
-  Een handler controleert een nieuwe waarde met dezelfde regels als bij toevoegen.
-  Daarna wijzigt hij één veld met OWERepository.wijzigVeld (K8).
-  Het objectId is de UUID waaronder de datalaag het object bewaart.
-- Foutmeldingen: een validatieregel of exceptional flow gooit een OngeldigeInvoerException,
-  zoals flow 2A van UC05 en flow 4A van UC04, UC06, UC07 en UC11.
-- De gebruikersinterface en de implementatie van de repositories en van Documentomzetter.
-  Die staan in [niveau 2](05-building-blocks.md#niveau-2-lagen-van-de-applicatieserver).
+- Getters and setters, because they add little information (Larman 7.6).
+- Constructors, because the create and add operations already show who makes what (K7).
+- Changing and viewing in the CRUD use cases.
+  A handler checks a new value with the same rules as when adding.
+  Then it changes one field with CourseUnitRepository.changeField (K8).
+  The objectId is the UUID under which the data layer stores the object.
+- Error messages: a validation rule or exceptional flow throws an InvalidInputException, such as
+  flow 2A of UC05 and flow 4A of UC04, UC06, UC07 and UC11.
+- The user interface and the implementation of the repositories and of DocumentConverter.
+  They are in [level 2](05-building-blocks.md#level-2-layers-of-the-application-server).

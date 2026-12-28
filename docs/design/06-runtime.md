@@ -1,106 +1,107 @@
 # Runtime
 
-Dit hoofdstuk toont hoe de klassen samenwerken tijdens een use case, en controleert zo het
-klassendiagram van [niveau 3](05-building-blocks.md#niveau-3-klassen-van-applicatie-en-domein).
+This chapter shows how the classes work together during a use case, and in this way checks the
+class diagram of [level 3](05-building-blocks.md#level-3-classes-of-application-and-domain).
 
-## Aanpak
+## Approach of the sequence diagrams
 
-De diagrammen dekken de use cases met logica: UC05 tot en met UC08, en het toevoegen bij UC04 en
-UC11.
-Een system sequence diagram (SSD) per use case levert de systeemoperaties.
-Een sequence diagram (SD) per systeemoperatie toont hoe de handler het werk verdeelt.
-Een systeemoperatie die alleen gegevens ophaalt, krijgt geen SD.
+The diagrams cover the use cases with logic: UC05 to UC08, and adding for UC04 and UC11.
+A system sequence diagram (SSD) per use case gives the system operations.
+A sequence diagram (SD) per system operation shows how the handler divides the work.
+A system operation that only gets data has no SD.
 
-De actor roept de handler direct aan, zonder gebruikersinterface.
-Een exception is een stippellijn `OngeldigeInvoerException` met de flow uit de use case, zoals
+The actor calls the handler directly, without a user interface.
+An exception is a dotted line `InvalidInputException` with the flow from the use case, such as
 (2A).
-De SD's gebruiken getters en constructors (`create`) die het klassendiagram weglaat.
+The SDs use getters and constructors (`create`) that the class diagram leaves out.
 
 ## System sequence diagrams
 
-UC04 en UC11 hebben geen SSD: stap 2 is `geefCriteria`, stap 3 tot en met 6 de toevoegoperatie.
+UC04 and UC11 have no SSD: step 2 is `getCriteria`, steps 3 to 6 are the add operation.
 
-![SSD UC05 Controleren consistentie OWE](diagrams/ssd-uc05-check-consistency.svg)
+![SSD UC05 Check consistency of course unit](diagrams/ssd-uc05-check-consistency.svg)
 
-![SSD UC06 Genereren document](diagrams/ssd-uc06-generate-document.svg)
+![SSD UC06 Generate document](diagrams/ssd-uc06-generate-document.svg)
 
-![SSD UC07 Hergebruiken gedeeld onderdeel](diagrams/ssd-uc07-reuse-part.svg)
+![SSD UC07 Reuse shared part](diagrams/ssd-uc07-reuse-part.svg)
 
-![SSD UC08 Opvragen dekkingsoverzicht](diagrams/ssd-uc08-view-coverage.svg)
+![SSD UC08 View coverage overview](diagrams/ssd-uc08-view-coverage.svg)
 
-`geefCriteria` geeft `rubric.geefCriteria()`: de eigen en hergebruikte criteria (BR11, BR14).
-`geefGedeeldeOnderdelen` laat de onderdelen weg waarvoor `owe.bevat` true geeft.
-`geefOpleidingen` geeft `opleidingen.zoekAlle()`: de opleidingen waaruit de coördinator kiest
-(stap 1).
+`getCriteria` gives `rubric.getCriteria()`: the own and reused criteria (BR11, BR14).
+`getSharedParts` leaves out the parts for which `courseUnit.contains` gives true.
+`getProgrammes` gives `programmes.findAll()`: the programmes that the coordinator chooses from
+(step 1).
 
-## Diagrammen per use case
+## Diagrams per use case
 
-### UC04 Toevoegen les
+### UC04 Adding a lesson
 
-Rubric zoekt de criteria op, en Planning maakt de les en controleert de week (BR11, 4A).
-Daarna controleert LesDraagtBijRegel BR2.
-De handler geeft alleen de overtredingen van de nieuwe les terug (6A, S2).
+Rubric finds the criteria, and Planning makes the lesson and checks the week (BR11, 4A).
+Then LessonContributesRule checks BR2.
+The handler returns only the violations of the new lesson (6A, S2).
 
-![SD toevoegenLes](diagrams/sd-uc04-add-lesson.svg)
+![SD addLesson](diagrams/sd-uc04-add-lesson.svg)
 
-### UC05 Controleren consistentie OWE
+### UC05 Checking a course unit
 
-De handler kent alleen de interface Consistentieregel.
-`controleer(owe)` is een polymorfe message: elke regel werkt haar eigen controle uit.
+The handler knows only the interface ConsistencyRule.
+`check(courseUnit)` is a polymorphic message: each rule implements its own check.
 
-![SD controleer](diagrams/sd-uc05-check.svg)
+![SD check](diagrams/sd-uc05-check.svg)
 
-Een polymorfe message krijgt een SD per uitwerking (Larman 8.21).
-BR1 en BR5 hebben elk een eigen vorm.
+A polymorphic message gets an SD per implementation (Larman 8.21).
+BR1 and BR5 each have their own form.
 
 ![SD BR1](diagrams/sd-br1-learning-outcome-tested.svg)
 
 ![SD BR5](diagrams/sd-br5-assessment-load.svg)
 
-BR2, BR3 en BR4 hebben de vorm van BR1, met een andere lus en vraag:
+BR2, BR3 and BR4 have the form of BR1, with another loop and question:
 
-| Regel | Lus over | Vraag per element |
+| Rule | Loop over | Question per element |
 | --- | --- | --- |
-| BR2 LesDraagtBijRegel | `planning.geefLessen()` | `les.heeftCriteria()` |
-| BR3 CriteriumHeeftLesRegel | `rubric.geefCriteria()` | `les.dekt(c)`, voor elke les |
-| BR4 CriteriumBeoordeeldRegel | `rubric.geefCriteria()` | `t.beoordeelt(c)`, voor elk toetsmoment |
+| BR2 LessonContributesRule | `planning.getLessons()` | `lesson.hasCriteria()` |
+| BR3 CriterionHasLessonRule | `rubric.getCriteria()` | `lesson.covers(c)`, for each lesson |
+| BR4 CriterionAssessedRule | `rubric.getCriteria()` | `a.assesses(c)`, for each assessment |
 
-### UC06 Genereren document
+### UC06 Generating a document
 
-Documentsjabloon controleert eerst of de OWE de gegevens heeft (4A) en maakt dan de inhoud.
-Documentomzetter maakt van de inhoud en de opmaak het bestand (K5).
+DocumentTemplate first checks that the course unit has the data (4A) and then makes the content.
+DocumentConverter makes the file from the content and the layout (K5).
 
-![SD genereer](diagrams/sd-uc06-generate.svg)
+![SD generate](diagrams/sd-uc06-generate.svg)
 
-### UC07 Hergebruiken gedeeld onderdeel
+### UC07 Reusing a shared part
 
-OWERepository vindt alleen gedeelde onderdelen.
-Is het origineel verwijderd, dan volgt 4A.
-Het onderdeel kiest zelf de lijst waarin het komt (`hergebruikIn`), en daar staat een verwijzing,
-geen kopie (BR6).
+CourseUnitRepository finds only shared parts.
+If the original has been removed, 4A follows.
+The part itself chooses the list it goes into (`reuseIn`), and that list holds a reference, not a
+copy (BR6).
 
-![SD opnemenOnderdeel](diagrams/sd-uc07-reuse-part.svg)
+![SD reusePart](diagrams/sd-uc07-reuse-part.svg)
 
-Een kopie (3A) loopt via de toevoegoperatie van Planning (S3).
+A copy (3A) goes through the add operation of Planning (S3).
 
-![SD opnemenKopie](diagrams/sd-uc07-copy-part.svg)
+![SD copyPart](diagrams/sd-uc07-copy-part.svg)
 
-### UC08 Opvragen dekkingsoverzicht
+### UC08 Viewing the coverage overview
 
-Opleiding vraagt elke OWE om haar dekking.
-Een hergebruikte leeruitkomst komt in meer OWE's voor, dus Opleiding voegt die dekkingen samen met
-`Dekking.voegToe`.
-De gebruikersinterface markeert elke dekking waarvoor `isVolledig()` false geeft.
+Programme asks each CourseUnit for its coverage.
+A reused learning outcome is in more than one course unit, so Programme merges those coverages with
+`Coverage.merge`.
+The user interface marks each coverage for which `isComplete()` gives false.
 
-![SD geefDekking](diagrams/sd-uc08-get-coverage.svg)
+![SD getCoverage](diagrams/sd-uc08-get-coverage.svg)
 
-OWE kent via Rubric en Planning alle leeruitkomsten, criteria, toetsmomenten en lessen.
-Daarom bepaalt OWE de dekking en maakt de Dekking-objecten (Information Expert, Creator).
+Through Rubric and Planning, CourseUnit knows all learning outcomes, criteria, assessments and
+lessons.
+That is why CourseUnit determines the coverage and makes the Coverage objects (Information Expert,
+Creator).
 
-![SD OWE.bepaalDekking](diagrams/sd-course-unit-determine-coverage.svg)
+![SD CourseUnit.determineCoverage](diagrams/sd-course-unit-determine-coverage.svg)
 
-### UC11 Toevoegen toetsmoment
+### UC11 Adding an assessment
 
-Dit volgt het patroon van UC04, met BR14 en ToetsdrukRegel (BR5).
+This follows the pattern of UC04, with BR14 and AssessmentLoadRule (BR5).
 
-![SD toevoegenToetsmoment](diagrams/sd-uc11-add-assessment.svg)
+![SD addAssessment](diagrams/sd-uc11-add-assessment.svg)

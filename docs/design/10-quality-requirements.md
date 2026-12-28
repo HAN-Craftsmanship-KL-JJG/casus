@@ -1,42 +1,42 @@
-# Kwaliteitseisen
+# Quality requirements
 
-Dit hoofdstuk koppelt de eisen uit de casus aan het ontwerp, en werkt de
-[kwaliteitsdoelen](01-introduction-and-goals.md#kwaliteitsdoelen) uit in scenario's.
+This chapter links the requirements from the case to the design, and works out the
+[quality goals](01-introduction-and-goals.md#quality-goals) in scenarios.
 
-## Eisen uit de casus
+## Requirements from the case
 
-De [traceerbaarheid](05-building-blocks.md#traceerbaarheid) koppelt de use cases en
-bedrijfsregels aan het ontwerp.
-Deze tabel doet dat voor de eisen uit de casus en de wensen van de opdrachtgever.
+The [traceability](05-building-blocks.md#traceability) links the use cases and business rules to
+the design.
+This table does the same for the requirements from the case and the wishes of the client.
 
-| Eis | Ontwerp | Status |
+| Requirement | Design | Status |
 | --- | --- | --- |
-| Samenwerken zonder versieconflicten | Veldwaardecontrole in PostgreSQL (K8) | Ontworpen |
-| Scheiding van inhoud en vorm | Documentsjabloon, Documentomzetter (K5), UC10 | Ontworpen |
-| Document als PDF of Word, geheel of deels | Bestandstype, onderdelen (UC06), A2 | Ontworpen |
-| EVL-beschrijving en toetsplanning | SoortDocument, zie onder | Ontworpen |
-| Gegevensvalidatie van een OWE | Validatie in de domeinklassen (S1), UC05 | Ontworpen |
-| Inconsistenties detecteren | Consistentieregel en vijf regels (K4) | Ontworpen |
-| Lessen sluiten aan op toetsen | CriteriumHeeftLesRegel, CriteriumBeoordeeldRegel | Ontworpen |
-| Meer dan 3 toetsen in een week | ToetsdrukRegel (BR5), ook in UC11 | Ontworpen |
-| Onderdelen delen binnen HBO-ICT | OWEOnderdeel.deel, OWEOnderdeel.hergebruikIn (K6) | Ontworpen |
-| Overzicht van de dekking | Opleiding.bepaalDekking, Dekking.voegToe | Ontworpen |
-| Uitbreidbaar | Nieuwe regel is een nieuwe klasse, nieuw sjabloon is data | Ontworpen |
-| Inloggen door ICDE zelf | Pocket ID en OAuth2 Proxy (A7), rollen: zie C1 | Gebouwd, rollen open |
-| Iterative Grading | Geen, ICDE legt geen beoordelingen vast | Buiten het prototype |
-| Koppeling Brightspace, Osiris | Geen, het prototype heeft geen koppeling | Buiten het prototype |
+| Working together without version conflicts | Field value check in PostgreSQL (K8) | Designed |
+| Separation of content and form | DocumentTemplate, DocumentConverter (K5), UC10 | Designed |
+| Document as PDF or Word, whole or in parts | FileType, parts (UC06), A2 | Designed |
+| Outcome unit description and assessment plan | DocumentKind, see below | Designed |
+| Data validation of a course unit | Validation in the domain classes (S1), UC05 | Designed |
+| Detect inconsistencies | ConsistencyRule and five rules (K4) | Designed |
+| Lessons match assessments | CriterionHasLessonRule, CriterionAssessedRule | Designed |
+| More than 3 assessments in one week | AssessmentLoadRule (BR5), also in UC11 | Designed |
+| Share parts within HBO-ICT | CourseUnitPart.share, CourseUnitPart.reuseIn (K6) | Designed |
+| Overview of the coverage | Programme.determineCoverage, Coverage.merge | Designed |
+| Extensible | A new rule is a new class, a new template is data | Designed |
+| Login by ICDE itself | Pocket ID and OAuth2 Proxy (A7), roles: see C1 | Built, roles open |
+| Iterative Grading | None, ICDE records no grades | Outside the prototype |
+| Connection with Brightspace, Osiris | None, the prototype has no connection | Outside the prototype |
 
-De toetsplanning als tabel en als overzicht per week zijn twee documentsjablonen van de soort
-TOETSPLANNING.
-Een latere koppeling roept dezelfde systeemoperaties aan als de gebruikersinterface.
+The assessment plan as a table and as an overview per week are two document templates of the kind
+ASSESSMENT_PLAN.
+A later connection calls the same system operations as the user interface.
 
-## Kwaliteitsscenario's
+## Quality scenarios
 
-De eisen in de tabel hierboven dekken uitbreidbaarheid en samenwerken.
-Deze scenario's dekken de andere kwaliteiten.
+The requirements in the table above cover extensibility and working together.
+These scenarios cover the other qualities.
 
-| Kwaliteit | Scenario | Hoe het ontwerp het haalt |
+| Quality | Scenario | How the design achieves it |
 | --- | --- | --- |
-| Correctheid | Een ontwikkelaar laat een OWE controleren | Elke regel is een eigen klasse, apart te testen zonder database (K4, A1) |
-| Vervangbaarheid | Het team vervangt PostgreSQL of het dataformaat | Alleen de datalaag of `rest` wijzigt (A4) |
-| Beschikbaarheid | Een documentsjabloon loopt vast | Alleen de documentserver hangt, de andere use cases werken door (A2) |
+| Correctness | A developer has a course unit checked | Each rule is its own class, tested separately without a database (K4, A1) |
+| Replaceability | The team replaces PostgreSQL or the data format | Only the data layer or `rest` changes (A4) |
+| Availability | A document template hangs | Only the document server hangs, the other use cases keep working (A2) |

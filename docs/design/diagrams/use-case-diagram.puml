@@ -1,39 +1,39 @@
 @startuml use-case-diagram
-' Use case diagram van ICDE. Toelichting: docs/design/01-introduction-and-goals.md
+' Use case diagram of ICDE. Explanation: docs/design/01-introduction-and-goals.md
 left to right direction
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 
-actor Onderwijsontwikkelaar as ontwikkelaar
-actor "Opleidings-\ncoördinator" as coordinator
-actor "Functioneel\nbeheerder" as beheerder
+actor "Course developer" as developer
+actor "Programme\ncoordinator" as coordinator
+actor "Functional\nadministrator" as administrator
 
 rectangle ICDE {
-  usecase "Beheren OWE" as UC01 <<CRUD>>
-  usecase "Beheren leeruitkomsten" as UC02 <<CRUD>>
-  usecase "Beheren beoordelingscriteria" as UC03 <<CRUD>>
-  usecase "Beheren lesplanning" as UC04 <<CRUD>>
-  usecase "Controleren consistentie OWE" as UC05
-  usecase "Genereren document" as UC06
-  usecase "Hergebruiken gedeeld onderdeel" as UC07
-  usecase "Opvragen dekkingsoverzicht" as UC08
-  usecase "Delen OWE-onderdeel" as UC09
-  usecase "Beheren documentsjabloon" as UC10 <<CRUD>>
-  usecase "Beheren toetsplanning" as UC11 <<CRUD>>
+  usecase "Manage course unit" as UC01 <<CRUD>>
+  usecase "Manage learning outcomes" as UC02 <<CRUD>>
+  usecase "Manage assessment criteria" as UC03 <<CRUD>>
+  usecase "Manage lesson plan" as UC04 <<CRUD>>
+  usecase "Check consistency of course unit" as UC05
+  usecase "Generate document" as UC06
+  usecase "Reuse shared part" as UC07
+  usecase "View coverage overview" as UC08
+  usecase "Share course unit part" as UC09
+  usecase "Manage document template" as UC10 <<CRUD>>
+  usecase "Manage assessment plan" as UC11 <<CRUD>>
 }
 
-ontwikkelaar -- UC01
-ontwikkelaar -- UC02
-ontwikkelaar -- UC03
-ontwikkelaar -- UC04
-ontwikkelaar -- UC05
-ontwikkelaar -- UC06
-ontwikkelaar -- UC07
-ontwikkelaar -- UC11
+developer -- UC01
+developer -- UC02
+developer -- UC03
+developer -- UC04
+developer -- UC05
+developer -- UC06
+developer -- UC07
+developer -- UC11
 
 coordinator -- UC08
 coordinator -- UC09
 
-beheerder -- UC10
+administrator -- UC10
 @enduml

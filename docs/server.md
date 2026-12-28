@@ -141,7 +141,7 @@ Pocket ID then shows "You are not allowed to access this service."
 Change the rules in `infra/setup.sh`, not in the admin screen: the next start of `infra` sets
 them back.
 
-The roles of the design document, such as opleidingscoördinator, are not groups yet.
+The roles of the design document, such as programme coordinator, are not groups yet.
 
 Admin rights in Pocket ID are separate from the groups.
 Give them only to whoever manages accounts, with `Admin Privileges` in the account.

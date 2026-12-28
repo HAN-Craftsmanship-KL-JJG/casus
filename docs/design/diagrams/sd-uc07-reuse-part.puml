@@ -1,52 +1,52 @@
 @startuml sd-uc07-reuse-part
-' Sequence diagram van systeemoperatie opnemenOnderdeel (UC07, stap 3 en 4).
-' Toelichting: docs/design/06-runtime.md
+' Sequence diagram of the system operation reusePart (UC07, steps 3 and 4).
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-actor ":Onderwijsontwikkelaar" as ontwikkelaar
-participant ":HergebruikOnderdeel\nHandler" as handler
-participant "owes :\nOWERepository" as owes
-participant "owe : OWE" as owe
-participant "onderdeel :\nOWEOnderdeel" as onderdeel
+actor ":Course developer" as developer
+participant ":ReusePart\nHandler" as handler
+participant "courseUnits :\nCourseUnitRepository" as courseUnits
+participant "courseUnit : CourseUnit" as courseUnit
+participant "part :\nCourseUnitPart" as part
 participant "planning :\nPlanning" as planning
 
-ontwikkelaar -> handler : opnemenOnderdeel(oweCode, onderdeelId)
+developer -> handler : reusePart(courseUnitCode, partId)
 activate handler
-handler -> owes : owe = zoek(oweCode)
-activate owes
-deactivate owes
-handler -> owes : onderdeel =\nzoekGedeeldOnderdeel(onderdeelId)
-activate owes
-deactivate owes
-alt onderdeel is null
-  handler --> ontwikkelaar : OngeldigeInvoerException (4A)
+handler -> courseUnits : courseUnit = find(courseUnitCode)
+activate courseUnits
+deactivate courseUnits
+handler -> courseUnits : part =\nfindSharedPart(partId)
+activate courseUnits
+deactivate courseUnits
+alt part is null
+  handler --> developer : InvalidInputException (4A)
 else
-  handler -> onderdeel : hergebruikIn(owe)
-  activate onderdeel
-  note right of onderdeel
-    Polymorfe message.
-    Hier een Les. Een Toetsmoment gaat ook
-    naar Planning, een Beoordelingsdimensie
-    naar Rubric, een Leeruitkomst naar OWE.
+  handler -> part : reuseIn(courseUnit)
+  activate part
+  note right of part
+    Polymorphic message.
+    Here a Lesson. An Assessment also goes
+    to Planning, a Dimension to Rubric,
+    a LearningOutcome to CourseUnit.
   end note
-  onderdeel -> owe : planning = geefPlanning()
-  activate owe
-  deactivate owe
-  onderdeel -> planning : hergebruik(onderdeel)
+  part -> courseUnit : planning = getPlanning()
+  activate courseUnit
+  deactivate courseUnit
+  part -> planning : reuse(part)
   activate planning
-  planning -> planning : hergebruikteLessen.add(onderdeel)
+  planning -> planning : reusedLessons.add(part)
   deactivate planning
-  deactivate onderdeel
-  handler -> owes : bewaar(owe)
-  activate owes
-  deactivate owes
+  deactivate part
+  handler -> courseUnits : save(courseUnit)
+  activate courseUnits
+  deactivate courseUnits
 end
 deactivate handler
 note over planning
-  planning bewaart een verwijzing,
-  geen kopie [BR6].
+  planning keeps a reference,
+  not a copy [BR6].
 end note
 @enduml

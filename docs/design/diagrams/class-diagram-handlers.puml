@@ -1,9 +1,9 @@
 @startuml class-diagram-handlers
-' Design class diagram van ICDE: use case controllers, repositories en Documentomzetter.
-' Toelichting: docs/design/05-building-blocks.md
-' De domeinklassen staan volledig in de klassendiagrammen owe, rubric, planning en onderdeel.
-' Verwijzingen naar repositories en regels staan als attribuut, niet als lijn (Larman 7.4).
-' De kleur van een klasse is de kleur van het diagram waarin ze volledig staat.
+' Design class diagram of ICDE: use case controllers, repositories and DocumentConverter.
+' Explanation: docs/design/05-building-blocks.md
+' The domain classes are complete in the class diagrams course-unit, rubric, planning and part.
+' References to repositories and rules are attributes, not lines (Larman 7.4).
+' The colour of a class is the colour of the diagram that shows it completely.
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
@@ -11,158 +11,158 @@ skinparam classAttributeIconSize 0
 hide empty members
 left to right direction
 
-package applicatie {
-  class BeheerOWEHandler {
-    - opleidingen : OpleidingRepository
-    - owes : OWERepository
-    + maakOWE(opleidingNaam : String,\n    \
+package application {
+  class ManageCourseUnitHandler {
+    - programmes : ProgrammeRepository
+    - courseUnits : CourseUnitRepository
+    + createCourseUnit(programmeName : String,\n    \
 code : String,\n    \
-naam : String,\n    \
-studiepunten : int,\n    \
-aantalWeken : int,\n    \
-evlNaam : String,\n    \
-evlStudiepunten : int) : void
-    + toevoegenEVL(oweCode : String,\n    \
-naam : String,\n    \
-studiepunten : int) : void
-    + toevoegenLeeruitkomst(oweCode : String,\n    \
-evlNaam : String,\n    \
-nummer : int,\n    \
-omschrijving : String) : void
-    + verwijderOnderdeel(oweCode : String,\n    \
-onderdeelId : UUID) : void
-    + verwijderEVL(oweCode : String,\n    \
-evlNaam : String) : void
-    + verwijderOWE(oweCode : String) : void
+name : String,\n    \
+credits : int,\n    \
+numberOfWeeks : int,\n    \
+outcomeUnitName : String,\n    \
+outcomeUnitCredits : int) : void
+    + addOutcomeUnit(courseUnitCode : String,\n    \
+name : String,\n    \
+credits : int) : void
+    + addLearningOutcome(courseUnitCode : String,\n    \
+outcomeUnitName : String,\n    \
+number : int,\n    \
+description : String) : void
+    + removePart(courseUnitCode : String,\n    \
+partId : UUID) : void
+    + removeOutcomeUnit(courseUnitCode : String,\n    \
+outcomeUnitName : String) : void
+    + removeCourseUnit(courseUnitCode : String) : void
   }
-  class BeheerRubricHandler {
-    - owes : OWERepository
-    + toevoegenDimensie(oweCode : String,\n    \
-naam : String,\n    \
-criteriumCode : String,\n    \
-criteriumNaam : String,\n    \
-weging : int,\n    \
-minimumscore : int,\n    \
-uitleg : String,\n    \
-niveaus : Map<Integer, String>,\n    \
-leeruitkomstNummers : List<Integer>) : void
-    + toevoegenCriterium(oweCode : String,\n    \
-dimensieNaam : String,\n    \
+  class ManageRubricHandler {
+    - courseUnits : CourseUnitRepository
+    + addDimension(courseUnitCode : String,\n    \
+name : String,\n    \
+criterionCode : String,\n    \
+criterionName : String,\n    \
+weight : int,\n    \
+minimumScore : int,\n    \
+explanation : String,\n    \
+levels : Map<Integer, String>,\n    \
+learningOutcomeNumbers : List<Integer>) : void
+    + addCriterion(courseUnitCode : String,\n    \
+dimensionName : String,\n    \
 code : String,\n    \
-naam : String,\n    \
-weging : int,\n    \
-minimumscore : int,\n    \
-uitleg : String,\n    \
-niveaus : Map<Integer, String>,\n    \
-leeruitkomstNummers : List<Integer>) : void
-    + verwijderCriterium(oweCode : String,\n    \
-dimensieNaam : String,\n    \
+name : String,\n    \
+weight : int,\n    \
+minimumScore : int,\n    \
+explanation : String,\n    \
+levels : Map<Integer, String>,\n    \
+learningOutcomeNumbers : List<Integer>) : void
+    + removeCriterion(courseUnitCode : String,\n    \
+dimensionName : String,\n    \
 code : String) : void
   }
-  class BeheerPlanningHandler {
-    - owes : OWERepository
-    - lesRegel : Consistentieregel
-    - toetsdrukRegel : Consistentieregel
-    + geefCriteria(oweCode : String) : List<Beoordelingscriterium>
-    + toevoegenLes(oweCode : String,\n    \
-naam : String,\n    \
-onderwijsweek : int,\n    \
-beschrijving : String,\n    \
-criteriumCodes : List<String>) : List<Overtreding>
-    + toevoegenToetsmoment(oweCode : String,\n    \
-naam : String,\n    \
-soort : SoortToetsmoment,\n    \
-startweek : int,\n    \
-deadlineweek : int,\n    \
-criteriumCodes : List<String>) : List<Overtreding>
+  class ManagePlanningHandler {
+    - courseUnits : CourseUnitRepository
+    - lessonRule : ConsistencyRule
+    - assessmentLoadRule : ConsistencyRule
+    + getCriteria(courseUnitCode : String) : List<Criterion>
+    + addLesson(courseUnitCode : String,\n    \
+name : String,\n    \
+week : int,\n    \
+description : String,\n    \
+criterionCodes : List<String>) : List<Violation>
+    + addAssessment(courseUnitCode : String,\n    \
+name : String,\n    \
+kind : AssessmentKind,\n    \
+startWeek : int,\n    \
+deadlineWeek : int,\n    \
+criterionCodes : List<String>) : List<Violation>
   }
-  class ControleerConsistentieHandler {
-    - owes : OWERepository
-    - regels : List<Consistentieregel>
-    + controleer(oweCode : String) : List<Overtreding>
+  class CheckConsistencyHandler {
+    - courseUnits : CourseUnitRepository
+    - rules : List<ConsistencyRule>
+    + check(courseUnitCode : String) : List<Violation>
   }
-  class GenereerDocumentHandler {
-    - owes : OWERepository
-    - sjablonen : DocumentsjabloonRepository
-    - omzetter : Documentomzetter
-    + geefSjablonen() : List<Documentsjabloon>
-    + genereer(oweCode : String,\n    \
-sjabloonNaam : String,\n    \
-onderdelen : List<String>,\n    \
-bestandstype : Bestandstype) : byte[]
+  class GenerateDocumentHandler {
+    - courseUnits : CourseUnitRepository
+    - templates : DocumentTemplateRepository
+    - converter : DocumentConverter
+    + getTemplates() : List<DocumentTemplate>
+    + generate(courseUnitCode : String,\n    \
+templateName : String,\n    \
+parts : List<String>,\n    \
+fileType : FileType) : byte[]
   }
-  class HergebruikOnderdeelHandler {
-    - owes : OWERepository
-    + geefGedeeldeOnderdelen(oweCode : String) : List<OWEOnderdeel>
-    + opnemenOnderdeel(oweCode : String,\n    \
-onderdeelId : UUID) : void
-    + opnemenKopie(oweCode : String,\n    \
-onderdeelId : UUID) : void
+  class ReusePartHandler {
+    - courseUnits : CourseUnitRepository
+    + getSharedParts(courseUnitCode : String) : List<CourseUnitPart>
+    + reusePart(courseUnitCode : String,\n    \
+partId : UUID) : void
+    + copyPart(courseUnitCode : String,\n    \
+partId : UUID) : void
   }
-  class OpvragenDekkingHandler {
-    - opleidingen : OpleidingRepository
-    + geefOpleidingen() : List<Opleiding>
-    + geefDekking(opleidingNaam : String) : List<Dekking>
+  class ViewCoverageHandler {
+    - programmes : ProgrammeRepository
+    + getProgrammes() : List<Programme>
+    + getCoverage(programmeName : String) : List<Coverage>
   }
-  class DeelOnderdeelHandler {
-    - owes : OWERepository
-    + deel(oweCode : String,\n    \
-onderdeelId : UUID) : void
+  class SharePartHandler {
+    - courseUnits : CourseUnitRepository
+    + share(courseUnitCode : String,\n    \
+partId : UUID) : void
   }
-  class BeheerDocumentsjabloonHandler {
-    - sjablonen : DocumentsjabloonRepository
-    + toevoegenSjabloon(naam : String,\n    \
-soort : SoortDocument,\n    \
-onderdelen : List<String>,\n    \
-opmaak : String) : void
-  }
-}
-
-package domein {
-  interface OWERepository <<interface>> {
-    + zoek(code : String) : OWE
-    + zoekGedeeldeOnderdelen() : List<OWEOnderdeel>
-    + zoekGedeeldOnderdeel(onderdeelId : UUID) : OWEOnderdeel
-    + wordtHergebruikt(onderdeelId : UUID) : boolean
-    + bewaar(owe : OWE) : void
-    + wijzigVeld(objectId : UUID,\n    \
-veld : String,\n    \
-oudeWaarde : String,\n    \
-nieuweWaarde : String) : boolean
-    + verwijder(owe : OWE) : void
-  }
-  interface OpleidingRepository <<interface>> {
-    + zoek(naam : String) : Opleiding
-    + zoekAlle() : List<Opleiding>
-  }
-  interface DocumentsjabloonRepository <<interface>> {
-    + zoek(naam : String) : Documentsjabloon
-    + zoekAlle() : List<Documentsjabloon>
-    + bewaar(sjabloon : Documentsjabloon) : void
-  }
-  interface Documentomzetter <<interface>> {
-    + zetOm(inhoud : String,\n    \
-opmaak : String,\n    \
-bestandstype : Bestandstype) : byte[]
-  }
-  interface Consistentieregel <<interface>> #E4DFEC {
-    + controleer(owe : OWE) : List<Overtreding>
+  class ManageDocumentTemplateHandler {
+    - templates : DocumentTemplateRepository
+    + addTemplate(name : String,\n    \
+kind : DocumentKind,\n    \
+parts : List<String>,\n    \
+layout : String) : void
   }
 }
 
-' Onzichtbare lijnen zetten elke handler naast zijn repositories.
-BeheerOWEHandler -[hidden]-> OpleidingRepository
-BeheerOWEHandler -[hidden]-> OWERepository
-BeheerRubricHandler -[hidden]-> OWERepository
-BeheerPlanningHandler -[hidden]-> OWERepository
-ControleerConsistentieHandler -[hidden]-> OWERepository
-ControleerConsistentieHandler -[hidden]-> Consistentieregel
-BeheerPlanningHandler -[hidden]-> Consistentieregel
-GenereerDocumentHandler -[hidden]-> OWERepository
-GenereerDocumentHandler -[hidden]-> DocumentsjabloonRepository
-GenereerDocumentHandler -[hidden]-> Documentomzetter
-HergebruikOnderdeelHandler -[hidden]-> OWERepository
-OpvragenDekkingHandler -[hidden]-> OpleidingRepository
-DeelOnderdeelHandler -[hidden]-> OWERepository
-BeheerDocumentsjabloonHandler -[hidden]-> DocumentsjabloonRepository
+package domain {
+  interface CourseUnitRepository <<interface>> {
+    + find(code : String) : CourseUnit
+    + findSharedParts() : List<CourseUnitPart>
+    + findSharedPart(partId : UUID) : CourseUnitPart
+    + isReused(partId : UUID) : boolean
+    + save(courseUnit : CourseUnit) : void
+    + changeField(objectId : UUID,\n    \
+field : String,\n    \
+oldValue : String,\n    \
+newValue : String) : boolean
+    + remove(courseUnit : CourseUnit) : void
+  }
+  interface ProgrammeRepository <<interface>> {
+    + find(name : String) : Programme
+    + findAll() : List<Programme>
+  }
+  interface DocumentTemplateRepository <<interface>> {
+    + find(name : String) : DocumentTemplate
+    + findAll() : List<DocumentTemplate>
+    + save(documentTemplate : DocumentTemplate) : void
+  }
+  interface DocumentConverter <<interface>> {
+    + convert(content : String,\n    \
+layout : String,\n    \
+fileType : FileType) : byte[]
+  }
+  interface ConsistencyRule <<interface>> #E4DFEC {
+    + check(courseUnit : CourseUnit) : List<Violation>
+  }
+}
+
+' Invisible lines put each handler next to its repositories.
+ManageCourseUnitHandler -[hidden]-> ProgrammeRepository
+ManageCourseUnitHandler -[hidden]-> CourseUnitRepository
+ManageRubricHandler -[hidden]-> CourseUnitRepository
+ManagePlanningHandler -[hidden]-> CourseUnitRepository
+CheckConsistencyHandler -[hidden]-> CourseUnitRepository
+CheckConsistencyHandler -[hidden]-> ConsistencyRule
+ManagePlanningHandler -[hidden]-> ConsistencyRule
+GenerateDocumentHandler -[hidden]-> CourseUnitRepository
+GenerateDocumentHandler -[hidden]-> DocumentTemplateRepository
+GenerateDocumentHandler -[hidden]-> DocumentConverter
+ReusePartHandler -[hidden]-> CourseUnitRepository
+ViewCoverageHandler -[hidden]-> ProgrammeRepository
+SharePartHandler -[hidden]-> CourseUnitRepository
+ManageDocumentTemplateHandler -[hidden]-> DocumentTemplateRepository
 @enduml

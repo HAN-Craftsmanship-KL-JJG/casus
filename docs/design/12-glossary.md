@@ -1,29 +1,56 @@
-# Woordenlijst
+# Glossary
 
-Dit hoofdstuk legt de begrippen en afkortingen uit die het ontwerpdocument gebruikt.
-Het [domeinmodel](08-concepts.md#domeinmodel) beschrijft de begrippen uit de casus verder.
+This chapter explains the terms and abbreviations that the design document uses.
+The [domain model](08-concepts.md#domain-model) describes the terms from the case further.
 
-## Begrippen
+## Terms
 
-- Een OWE (onderwijseenheid) is een module, zoals OOSE-DT.
-- Een OWE bestaat uit een of meer eenheden van leeruitkomsten (EVL's).
-  OOSE-DT heeft bijvoorbeeld de EVL's Software Analysis & Design en Distributed Application
-  Development.
-- Een EVL groepeert leeruitkomsten en de toetsen die ze beoordelen.
-- Een toetsmoment is een toets of opdracht in de toetsplanning.
-  Het loopt van een startweek tot en met een deadlineweek, en beoordeelt beoordelingscriteria.
-- Een systeemoperatie is een operatie die een actor op ICDE aanroept, zoals `controleer`.
-- Een handler voert de systeemoperaties van een use case uit.
+- A course unit is a module, such as OOSE-DT.
+- A course unit consists of one or more units of learning outcomes, in short outcome units.
+  OOSE-DT, for example, has the outcome units Software Analysis & Design and Distributed
+  Application Development.
+- An outcome unit groups learning outcomes and the assessments that assess them.
+- An assessment is a test or assignment in the assessment plan.
+  It runs from a start week up to and including a deadline week, and assesses assessment criteria.
+- A system operation is an operation that an actor calls on ICDE, such as `check`.
+- A handler performs the system operations of a use case.
 
-## Afkortingen
+## Dutch terms
 
-| Afkorting | Betekenis |
+The case, the rubric and the client use Dutch terms.
+The design and the code use one English name for each of them.
+
+| Dutch term | In the text | In the code |
+| --- | --- | --- |
+| Opleiding | Programme | `Programme` |
+| Onderwijseenheid (OWE) | Course unit | `CourseUnit` |
+| Eenheid van leeruitkomsten (EVL) | Outcome unit | `OutcomeUnit` |
+| OWE-onderdeel | Course unit part | `CourseUnitPart` |
+| Leeruitkomst | Learning outcome | `LearningOutcome` |
+| Beoordelingsdimensie | Dimension | `Dimension` |
+| Beoordelingscriterium | Assessment criterion, criterion | `Criterion` |
+| Niveau | Level | `Level` |
+| Les | Lesson | `Lesson` |
+| Toetsmoment | Assessment | `Assessment` |
+| Toets, opdracht | Test, assignment | `TEST`, `ASSIGNMENT` |
+| Lesplanning | Lesson plan | `Planning` |
+| Toetsplanning | Assessment plan | `Planning`, `ASSESSMENT_PLAN` |
+| Beoordelingsformulier | Assessment form | `ASSESSMENT_FORM` |
+| Documentsjabloon | Document template | `DocumentTemplate` |
+| Consistentieregel | Consistency rule | `ConsistencyRule` |
+| Overtreding | Violation | `Violation` |
+| Dekking | Coverage | `Coverage` |
+| Onderwijsontwikkelaar | Course developer | |
+| Opleidingscoördinator | Programme coordinator | |
+| Functioneel beheerder | Functional administrator | |
+
+## Abbreviations
+
+| Abbreviation | Meaning |
 | --- | --- |
-| BR | Bedrijfsregel |
+| BR | Business rule |
 | DCD | Design class diagram |
-| EVL | Eenheid van leeruitkomsten |
 | MVCC | Multi-Version Concurrency Control |
-| OWE | Onderwijseenheid |
 | PoEAA | Patterns of Enterprise Application Architecture |
 | SD | Sequence diagram |
 | SSD | System sequence diagram |

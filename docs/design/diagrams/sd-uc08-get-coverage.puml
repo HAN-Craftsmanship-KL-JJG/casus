@@ -1,50 +1,50 @@
 @startuml sd-uc08-get-coverage
-' Sequence diagram van systeemoperatie geefDekking (UC08, stap 1 tot en met 4).
-' Toelichting: docs/design/06-runtime.md
+' Sequence diagram of the system operation getCoverage (UC08, steps 1 to 4).
+' Explanation: docs/design/06-runtime.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 hide footbox
 
-actor ":Opleidingscoördinator" as coordinator
-participant ":OpvragenDekking\nHandler" as handler
-participant "opleidingen :\nOpleidingRepository" as opleidingen
-participant "opleiding :\nOpleiding" as opleiding
-participant "owes[i] : OWE" as owe
-participant "bestaande :\nDekking" as bestaande
+actor ":Programme coordinator" as coordinator
+participant ":ViewCoverage\nHandler" as handler
+participant "programmes :\nProgrammeRepository" as programmes
+participant "programme :\nProgramme" as programme
+participant "courseUnits[i] : CourseUnit" as courseUnit
+participant "existing :\nCoverage" as existing
 
-coordinator -> handler : dekking = geefDekking(opleidingNaam)
+coordinator -> handler : coverage = getCoverage(programmeName)
 activate handler
-handler -> opleidingen : opleiding = zoek(opleidingNaam)
-activate opleidingen
-deactivate opleidingen
-handler -> opleiding : dekking = bepaalDekking()
-activate opleiding
-loop voor elke OWE in owes
-  opleiding -> owe : lijst = bepaalDekking()
-  activate owe
-  ref over owe : SD OWE.bepaalDekking
-  deactivate owe
-  loop voor elke d in lijst
-    alt dekking heeft al een Dekking voor de leeruitkomst van d
-      opleiding -> bestaande : voegToe(d)
-      activate bestaande
-      deactivate bestaande
+handler -> programmes : programme = find(programmeName)
+activate programmes
+deactivate programmes
+handler -> programme : coverage = determineCoverage()
+activate programme
+loop for each CourseUnit in courseUnits
+  programme -> courseUnit : list = determineCoverage()
+  activate courseUnit
+  ref over courseUnit : SD CourseUnit.determineCoverage
+  deactivate courseUnit
+  loop for each c in list
+    alt coverage already has a Coverage for the learning outcome of c
+      programme -> existing : merge(c)
+      activate existing
+      deactivate existing
     else
-      opleiding -> opleiding : dekking.add(d)
+      programme -> programme : coverage.add(c)
     end
   end
 end
-deactivate opleiding
-alt dekking is leeg
-  handler --> coordinator : OngeldigeInvoerException (2A)
+deactivate programme
+alt coverage is empty
+  handler --> coordinator : InvalidInputException (2A)
 else
-  handler --> coordinator : dekking
+  handler --> coordinator : coverage
 end
 deactivate handler
-note over opleiding, bestaande
-  Een hergebruikte leeruitkomst komt in
-  meer OWE's voor. Opleiding voegt haar
-  dekkingen samen tot één Dekking.
+note over programme, existing
+  A reused learning outcome is in more
+  than one course unit. Programme merges
+  its coverages into one Coverage.
 end note
 @enduml

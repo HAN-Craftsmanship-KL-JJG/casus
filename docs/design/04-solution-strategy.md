@@ -1,18 +1,19 @@
-# Oplossingsstrategie
+# Solution strategy
 
-Dit hoofdstuk vat de belangrijkste keuzes samen.
-Het hoofdstuk [Ontwerpkeuzes](09-design-choices.md#ontwerpkeuzes) geeft per keuze de alternatieven.
+This chapter summarises the most important choices.
+The chapter [Design choices](09-design-choices.md#design-choices) gives the alternatives of each
+choice.
 
-| Doel | Aanpak | Keuze |
+| Goal | Approach | Choice |
 | --- | --- | --- |
-| Elke regel op één plaats, voor alle gebruikers en latere koppelingen | Een eigen applicatie- en domeinlaag op de applicatieserver | A1 |
-| De build bewaakt de structuur | Een library per laag, met vaste afhankelijkheden | A4 |
-| Zwaar werk met documenten hindert de rest niet | Een aparte documentserver achter de interface Documentomzetter | A2 |
-| Regels toevoegen zonder bestaande klassen te wijzigen | Een klasse per consistentieregel achter één interface | K4 |
-| Inhoud en vorm gescheiden | Documentsjabloon maakt de inhoud, de opmaak is data | K5 |
-| Onderdelen delen tussen OWE's | Een verwijzing naar hetzelfde onderdeel, of een kopie | K6 |
-| Samenwerken zonder versieconflicten | De database weigert een wijziging aan een veld dat intussen is gewijzigd | K8 |
-| Een OWE blijft overzichtelijk | OWE delegeert aan Rubric en Planning | K9 |
+| Each rule in one place, for all users and later connections | A separate application and domain layer on the application server | A1 |
+| The build guards the structure | A library per layer, with fixed dependencies | A4 |
+| Heavy work with documents does not slow down the rest | A separate document server behind the interface DocumentConverter | A2 |
+| Add rules without changing existing classes | A class per consistency rule behind one interface | K4 |
+| Content and form separated | DocumentTemplate makes the content, the layout is data | K5 |
+| Share parts between course units | A reference to the same part, or a copy | K6 |
+| Working together without version conflicts | The database refuses a change to a field that has changed in the meantime | K8 |
+| A course unit stays easy to understand | CourseUnit delegates to Rubric and Planning | K9 |
 
-Het domein volgt het Domain Model pattern: de regels staan in de klassen die de gegevens hebben.
-De GRASP-patterns verdelen de verantwoordelijkheden over die klassen.
+The domain follows the Domain Model pattern: the rules are in the classes that have the data.
+The GRASP patterns divide the responsibilities over those classes.

@@ -1,65 +1,65 @@
-# Risico's en technische schuld
+# Risks and technical debt
 
-Dit hoofdstuk controleert of het ontwerp consistent is met de requirements, en noemt de risico's
-die het ontwerp bewust neemt.
+This chapter checks if the design is consistent with the requirements, and lists the risks that the
+design takes on purpose.
 
-## Consistentie met de requirements
+## Consistency with the requirements
 
-De controle gaat in twee richtingen, zoals bij de
-[validatie van het domeinmodel](08-concepts.md#validatie).
-Elke use case, bedrijfsregel en eis heeft een klasse en een operatie.
-Elke klasse en operatie dient een use case, regel of eis.
+The check goes in two directions, like the
+[validation of the domain model](08-concepts.md#validation).
+Each use case, business rule and requirement has a class and an operation.
+Each class and operation serves a use case, rule or requirement.
 
-### Wat klopt
+### What is correct
 
-- Elke use case heeft een handler, zie de [traceerbaarheid](05-building-blocks.md#traceerbaarheid).
-- Elke bedrijfsregel heeft een klasse die haar controleert.
-  Acht regels staan ook in een sequence diagram.
-- Elke systeemoperatie uit de SSD's is een operatie van een handler, met dezelfde naam en
+- Each use case has a handler, see the [traceability](05-building-blocks.md#traceability).
+- Each business rule has a class that checks it.
+  Eight rules are also in a sequence diagram.
+- Each system operation from the SSDs is an operation of a handler, with the same name and
   parameters.
-- Elk sequence diagram gebruikt alleen operaties en associaties uit het klassendiagram, met
-  getters en constructors als uitzondering.
-- Handlers en repositories dienen de systeemoperaties.
-  Overtreding en Dekking dienen UC05 en UC08.
-  De datalaag weigert conflicterende veldwijzigingen via PostgreSQL (K8).
-- Elke exceptional flow van de uitgewerkte use cases geeft een OngeldigeInvoerException.
+- Each sequence diagram uses only operations and associations from the class diagram, with getters
+  and constructors as the exception.
+- Handlers and repositories serve the system operations.
+  Violation and Coverage serve UC05 and UC08.
+  The data layer refuses conflicting field changes through PostgreSQL (K8).
+- Each exceptional flow of the use cases that are worked out gives an InvalidInputException.
 
-### Inconsistenties
+### Inconsistencies
 
-C2 is in deze versie verwerkt.
-Van C1 is het inloggen gebouwd (A7), de controle van de rol volgt met de use cases.
+C2 is solved in this version.
+Of C1, the login is built (A7), and the check of the role follows with the use cases.
 
-#### C1 Het ontwerp kent geen gebruiker of rol
+#### C1 The design has no user or role
 
-Probleem: elke use case eist een ingelogde gebruiker, en ICDE regelt het inloggen zelf.
-Onderwijsontwikkelaar en opleidingscoördinator zijn aparte rollen.
-UC08 en UC09 zijn alleen voor de opleidingscoördinator, UC10 alleen voor de functioneel beheerder.
-Het ontwerp kent geen gebruiker of rol.
+Problem: each use case needs a logged-in user, and ICDE handles the login itself.
+Course developer and programme coordinator are separate roles.
+UC08 and UC09 are only for the programme coordinator, UC10 only for the functional administrator.
+The design has no user or role.
 
-Alternatief: elke systeemoperatie krijgt de gebruiker als parameter.
-Dan kan een client zich voordoen als een andere gebruiker.
+Alternative: each system operation gets the user as a parameter.
+Then a client can pretend to be another user.
 
-Verbetering: Pocket ID en OAuth2 Proxy regelen het inloggen, vóór de webserver (A7).
-De proxy geeft de gebruiker en diens groepen door in headers, die een client niet kan vervalsen.
-De remote facade leest de gebruiker uit die headers en controleert de rol.
-Een groep in Pocket ID is een rol.
-Use cases van verschillende actoren delen geen handler (K1), dus dat is één controle per handler.
+Improvement: Pocket ID and OAuth2 Proxy handle the login, in front of the web server (A7).
+The proxy passes on the user and their groups in headers, which a client cannot forge.
+The remote facade reads the user from those headers and checks the role.
+A group in Pocket ID is a role.
+Use cases of different actors share no handler (K1), so that is one check per handler.
 
-#### C2 Een kopie kan buiten de looptijd vallen
+#### C2 A copy can fall outside the duration
 
-Probleem: UC07 flow 3A neemt een kopie op, maar de use case had geen flow voor een kopie die BR11
-of BR14 overtreedt.
-Een les in week 8 past niet in een OWE van 7 weken.
-Het ontwerp gooit dan een OngeldigeInvoerException (SD opnemenKopie).
+Problem: UC07 flow 3A includes a copy, but the use case had no flow for a copy that breaks BR11 or
+BR14.
+A lesson in week 8 does not fit in a course unit of 7 weeks.
+The design then throws an InvalidInputException (SD copyPart).
 
-Alternatief: de kopie krijgt de laatste week van de eigen OWE.
-Dan wijzigt het systeem gegevens zonder dat de ontwikkelaar het weet.
+Alternative: the copy gets the last week of the own course unit.
+Then the system changes data without the developer knowing.
 
-Verbetering: UC07 krijgt flow 3A2A, die de ongeldige week meldt.
+Improvement: UC07 gets flow 3A2A, which reports the invalid week.
 
-## Risico's
+## Risks
 
-| Risico | Gevolg | Maatregel |
+| Risk | Consequence | Measure |
 | --- | --- | --- |
-| Een endpoint roept toch een repository aan of stuurt SQL | De lagen lopen door elkaar | Een review controleert de twee regels die de build niet ziet (A5) |
-| Productie en ontwikkeling delen één server en één doco-cd | Een fout op `develop` kan productie raken | Geaccepteerd voor een prototype |
+| An endpoint calls a repository after all, or sends SQL | The layers get mixed up | A review checks the two rules that the build does not see (A5) |
+| Production and development share one server and one doco-cd | A mistake on `develop` can affect production | Accepted for a prototype |

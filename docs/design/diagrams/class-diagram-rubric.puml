@@ -1,9 +1,9 @@
 @startuml class-diagram-rubric
-' Design class diagram van ICDE: de rubric. Toelichting: docs/design/05-building-blocks.md
-' Getters en setters staan er niet in, zoals bij Larman (7.6).
-' Een klasse zonder attributen en operaties staat volledig in een ander klassendiagram.
-' De kleur van een klasse is de kleur van het diagram waarin ze volledig staat.
-' Twee pijlen naar dezelfde klasse: eigen en hergebruikte onderdelen (K6).
+' Design class diagram of ICDE: the rubric. Explanation: docs/design/05-building-blocks.md
+' Getters and setters are left out, as Larman does (7.6).
+' A class without attributes and operations is complete in another class diagram.
+' The colour of a class is the colour of the diagram that shows it completely.
+' Two arrows to the same class: own and reused parts (K6).
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
@@ -11,55 +11,55 @@ skinparam classAttributeIconSize 0
 hide empty members
 
 class Rubric #E2F0D9 {
-  + toevoegenDimensie(naam : String,\n    \
-criteriumCode : String,\n    \
-criteriumNaam : String,\n    \
-weging : int,\n    \
-minimumscore : int,\n    \
-uitleg : String,\n    \
-niveaus : Map<Integer, String>,\n    \
-leeruitkomsten : List<Leeruitkomst>) : Beoordelingsdimensie
-  + hergebruik(dimensie : Beoordelingsdimensie) : void
-  + verwijder(onderdeel : OWEOnderdeel) : boolean
-  + bevat(onderdeel : OWEOnderdeel) : boolean
-  + zoekOnderdeel(onderdeelId : UUID) : OWEOnderdeel
-  + zoekDimensie(naam : String) : Beoordelingsdimensie
-  + zoekCriteria(codes : List<String>) : List<Beoordelingscriterium>
-  + geefCriteria() : List<Beoordelingscriterium>
+  + addDimension(name : String,\n    \
+criterionCode : String,\n    \
+criterionName : String,\n    \
+weight : int,\n    \
+minimumScore : int,\n    \
+explanation : String,\n    \
+levels : Map<Integer, String>,\n    \
+learningOutcomes : List<LearningOutcome>) : Dimension
+  + reuse(dimension : Dimension) : void
+  + remove(part : CourseUnitPart) : boolean
+  + contains(part : CourseUnitPart) : boolean
+  + findPart(partId : UUID) : CourseUnitPart
+  + findDimension(name : String) : Dimension
+  + findCriteria(codes : List<String>) : List<Criterion>
+  + getCriteria() : List<Criterion>
 }
 
-class Beoordelingsdimensie #E2F0D9 {
-  - naam : String
-  + hergebruikIn(owe : OWE) : void
-  + toevoegenCriterium(code : String,\n    \
-naam : String,\n    \
-weging : int,\n    \
-minimumscore : int,\n    \
-uitleg : String,\n    \
-niveaus : Map<Integer, String>,\n    \
-leeruitkomsten : List<Leeruitkomst>) : Beoordelingscriterium
-  + verwijderCriterium(code : String) : void
+class Dimension #E2F0D9 {
+  - name : String
+  + reuseIn(courseUnit : CourseUnit) : void
+  + addCriterion(code : String,\n    \
+name : String,\n    \
+weight : int,\n    \
+minimumScore : int,\n    \
+explanation : String,\n    \
+levels : Map<Integer, String>,\n    \
+learningOutcomes : List<LearningOutcome>) : Criterion
+  + removeCriterion(code : String) : void
 }
 
-class Beoordelingscriterium #E2F0D9 {
+class Criterion #E2F0D9 {
   - code : String
-  - naam : String
-  - weging : int
-  - minimumscore : int
-  - uitleg : String
-  + toetst(leeruitkomst : Leeruitkomst) : boolean
+  - name : String
+  - weight : int
+  - minimumScore : int
+  - explanation : String
+  + tests(learningOutcome : LearningOutcome) : boolean
 }
 
-class Niveau #E2F0D9 {
+class Level #E2F0D9 {
   - score : int
-  - beschrijving : String
+  - description : String
 }
 
-class Leeruitkomst #DDEBF7
+class LearningOutcome #DDEBF7
 
-Rubric --> "0..* dimensies" Beoordelingsdimensie
-Rubric ---> "0..* hergebruikt" Beoordelingsdimensie
-Beoordelingsdimensie --> "1..* criteria" Beoordelingscriterium
-Beoordelingscriterium --> "1..* niveaus" Niveau
-Beoordelingscriterium --> "1..* leeruitkomsten" Leeruitkomst
+Rubric --> "0..* dimensions" Dimension
+Rubric ---> "0..* reused" Dimension
+Dimension --> "1..* criteria" Criterion
+Criterion --> "1..* levels" Level
+Criterion --> "1..* learningOutcomes" LearningOutcome
 @enduml

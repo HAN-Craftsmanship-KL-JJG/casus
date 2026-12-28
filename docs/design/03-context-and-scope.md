@@ -1,93 +1,95 @@
-# Context en scope
+# Context and scope
 
-Dit hoofdstuk bepaalt wat ICDE wel en niet doet, wie het gebruikt en wat in het prototype komt.
-De begrippen staan in de [Woordenlijst](12-glossary.md#woordenlijst).
+This chapter sets what ICDE does and does not do, who uses it and what goes into the prototype.
+The terms are in the [Glossary](12-glossary.md#glossary).
 
-## Wat ICDE doet
+## What ICDE does
 
-ICDE ondersteunt het administratieve deel van het ontwikkelen van onderwijs.
-Het prototype doet het volgende:
+ICDE supports the administrative part of developing education.
+The prototype does the following:
 
-- Het bewaart de gegevens van een onderwijseenheid (OWE) als data, los van de vorm.
-  Dit zijn leeruitkomsten, beoordelingscriteria (rubrics), de toetsplanning en de lesplanning.
-  Er is nog geen standaardformaat: de gegevens staan nu in het OER en in ISAS.
-- Het controleert de gegevens van een OWE op consistentie.
-  Dit heeft de hoogste prioriteit.
-  Voorbeelden: een beoordelingscriterium zonder les, of een les die niet bijdraagt aan een toets.
-  ICDE controleert of de lessen 100% aansluiten bij de toetsen.
-- Het waarschuwt als er meer dan 3 toetsen of opdrachten tegelijk in één week lopen.
-- Het genereert documenten uit de gegevens, zoals de OWE-beschrijving, de EVL-beschrijving, de
-  toetsplanning (als tabel en per week) en het beoordelingsformulier.
-  De gebruiker kiest alle gegevens of een selectie, en PDF of Word.
-  Een sjabloon bepaalt de vorm, en is aan te passen zonder de inhoud te wijzigen.
-- Het laat meerdere ontwikkelaars tegelijk aan dezelfde OWE werken.
-  Invoer gaat real-time naar de backend.
-  Wijzigt iemand een veld dat een ander intussen heeft gewijzigd, dan weigert ICDE die wijziging
-  en toont het de nieuwste waarde.
-  De rest van de OWE blijft bewerkbaar.
-- Het maakt onderdelen van een OWE deelbaar met andere OWE's binnen HBO-ICT.
-- Het regelt het inloggen zelf, met een eigen inlogdienst (Pocket ID) en een passkey.
-  Alle gebruikers zien dezelfde gegevens.
+- It stores the data of a course unit as data, separate from the form.
+  This data is learning outcomes, assessment criteria (rubrics), the assessment plan and the lesson
+  plan.
+  There is no standard format yet: the data is now in the OER and in ISAS.
+- It checks the data of a course unit for consistency.
+  This has the highest priority.
+  Examples: an assessment criterion without a lesson, or a lesson that does not contribute to an
+  assessment.
+  ICDE checks that the lessons match the assessments for 100%.
+- It warns when more than 3 tests or assignments run at the same time in one week.
+- It generates documents from the data, such as the course unit description, the outcome unit
+  description, the assessment plan (as a table and per week) and the assessment form.
+  The user chooses all data or a selection, and PDF or Word.
+  A template sets the form, and can be changed without changing the content.
+- It lets several developers work on the same course unit at the same time.
+  Input goes to the backend in real time.
+  If someone changes a field that another user has changed in the meantime, ICDE refuses that
+  change and shows the newest value.
+  The rest of the course unit stays editable.
+- It makes parts of a course unit shareable with other course units within HBO-ICT.
+- It handles the login itself, with its own login service (Pocket ID) and a passkey.
+  All users see the same data.
 
-Later, buiten het prototype:
+Later, outside the prototype:
 
-- Een koppeling met SURFconext voor het inloggen.
-- Een koppeling met Brightspace en Osiris.
+- A connection with SURFconext for the login.
+- A connection with Brightspace and Osiris.
 
-Buiten ICDE:
+Outside ICDE:
 
-- De leeromgeving: studenten volgen hun onderwijs in Brightspace.
-- De cijferadministratie: eindbeoordelingen staan in Osiris.
-- Beoordelen: ICDE legt geen beoordelingen vast, dus ook geen gegevens voor Iterative Grading.
-- De inhoud van onderwijs: ICDE signaleert inconsistenties, en de ontwikkelaar beslist wat er
-  verandert.
+- The learning environment: students follow their courses in Brightspace.
+- The grade administration: final grades are in Osiris.
+- Grading: ICDE records no grades, so also no data for Iterative Grading.
+- The content of education: ICDE signals inconsistencies, and the developer decides what changes.
 
-## Contextdiagram
+## Context diagram
 
-Primary actors staan links, supporting actors rechts.
-Een stippellijn is een koppeling voor later, buiten het prototype.
-Bij een label met een schuine streep staat eerst wat de actor levert, daarna wat ICDE teruggeeft.
+Primary actors are on the left, supporting actors on the right.
+A dotted line is a connection for later, outside the prototype.
+In a label with a slash, the first part is what the actor gives, the second part is what ICDE
+returns.
 
-![Contextdiagram van ICDE](diagrams/context-diagram.svg)
+![Context diagram of ICDE](diagrams/context-diagram.svg)
 
-## Actoren
+## Actors
 
 ### Primary actors
 
-Een primary actor gebruikt ICDE om een eigen doel te halen.
-Onderwijsontwikkelaar en opleidingscoördinator zijn aparte rollen.
+A primary actor uses ICDE to reach a goal of their own.
+Course developer and programme coordinator are separate roles.
 
-- Onderwijsontwikkelaar
-  - Doel: een OWE consistent ontwerpen en vastleggen.
-  - Legt leeruitkomsten, beoordelingscriteria, de toetsplanning en lessen vast.
-  - Ontvangt gegenereerde documenten en meldingen over inconsistenties.
-- Opleidingscoördinator
-  - Doel: bewaken dat de opleiding alle leeruitkomsten dekt, en onderdelen hergebruiken.
-  - Vraagt overzichten op van de dekking van leeruitkomsten.
-  - Deelt OWE-onderdelen met andere OWE's binnen HBO-ICT.
-- Functioneel beheerder
-  - Doel: documentformaten aanpassen aan de wensen van een opleiding.
-  - Beheert sjablonen voor OWE-beschrijvingen en beoordelingsformulieren.
+- Course developer
+  - Goal: design and record a consistent course unit.
+  - Records learning outcomes, assessment criteria, the assessment plan and lessons.
+  - Receives generated documents and messages about inconsistencies.
+- Programme coordinator
+  - Goal: make sure that the programme covers all learning outcomes, and reuse parts.
+  - Asks for overviews of the coverage of learning outcomes.
+  - Shares course unit parts with other course units within HBO-ICT.
+- Functional administrator
+  - Goal: adapt document formats to the wishes of a programme.
+  - Manages templates for course unit descriptions and assessment forms.
 
 ### Supporting actors
 
-Een supporting actor levert een dienst aan ICDE of ontvangt gegevens van ICDE.
-Het prototype heeft met geen van hen een koppeling.
+A supporting actor gives a service to ICDE or receives data from ICDE.
+The prototype has no connection with any of them.
 
-- Brightspace: ontvangt later gegenereerde OWE-beschrijvingen en publiceert ze.
-- Osiris: de cijferadministratie, waarmee ICDE later koppelt.
-- HAN-inlogdienst (SURFconext): controleert later de identiteit van gebruikers.
+- Brightspace: later receives generated course unit descriptions and publishes them.
+- Osiris: the grade administration, which ICDE connects with later.
+- HAN login service (SURFconext): later checks the identity of users.
 
 ### Offstage stakeholders
 
-Een offstage stakeholder gebruikt ICDE niet zelf, maar heeft wel belang bij het resultaat.
+An offstage stakeholder does not use ICDE, but has an interest in the result.
 
-- Docent: beoordeelt studenten met het beoordelingsformulier dat ICDE genereert, maar legt de
-  beoordelingen elders vast.
-- Student: wil transparant zien hoe de eigen beoordeling tot stand komt.
+- Teacher: grades students with the assessment form that ICDE generates, but records the grades
+  somewhere else.
+- Student: wants to see clearly how their own grade is made.
 
-## Technische context
+## Technical context
 
-De gebruikers werken in een browser, die via HTTPS met ICDE praat.
-[Niveau 1](05-building-blocks.md#niveau-1-programmas) van de bouwstenen toont de programma's binnen
-ICDE, en [Deployment](07-deployment.md#deployment) de servers waarop ze draaien.
+The users work in a browser, which talks to ICDE over HTTPS.
+[Level 1](05-building-blocks.md#level-1-programs) of the building blocks shows the programs inside
+ICDE, and [Deployment](07-deployment.md#deployment) the servers they run on.

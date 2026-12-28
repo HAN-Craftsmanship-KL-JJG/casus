@@ -64,9 +64,9 @@
     ]
   ]
   #block(inset: (x: 2.5cm, top: 1.2cm))[
-    #text(size: 11pt, fill: muted)[Requirements-specificatie en softwareontwerp]
+    #text(size: 11pt, fill: muted)[Requirements specification and software design]
     #v(0.4em)
-    #text(size: 11pt, fill: muted)[Versie #date]
+    #text(size: 11pt, fill: muted)[Version #date]
   ]
 ]
 
@@ -84,7 +84,7 @@
   let doc = args.pos().last()
   let title = named.at("title", default: none)
   set document(title: title)
-  set text(lang: named.at("lang", default: "nl"), region: named.at("region", default: "NL"))
+  set text(lang: named.at("lang", default: "en"), region: named.at("region", default: "GB"))
   title-page(title, named.at("subtitle", default: none), named.at("date", default: none))
   set page(
     paper: named.at("paper", default: "a4"),
