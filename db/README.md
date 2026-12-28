@@ -8,6 +8,24 @@ The service `schema` in `compose.yaml` and `compose.server.yaml` runs the new mi
 every start, before the api starts.
 A failing migration stops the deploy: the api does not start.
 
+## The schemas
+
+PostgreSQL groups tables in schemas.
+The name of a schema ends with the language of its table names.
+
+| Schema | Content |
+| --- | --- |
+| `public_en` | The tables of the API, with the English names of the design document |
+| `public_nl` | The same design with Dutch names, from issue #90, only on the development server |
+| `public` | Only `schema_migrations`, the administration of dbmate |
+
+![The tables of the schema public_en](../docs/diagrams/database.svg)
+
+The API sets `search_path` to `public_en` in `api/src/data/connectDatabase.cpp`, so its queries
+use a table name without the schema.
+Do not set `search_path` for the whole database.
+dbmate then looks for `schema_migrations` in another schema, and runs every migration again.
+
 ## Change the tables
 
 Install dbmate, on macOS with `brew install dbmate`.
@@ -20,6 +38,7 @@ Run the commands from the root of the repository.
    ```
 
 2. Write the change under `-- migrate:up`, and the SQL that reverts it under `-- migrate:down`.
+   Write the schema before each table name, such as `public_en.lesson`.
 3. Run the new migrations on your own database:
 
    ```sh
@@ -29,6 +48,8 @@ Run the commands from the root of the repository.
 
 `dbmate --no-dump-schema down` reverts the last migration.
 `dbmate status` shows which migrations have run.
+A migration that deletes data cannot be reverted: restore a backup instead.
+In `psql`, `\dt public_en.*` shows the tables.
 
 Never change a migration that is on `develop` or `main`, because dbmate does not run it again.
 Make a new migration instead.
