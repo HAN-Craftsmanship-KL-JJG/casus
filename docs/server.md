@@ -9,7 +9,7 @@ The server that runs ICDE, and the files that belong to it.
 | --- | --- |
 | `compose.yaml` | The stack on a laptop |
 | `compose.server.yaml` | The stack on the server, once per environment |
-| `db/schema.sql` | The tables |
+| `db/migrations/` | The tables, see [Database](../db/README.md) |
 | `.doco-cd.prd.yml` | doco-cd settings for `main`: production and `infra` |
 | `.doco-cd.dev.yml` | doco-cd settings for `develop`: development |
 | `infra/compose.yaml` | Proxy, doco-cd, Beszel, Pocket ID, OAuth2 Proxy and pgAdmin |
@@ -25,9 +25,8 @@ Four things to know:
   Give it the same version as the service `db`, also when Dependabot raises only one of them.
   The job `upgrade` in `CI` starts the database of `main` and then the new version on the same
   data, so a pull request shows a failing upgrade before the deploy.
-- The service `schema` runs `db/schema.sql` at every start, before the api starts.
-  So every statement in it must be safe to run again, see the comment at the top of the file.
-  A failing statement stops the deploy: the api does not start.
+- The service `schema` runs the new migrations at every start, before the api starts.
+  A failing migration stops the deploy: the api does not start.
 - The database password is in the Compose files.
   That is accepted while the database holds no real data.
 - Store data in a named volume, never in a relative bind mount such as `./data`.

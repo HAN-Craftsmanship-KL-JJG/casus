@@ -140,25 +140,22 @@ services:
           cpus: "0.5"
           memory: 512m
 
-  # Brings the tables up to date at every start, see db/schema.sql.
-  # PostgreSQL itself runs a schema only in an empty database.
+  # Brings the tables up to date at every start, see db/README.md.
   schema:
-    image: postgres:18.7-alpine
+    image: ghcr.io/amacneil/dbmate:2.39.0
     restart: "no"
-    # No health check: the container stops when psql is done.
-    command: ["psql", "--set", "ON_ERROR_STOP=1", "--single-transaction", "--file", "/schema.sql"]
+    # No health check: the container stops when dbmate is done.
+    command: ["--no-dump-schema", "migrate"]
     read_only: true
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
     environment:
-      PGHOST: db
-      PGDATABASE: icde
-      PGUSER: icde
-      PGPASSWORD: icde
+      DATABASE_URL: postgres://icde:icde@db/icde?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /migrations
     volumes:
-      - ./db/schema.sql:/schema.sql:ro
+      - ./db/migrations:/migrations:ro
     depends_on:
       db:
         condition: service_healthy

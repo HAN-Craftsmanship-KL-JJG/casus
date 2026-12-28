@@ -50,6 +50,10 @@ To run an earlier build, set `ICDE_TAG` in `.doco-cd.prd.yml` or `.doco-cd.dev.y
 of that commit, and merge the change.
 Set `ICDE_TAG` back to `main` or `develop` after the fix.
 
+An earlier image does not revert the tables: the database keeps every migration that has run.
+If the earlier build cannot use the new tables, add a migration that reverts the change.
+See [Database](../db/README.md).
+
 ## Laptop and server
 
 | | Laptop | Server |

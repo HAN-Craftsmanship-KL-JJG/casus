@@ -36,6 +36,7 @@ The design document is built with the same three tools.
 | Tool | Purpose | Reason |
 | --- | --- | --- |
 | PostgreSQL | Database server | Industry standard, and Drogon supports it best |
+| dbmate | Database migrations | Plain SQL files, and one small program |
 
 ## API
 
