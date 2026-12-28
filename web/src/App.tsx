@@ -39,9 +39,11 @@ export function App() {
           <NavLink to="/coverage">{t("Coverage")}</NavLink>
           <NavLink to="/document-templates">{t("Document templates")}</NavLink>
         </nav>
+        <div className="settings">
+          <LanguageChoice />
+          <DarkModeButton />
+        </div>
         <Login />
-        <DarkModeButton />
-        <LanguageChoice />
       </header>
       <main id="main" tabIndex={-1}>
         <Routes>
