@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 
 import { type ApiCall, call } from "../api/call";
 import { Message } from "./Message";
+import { useKeepFocus } from "./useKeepFocus";
 
 interface ActionButtonProps {
   children: ReactNode;
@@ -15,11 +16,13 @@ interface ActionButtonProps {
 
 export function ActionButton({ children, confirm, send, onDone }: ActionButtonProps) {
   const [message, setMessage] = useState<string | null>(null);
+  const rememberPlace = useKeepFocus();
 
-  async function run() {
+  async function run(button: HTMLElement) {
     if (confirm !== undefined && !window.confirm(confirm)) {
       return;
     }
+    rememberPlace(button);
     const result = await call(send());
     if (!result.ok) {
       setMessage(result.message);
@@ -31,7 +34,7 @@ export function ActionButton({ children, confirm, send, onDone }: ActionButtonPr
 
   return (
     <>
-      <button type="button" onClick={() => void run()}>
+      <button type="button" onClick={(event) => void run(event.currentTarget)}>
         {children}
       </button>
       {message !== null && <Message>{message}</Message>}
