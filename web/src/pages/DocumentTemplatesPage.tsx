@@ -7,7 +7,7 @@ import { api } from "../api/client";
 import type { Change, DocumentTemplate } from "../api/types";
 import { useApi } from "../api/useApi";
 import { AddForm } from "../components/AddForm";
-import { EditButton, EditHint } from "../components/EditButton";
+import { EditButton } from "../components/EditButton";
 import { EditableField } from "../components/EditableField";
 import { Select, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
@@ -34,7 +34,6 @@ export function DocumentTemplatesPage() {
           <EditButton roles={administrator} isEditing={isEditing} onChange={setIsEditing} />
         </div>
       </div>
-      {isEditing && <EditHint roles={administrator} />}
       <Loaded state={state}>
         {(templates) => (
           <Table
