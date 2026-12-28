@@ -2,18 +2,14 @@
 #define API_APPLICATION_GENERATEDOCUMENTHANDLER_HPP
 
 #include <cstddef>
-#include <memory>
 #include <string>
 #include <vector>
 
 #include "CourseUnitRepository.hpp"
 #include "DocumentConverter.hpp"
+#include "DocumentTemplate.hpp"
 #include "DocumentTemplateRepository.hpp"
 #include "FileType.hpp"
-
-namespace icde::domain {
-class DocumentTemplate;
-} // namespace icde::domain
 
 namespace icde::application {
 
@@ -25,8 +21,7 @@ public:
         domain::DocumentConverter& converter
     );
 
-    [[nodiscard]] std::vector<std::shared_ptr<domain::DocumentTemplate>>
-    getTemplates() const;
+    [[nodiscard]] std::vector<domain::DocumentTemplatePtr> getTemplates() const;
 
     [[nodiscard]] std::vector<std::byte> generate(
         const std::string& courseUnitCode,

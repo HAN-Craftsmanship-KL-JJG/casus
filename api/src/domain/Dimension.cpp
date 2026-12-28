@@ -1,7 +1,6 @@
 #include "Dimension.hpp"
 
 #include <map>
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -15,14 +14,14 @@ void Dimension::reuseIn(CourseUnit& /*courseUnit*/) {}
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<Criterion> Dimension::addCriterion(
+CriterionPtr Dimension::addCriterion(
     const std::string& /*code*/,
     const std::string& /*name*/,
     int /*weight*/,
     int /*minimumScore*/,
     const std::string& /*explanation*/,
     const std::map<int, std::string>& /*levels*/,
-    const std::vector<std::shared_ptr<LearningOutcome>>& /*learningOutcomes*/
+    const std::vector<LearningOutcomePtr>& /*learningOutcomes*/
 ) {
     return {};
 }

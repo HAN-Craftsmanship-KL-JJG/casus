@@ -7,18 +7,16 @@
 
 #include "Copyable.hpp"
 #include "CourseUnitPart.hpp"
+#include "Criterion.hpp"
 
 namespace icde::domain {
 
-class Criterion;
 class CourseUnit;
 class Planning;
 
 class Lesson : public CourseUnitPart, public Copyable {
 public:
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> copyTo(
-        Planning& planning
-    ) override;
+    [[nodiscard]] CourseUnitPartPtr copyTo(Planning& planning) override;
 
     void reuseIn(CourseUnit& courseUnit) override;
 
@@ -30,8 +28,11 @@ private:
     std::string name_;
     int week_{};
     std::string description_;
-    std::vector<std::shared_ptr<Criterion>> criteria_;
+    std::vector<CriterionPtr> criteria_;
 };
+
+// A short name, so a declaration fits on one line.
+using LessonPtr = std::shared_ptr<Lesson>;
 
 } // namespace icde::domain
 

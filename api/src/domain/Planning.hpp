@@ -5,58 +5,56 @@
 #include <string>
 #include <vector>
 
+#include "Assessment.hpp"
 #include "AssessmentKind.hpp"
+#include "CourseUnitPart.hpp"
+#include "Criterion.hpp"
+#include "Lesson.hpp"
 
 namespace icde::domain {
 
-class Criterion;
-class Lesson;
-class CourseUnitPart;
-class Assessment;
-
 class Planning {
 public:
-    [[nodiscard]] std::shared_ptr<Lesson> addLesson(
+    [[nodiscard]] LessonPtr addLesson(
         const std::string& name,
         int week,
         const std::string& description,
-        const std::vector<std::shared_ptr<Criterion>>& criteria
+        const std::vector<CriterionPtr>& criteria
     );
 
-    [[nodiscard]] std::shared_ptr<Assessment> addAssessment(
+    [[nodiscard]] AssessmentPtr addAssessment(
         const std::string& name,
         AssessmentKind kind,
         int startWeek,
         int deadlineWeek,
-        const std::vector<std::shared_ptr<Criterion>>& criteria
+        const std::vector<CriterionPtr>& criteria
     );
 
-    void reuse(const std::shared_ptr<Lesson>& lesson);
+    void reuse(const LessonPtr& lesson);
 
-    void reuse(const std::shared_ptr<Assessment>& assessment);
+    void reuse(const AssessmentPtr& assessment);
 
     [[nodiscard]] bool remove(const CourseUnitPart& part);
 
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
 
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> findPart(
-        const std::string& partId
-    ) const;
+    [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
 
-    [[nodiscard]] std::vector<std::shared_ptr<Lesson>> getLessons() const;
-
-    [[nodiscard]] std::vector<std::shared_ptr<Assessment>>
-    getAssessments() const;
+    [[nodiscard]] std::vector<LessonPtr> getLessons() const;
+    [[nodiscard]] std::vector<AssessmentPtr> getAssessments() const;
 
 private:
     int numberOfWeeks_{};
-    std::vector<std::shared_ptr<Lesson>> lessons_;
-    std::vector<std::shared_ptr<Assessment>> assessments_;
-    std::vector<std::shared_ptr<Lesson>> reusedLessons_;
-    std::vector<std::shared_ptr<Assessment>> reusedAssessments_;
+    std::vector<LessonPtr> lessons_;
+    std::vector<AssessmentPtr> assessments_;
+    std::vector<LessonPtr> reusedLessons_;
+    std::vector<AssessmentPtr> reusedAssessments_;
 
     void checkWeek(int week);
 };
+
+// A short name, so a declaration fits on one line.
+using PlanningPtr = std::shared_ptr<Planning>;
 
 } // namespace icde::domain
 

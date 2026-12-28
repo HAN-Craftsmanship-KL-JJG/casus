@@ -6,16 +6,16 @@
 #include <string>
 #include <vector>
 
-namespace icde::domain {
+#include "CourseUnitPart.hpp"
+#include "Criterion.hpp"
+#include "Dimension.hpp"
+#include "LearningOutcome.hpp"
 
-class Criterion;
-class Dimension;
-class LearningOutcome;
-class CourseUnitPart;
+namespace icde::domain {
 
 class Rubric {
 public:
-    [[nodiscard]] std::shared_ptr<Dimension> addDimension(
+    [[nodiscard]] DimensionPtr addDimension(
         const std::string& name,
         const std::string& criterionCode,
         const std::string& criterionName,
@@ -23,33 +23,32 @@ public:
         int minimumScore,
         const std::string& explanation,
         const std::map<int, std::string>& levels,
-        const std::vector<std::shared_ptr<LearningOutcome>>& learningOutcomes
+        const std::vector<LearningOutcomePtr>& learningOutcomes
     );
 
-    void reuse(const std::shared_ptr<Dimension>& dimension);
+    void reuse(const DimensionPtr& dimension);
 
     [[nodiscard]] bool remove(const CourseUnitPart& part);
 
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
 
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> findPart(
-        const std::string& partId
-    ) const;
+    [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
 
-    [[nodiscard]] std::shared_ptr<Dimension> findDimension(
-        const std::string& name
-    ) const;
+    [[nodiscard]] DimensionPtr findDimension(const std::string& name) const;
 
-    [[nodiscard]] std::vector<std::shared_ptr<Criterion>> findCriteria(
+    [[nodiscard]] std::vector<CriterionPtr> findCriteria(
         const std::vector<std::string>& codes
     ) const;
 
-    [[nodiscard]] std::vector<std::shared_ptr<Criterion>> getCriteria() const;
+    [[nodiscard]] std::vector<CriterionPtr> getCriteria() const;
 
 private:
-    std::vector<std::shared_ptr<Dimension>> dimensions_;
-    std::vector<std::shared_ptr<Dimension>> reused_;
+    std::vector<DimensionPtr> dimensions_;
+    std::vector<DimensionPtr> reused_;
 };
+
+// A short name, so a declaration fits on one line.
+using RubricPtr = std::shared_ptr<Rubric>;
 
 } // namespace icde::domain
 

@@ -1,6 +1,7 @@
 #ifndef API_DOMAIN_DOCUMENTTEMPLATE_HPP
 #define API_DOMAIN_DOCUMENTTEMPLATE_HPP
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -28,6 +29,9 @@ private:
     std::vector<std::string> parts_;
     std::string layout_;
 };
+
+// A short name, so a declaration fits on one line.
+using DocumentTemplatePtr = std::shared_ptr<DocumentTemplate>;
 
 } // namespace icde::domain
 

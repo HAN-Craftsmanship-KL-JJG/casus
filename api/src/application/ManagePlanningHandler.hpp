@@ -1,7 +1,6 @@
 #ifndef API_APPLICATION_MANAGEPLANNINGHANDLER_HPP
 #define API_APPLICATION_MANAGEPLANNINGHANDLER_HPP
 
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -9,12 +8,9 @@
 #include "AssessmentLoadRule.hpp"
 #include "ConsistencyRule.hpp"
 #include "CourseUnitRepository.hpp"
+#include "Criterion.hpp"
 #include "LessonContributesRule.hpp"
 #include "Violation.hpp"
-
-namespace icde::domain {
-class Criterion;
-} // namespace icde::domain
 
 namespace icde::application {
 
@@ -26,7 +22,7 @@ public:
         domain::AssessmentLoadRule& assessmentLoadRule
     );
 
-    [[nodiscard]] std::vector<std::shared_ptr<domain::Criterion>> getCriteria(
+    [[nodiscard]] std::vector<domain::CriterionPtr> getCriteria(
         const std::string& courseUnitCode
     ) const;
 

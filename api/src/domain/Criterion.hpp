@@ -5,10 +5,10 @@
 #include <string>
 #include <vector>
 
-namespace icde::domain {
+#include "LearningOutcome.hpp"
+#include "Level.hpp"
 
-class LearningOutcome;
-class Level;
+namespace icde::domain {
 
 class Criterion {
 public:
@@ -20,9 +20,12 @@ private:
     int weight_{};
     int minimumScore_{};
     std::string explanation_;
-    std::vector<std::shared_ptr<Level>> levels_;
-    std::vector<std::shared_ptr<LearningOutcome>> learningOutcomes_;
+    std::vector<LevelPtr> levels_;
+    std::vector<LearningOutcomePtr> learningOutcomes_;
 };
+
+// A short name, so a declaration fits on one line.
+using CriterionPtr = std::shared_ptr<Criterion>;
 
 } // namespace icde::domain
 

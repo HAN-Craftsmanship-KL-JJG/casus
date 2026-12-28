@@ -1,6 +1,5 @@
 #include "CourseUnit.hpp"
 
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -12,7 +11,7 @@
 namespace icde::domain {
 
 // Unfinished instance operation from the class diagram.
-std::shared_ptr<OutcomeUnit>
+OutcomeUnitPtr
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 CourseUnit::addOutcomeUnit(const std::string& /*name*/, int /*credits*/) {
     return {};
@@ -22,7 +21,7 @@ void CourseUnit::removeOutcomeUnit(const std::string& /*name*/) {}
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<LearningOutcome> CourseUnit::addLearningOutcome(
+LearningOutcomePtr CourseUnit::addLearningOutcome(
     const std::string& /*outcomeUnitName*/,
     int /*number*/,
     const std::string& /*description*/
@@ -30,9 +29,7 @@ std::shared_ptr<LearningOutcome> CourseUnit::addLearningOutcome(
     return {};
 }
 
-void CourseUnit::reuse(
-    const std::shared_ptr<LearningOutcome>& /*learningOutcome*/
-) {}
+void CourseUnit::reuse(const LearningOutcomePtr& /*learningOutcome*/) {}
 
 void CourseUnit::remove(const CourseUnitPart& /*part*/) {}
 
@@ -43,23 +40,21 @@ bool CourseUnit::contains(const CourseUnitPart& /*part*/) const {
 }
 
 // Unfinished instance operation from the class diagram.
-std::shared_ptr<CourseUnitPart>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-CourseUnit::findPart(const std::string& /*partId*/) const {
+CourseUnitPartPtr CourseUnit::findPart(const std::string& /*partId*/) const {
     return {};
 }
 
 // Unfinished instance operation from the class diagram.
-std::vector<std::shared_ptr<LearningOutcome>>
+std::vector<LearningOutcomePtr>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 CourseUnit::findLearningOutcomes(const std::vector<int>& /*numbers*/) const {
     return {};
 }
 
 // Unfinished instance operation from the class diagram.
-std::vector<std::shared_ptr<LearningOutcome>>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-CourseUnit::getLearningOutcomes() const {
+std::vector<LearningOutcomePtr> CourseUnit::getLearningOutcomes() const {
     return {};
 }
 

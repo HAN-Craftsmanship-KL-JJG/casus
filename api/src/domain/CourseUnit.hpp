@@ -5,58 +5,57 @@
 #include <string>
 #include <vector>
 
+#include "CourseUnitPart.hpp"
 #include "Coverage.hpp"
+#include "LearningOutcome.hpp"
+#include "OutcomeUnit.hpp"
+#include "Planning.hpp"
+#include "Rubric.hpp"
 
 namespace icde::domain {
 
-class OutcomeUnit;
-class LearningOutcome;
-class CourseUnitPart;
-class Planning;
-class Rubric;
-
 class CourseUnit {
 public:
-    [[nodiscard]] std::shared_ptr<OutcomeUnit> addOutcomeUnit(
+    [[nodiscard]] OutcomeUnitPtr addOutcomeUnit(
         const std::string& name,
         int credits
     );
 
     void removeOutcomeUnit(const std::string& name);
 
-    [[nodiscard]] std::shared_ptr<LearningOutcome> addLearningOutcome(
+    [[nodiscard]] LearningOutcomePtr addLearningOutcome(
         const std::string& outcomeUnitName,
         int number,
         const std::string& description
     );
 
-    void reuse(const std::shared_ptr<LearningOutcome>& learningOutcome);
+    void reuse(const LearningOutcomePtr& learningOutcome);
 
     void remove(const CourseUnitPart& part);
 
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
 
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> findPart(
-        const std::string& partId
+    [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
+
+    [[nodiscard]] std::vector<LearningOutcomePtr> findLearningOutcomes(
+        const std::vector<int>& numbers
     ) const;
 
-    [[nodiscard]] std::vector<std::shared_ptr<LearningOutcome>>
-    findLearningOutcomes(const std::vector<int>& numbers) const;
-
-    [[nodiscard]] std::vector<std::shared_ptr<LearningOutcome>>
-    getLearningOutcomes() const;
-
+    [[nodiscard]] std::vector<LearningOutcomePtr> getLearningOutcomes() const;
     [[nodiscard]] std::vector<Coverage> determineCoverage() const;
 
 private:
     std::string code_;
     std::string name_;
     int credits_{};
-    std::vector<std::shared_ptr<OutcomeUnit>> outcomeUnits_;
-    std::shared_ptr<Rubric> rubric_;
-    std::shared_ptr<Planning> planning_;
-    std::vector<std::shared_ptr<LearningOutcome>> reused_;
+    std::vector<OutcomeUnitPtr> outcomeUnits_;
+    RubricPtr rubric_;
+    PlanningPtr planning_;
+    std::vector<LearningOutcomePtr> reused_;
 };
+
+// A short name, so a declaration fits on one line.
+using CourseUnitPtr = std::shared_ptr<CourseUnit>;
 
 } // namespace icde::domain
 

@@ -1,6 +1,7 @@
 #ifndef API_DOMAIN_COURSEUNITPART_HPP
 #define API_DOMAIN_COURSEUNITPART_HPP
 
+#include <memory>
 #include <string>
 
 namespace icde::domain {
@@ -19,6 +20,9 @@ private:
     std::string id_;
     bool shared_{};
 };
+
+// A short name, so a declaration fits on one line.
+using CourseUnitPartPtr = std::shared_ptr<CourseUnitPart>;
 
 } // namespace icde::domain
 

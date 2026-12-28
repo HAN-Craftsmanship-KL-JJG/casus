@@ -1,15 +1,14 @@
 #ifndef API_DOMAIN_COVERAGE_HPP
 #define API_DOMAIN_COVERAGE_HPP
 
-#include <memory>
 #include <vector>
 
-namespace icde::domain {
+#include "Assessment.hpp"
+#include "Criterion.hpp"
+#include "LearningOutcome.hpp"
+#include "Lesson.hpp"
 
-class Criterion;
-class LearningOutcome;
-class Lesson;
-class Assessment;
+namespace icde::domain {
 
 class Coverage {
 public:
@@ -18,10 +17,10 @@ public:
     void merge(const Coverage& other);
 
 private:
-    std::shared_ptr<LearningOutcome> learningOutcome_;
-    std::vector<std::shared_ptr<Criterion>> criteria_;
-    std::vector<std::shared_ptr<Assessment>> assessments_;
-    std::vector<std::shared_ptr<Lesson>> lessons_;
+    LearningOutcomePtr learningOutcome_;
+    std::vector<CriterionPtr> criteria_;
+    std::vector<AssessmentPtr> assessments_;
+    std::vector<LessonPtr> lessons_;
 };
 
 } // namespace icde::domain

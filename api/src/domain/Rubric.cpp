@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <map>
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -16,7 +15,7 @@ namespace icde::domain {
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<Dimension> Rubric::addDimension(
+DimensionPtr Rubric::addDimension(
     const std::string& /*name*/,
     const std::string& /*criterionCode*/,
     const std::string& /*criterionName*/,
@@ -24,12 +23,12 @@ std::shared_ptr<Dimension> Rubric::addDimension(
     int /*minimumScore*/,
     const std::string& /*explanation*/,
     const std::map<int, std::string>& /*levels*/,
-    const std::vector<std::shared_ptr<LearningOutcome>>& /*learningOutcomes*/
+    const std::vector<LearningOutcomePtr>& /*learningOutcomes*/
 ) {
     return {};
 }
 
-void Rubric::reuse(const std::shared_ptr<Dimension>& /*dimension*/) {}
+void Rubric::reuse(const DimensionPtr& /*dimension*/) {}
 
 bool Rubric::remove(const CourseUnitPart& part) {
     const auto match = [&part](const auto& item) {
@@ -50,21 +49,19 @@ bool Rubric::contains(const CourseUnitPart& part) const {
 }
 
 // Unfinished instance operation from the class diagram.
-std::shared_ptr<CourseUnitPart>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-Rubric::findPart(const std::string& /*partId*/) const {
+CourseUnitPartPtr Rubric::findPart(const std::string& /*partId*/) const {
     return {};
 }
 
 // Unfinished instance operation from the class diagram.
-std::shared_ptr<Dimension>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-Rubric::findDimension(const std::string& /*name*/) const {
+DimensionPtr Rubric::findDimension(const std::string& /*name*/) const {
     return {};
 }
 
 // Unfinished instance operation from the class diagram.
-std::vector<std::shared_ptr<Criterion>>
+std::vector<CriterionPtr>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 Rubric::findCriteria(const std::vector<std::string>& /*codes*/) const {
     return {};
@@ -72,7 +69,7 @@ Rubric::findCriteria(const std::vector<std::string>& /*codes*/) const {
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::vector<std::shared_ptr<Criterion>> Rubric::getCriteria() const {
+std::vector<CriterionPtr> Rubric::getCriteria() const {
     return {};
 }
 

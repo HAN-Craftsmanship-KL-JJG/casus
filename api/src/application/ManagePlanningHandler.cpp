@@ -1,6 +1,5 @@
 #include "ManagePlanningHandler.hpp"
 
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -21,8 +20,9 @@ ManagePlanningHandler::ManagePlanningHandler(
     : courseUnits_(&courseUnits), lessonRule_(&lessonRule),
       assessmentLoadRule_(&assessmentLoadRule) {}
 
-std::vector<std::shared_ptr<domain::Criterion>>
-ManagePlanningHandler::getCriteria(const std::string& courseUnitCode) const {
+std::vector<domain::CriterionPtr> ManagePlanningHandler::getCriteria(
+    const std::string& courseUnitCode
+) const {
     [[maybe_unused]] const auto found = courseUnits_->find(courseUnitCode);
     return {};
 }

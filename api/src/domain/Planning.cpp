@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -16,30 +15,30 @@ namespace icde::domain {
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<Lesson> Planning::addLesson(
+LessonPtr Planning::addLesson(
     const std::string& /*name*/,
     int /*week*/,
     const std::string& /*description*/,
-    const std::vector<std::shared_ptr<Criterion>>& /*criteria*/
+    const std::vector<CriterionPtr>& /*criteria*/
 ) {
     return {};
 }
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<Assessment> Planning::addAssessment(
+AssessmentPtr Planning::addAssessment(
     const std::string& /*name*/,
     AssessmentKind /*kind*/,
     int /*startWeek*/,
     int /*deadlineWeek*/,
-    const std::vector<std::shared_ptr<Criterion>>& /*criteria*/
+    const std::vector<CriterionPtr>& /*criteria*/
 ) {
     return {};
 }
 
-void Planning::reuse(const std::shared_ptr<Lesson>& /*lesson*/) {}
+void Planning::reuse(const LessonPtr& /*lesson*/) {}
 
-void Planning::reuse(const std::shared_ptr<Assessment>& /*assessment*/) {}
+void Planning::reuse(const AssessmentPtr& /*assessment*/) {}
 
 bool Planning::remove(const CourseUnitPart& part) {
     const auto match = [&part](const auto& item) {
@@ -64,17 +63,16 @@ bool Planning::contains(const CourseUnitPart& part) const {
 }
 
 // Unfinished instance operation from the class diagram.
-std::shared_ptr<CourseUnitPart>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-Planning::findPart(const std::string& /*partId*/) const {
+CourseUnitPartPtr Planning::findPart(const std::string& /*partId*/) const {
     return {};
 }
 
-std::vector<std::shared_ptr<Lesson>> Planning::getLessons() const {
+std::vector<LessonPtr> Planning::getLessons() const {
     return lessons_;
 }
 
-std::vector<std::shared_ptr<Assessment>> Planning::getAssessments() const {
+std::vector<AssessmentPtr> Planning::getAssessments() const {
     return assessments_;
 }
 

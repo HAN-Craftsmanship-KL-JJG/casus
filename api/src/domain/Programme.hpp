@@ -1,15 +1,13 @@
 #ifndef API_DOMAIN_PROGRAMME_HPP
 #define API_DOMAIN_PROGRAMME_HPP
 
-#include <memory>
 #include <string>
 #include <vector>
 
+#include "CourseUnit.hpp"
 #include "Coverage.hpp"
 
 namespace icde::domain {
-
-class CourseUnit;
 
 class Programme {
 public:
@@ -17,7 +15,7 @@ public:
 
     [[nodiscard]] const std::string& name() const;
 
-    [[nodiscard]] std::shared_ptr<CourseUnit> createCourseUnit(
+    [[nodiscard]] CourseUnitPtr createCourseUnit(
         const std::string& code,
         const std::string& name,
         int credits,
@@ -30,7 +28,7 @@ public:
 
 private:
     std::string name_;
-    std::vector<std::shared_ptr<CourseUnit>> courseUnits_;
+    std::vector<CourseUnitPtr> courseUnits_;
 };
 
 } // namespace icde::domain

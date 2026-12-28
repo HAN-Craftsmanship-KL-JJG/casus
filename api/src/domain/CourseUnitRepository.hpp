@@ -1,27 +1,24 @@
 #ifndef API_DOMAIN_COURSEUNITREPOSITORY_HPP
 #define API_DOMAIN_COURSEUNITREPOSITORY_HPP
 
-#include <memory>
 #include <string>
 #include <vector>
 
-namespace icde::domain {
+#include "CourseUnit.hpp"
+#include "CourseUnitPart.hpp"
 
-class CourseUnit;
-class CourseUnitPart;
+namespace icde::domain {
 
 class CourseUnitRepository {
 public:
     virtual ~CourseUnitRepository() = default;
 
-    [[nodiscard]] virtual std::shared_ptr<CourseUnit> find(
-        const std::string& code
-    ) const = 0;
+    [[nodiscard]] virtual CourseUnitPtr find(const std::string& code) const = 0;
 
-    [[nodiscard]] virtual std::vector<std::shared_ptr<CourseUnitPart>>
+    [[nodiscard]] virtual std::vector<CourseUnitPartPtr>
     findSharedParts() const = 0;
 
-    [[nodiscard]] virtual std::shared_ptr<CourseUnitPart> findSharedPart(
+    [[nodiscard]] virtual CourseUnitPartPtr findSharedPart(
         const std::string& partId
     ) const = 0;
 

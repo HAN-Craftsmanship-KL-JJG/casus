@@ -5,13 +5,13 @@
 #include <string>
 #include <vector>
 
-namespace icde::domain {
+#include "LearningOutcome.hpp"
 
-class LearningOutcome;
+namespace icde::domain {
 
 class OutcomeUnit {
 public:
-    [[nodiscard]] std::shared_ptr<LearningOutcome> addLearningOutcome(
+    [[nodiscard]] LearningOutcomePtr addLearningOutcome(
         int number,
         const std::string& description
     );
@@ -19,8 +19,11 @@ public:
 private:
     std::string name_;
     int credits_{};
-    std::vector<std::shared_ptr<LearningOutcome>> learningOutcomes_;
+    std::vector<LearningOutcomePtr> learningOutcomes_;
 };
+
+// A short name, so a declaration fits on one line.
+using OutcomeUnitPtr = std::shared_ptr<OutcomeUnit>;
 
 } // namespace icde::domain
 

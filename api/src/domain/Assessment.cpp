@@ -2,8 +2,6 @@
 
 #include <algorithm>
 
-#include <memory>
-
 #include "CourseUnit.hpp"
 #include "CourseUnitPart.hpp"
 #include "Criterion.hpp"
@@ -11,7 +9,7 @@
 
 namespace icde::domain {
 
-std::shared_ptr<CourseUnitPart> Assessment::copyTo(Planning& /*planning*/) {
+CourseUnitPartPtr Assessment::copyTo(Planning& /*planning*/) {
     return {};
 }
 

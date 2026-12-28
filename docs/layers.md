@@ -72,7 +72,7 @@ The C++ types preserve the operations and associations from the diagram:
 | -------------------------------------- | ------------------------------------------------------- |
 | `String`, `UUID`                       | `std::string`                                           |
 | `boolean`, `Integer`                   | `bool`, `int`                                           |
-| An entity result or stored association | `std::shared_ptr<T>`                                    |
+| An entity result or stored association | `std::shared_ptr<T>`, with a short name: `CourseUnitPtr` |
 | `List<T>` with entities                | `std::vector<std::shared_ptr<T>>`                       |
 | `List<Coverage>`, `List<Violation>`    | `std::vector<T>` with value results                     |
 | A list of strings or integers          | `std::vector<std::string>`, `std::vector<int>`          |

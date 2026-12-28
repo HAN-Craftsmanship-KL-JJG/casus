@@ -1,6 +1,5 @@
 #include "Programme.hpp"
 
-#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -18,7 +17,7 @@ const std::string& Programme::name() const {
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<CourseUnit> Programme::createCourseUnit(
+CourseUnitPtr Programme::createCourseUnit(
     const std::string& /*code*/,
     const std::string& /*name*/,
     int /*credits*/,
