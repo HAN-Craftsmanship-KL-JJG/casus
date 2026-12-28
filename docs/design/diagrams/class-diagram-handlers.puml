@@ -180,19 +180,17 @@ fileType : FileType) : byte[]
   }
 }
 
-' Invisible lines put each handler next to its repositories.
-ManageCourseUnitHandler -[hidden]-> ProgrammeRepository
-ManageCourseUnitHandler -[hidden]-> CourseUnitRepository
-ManageRubricHandler -[hidden]-> CourseUnitRepository
+' Invisible lines make three columns: two with handlers, one with interfaces.
+' One column of handlers makes the text too small on a page.
+ManageCourseUnitHandler -[hidden]-> ManagePlanningHandler
+ManageRubricHandler -[hidden]-> ReusePartHandler
+ManageRubricHandler -[hidden]-> GenerateDocumentHandler
+CheckConsistencyHandler -[hidden]-> ViewCoverageHandler
+SharePartHandler -[hidden]-> ManageDocumentTemplateHandler
 ManagePlanningHandler -[hidden]-> CourseUnitRepository
-CheckConsistencyHandler -[hidden]-> CourseUnitRepository
-CheckConsistencyHandler -[hidden]-> ConsistencyRule
 ManagePlanningHandler -[hidden]-> ConsistencyRule
-GenerateDocumentHandler -[hidden]-> CourseUnitRepository
-GenerateDocumentHandler -[hidden]-> DocumentTemplateRepository
-GenerateDocumentHandler -[hidden]-> DocumentConverter
 ReusePartHandler -[hidden]-> CourseUnitRepository
+GenerateDocumentHandler -[hidden]-> DocumentConverter
 ViewCoverageHandler -[hidden]-> ProgrammeRepository
-SharePartHandler -[hidden]-> CourseUnitRepository
 ManageDocumentTemplateHandler -[hidden]-> DocumentTemplateRepository
 @enduml
