@@ -116,6 +116,8 @@ target_include_directories(data PUBLIC src/data)
 target_link_libraries(data PUBLIC domain Drogon::Drogon)
 
 add_library(rest
+    src/rest/CheckConsistencyController.cpp
+    src/rest/CheckConsistencyController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
     src/rest/ViewCoverageController.cpp
@@ -149,6 +151,7 @@ add_executable(icde_tests
     tests/domain/CourseUnitTest.cpp
     tests/domain/ProgrammeTest.cpp
     tests/exampleCourseUnit.hpp
+    tests/rest/CheckConsistencyControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
     tests/rest/answerTest.cpp

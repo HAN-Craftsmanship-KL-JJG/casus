@@ -10,6 +10,7 @@
 #include <string>
 #include <utility>
 
+#include "CheckConsistencyController.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ViewCoverageController.hpp"
 #include "answer.hpp"
@@ -213,6 +214,22 @@ void registerRoutes(ManageCourseUnitController& controller) {
         ) {
             change(std::move(callback), deleted, [&] {
                 controller.removeOutcomeUnit(code, outcomeUnitName);
+            });
+        }
+    );
+}
+
+void registerRoutes(const CheckConsistencyController& controller) {
+    addRoute(
+        drogon::Get,
+        "/api/course-units/{code}/violations",
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller.check(code);
             });
         }
     );
