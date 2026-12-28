@@ -13,6 +13,7 @@ import { AssessmentsTab } from "../tabs/AssessmentsTab";
 import { CheckConsistencyTab } from "../tabs/CheckConsistencyTab";
 import { LearningOutcomesTab } from "../tabs/LearningOutcomesTab";
 import { LessonsTab } from "../tabs/LessonsTab";
+import { ReusePartTab } from "../tabs/ReusePartTab";
 import { RubricTab } from "../tabs/RubricTab";
 import type { TabProps } from "../tabs/tab";
 
@@ -22,6 +23,7 @@ const tabs: { path: string; title: string; Tab: ComponentType<TabProps> }[] = [
   { path: "rubric", title: "Rubric", Tab: RubricTab },
   { path: "assessments", title: "Assessments", Tab: AssessmentsTab },
   { path: "lessons", title: "Lessons", Tab: LessonsTab },
+  { path: "reuse", title: "Reuse", Tab: ReusePartTab },
   { path: "consistency", title: "Consistency", Tab: CheckConsistencyTab },
 ];
 
