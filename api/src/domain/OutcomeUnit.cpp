@@ -1,12 +1,14 @@
-// Pattern: Domain Model.
+// Pattern: Domain Model, Creator of its learning outcomes (K7).
 // Pattern: Identity Field for the id.
 
 #include "OutcomeUnit.hpp"
 
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "CourseUnitPart.hpp"
 #include "LearningOutcome.hpp"
 #include "validation.hpp"
 
@@ -24,13 +26,24 @@ OutcomeUnit::OutcomeUnit(
     requirePositive("The number of credits of the outcome unit", credits);
 }
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+// OutcomeUnit makes the learning outcome, because it holds its learning
+// outcomes (Creator, design choice K7).
+// CourseUnit checks that the number is unique, because it knows all
+// outcome units (Information Expert).
 LearningOutcomePtr OutcomeUnit::addLearningOutcome(
-    int /*number*/,
-    const std::string& /*description*/
+    int number,
+    const std::string& description
 ) {
-    return {};
+    auto learningOutcome =
+        std::make_shared<LearningOutcome>(PartData{}, number, description);
+    learningOutcomes_.push_back(learningOutcome);
+    return learningOutcome;
+}
+
+bool OutcomeUnit::remove(const CourseUnitPart& part) {
+    return std::erase_if(learningOutcomes_, [&part](const auto& item) {
+               return item->isSameAs(part);
+           }) != 0;
 }
 
 const std::string& OutcomeUnit::id() const {

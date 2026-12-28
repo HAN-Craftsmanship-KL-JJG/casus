@@ -26,6 +26,16 @@
 
 namespace icde::domain {
 
+namespace {
+
+NotFoundException unknownOutcomeUnit(const std::string& name) {
+    return NotFoundException{
+        "The course unit has no outcome unit with the name " + name + "."
+    };
+}
+
+} // namespace
+
 CourseUnit::CourseUnit(
     CourseUnitData data,
     std::vector<OutcomeUnitPtr> outcomeUnits,
@@ -72,9 +82,7 @@ OutcomeUnitPtr CourseUnit::addOutcomeUnit(
 void CourseUnit::removeOutcomeUnit(const std::string& name) {
     const auto outcomeUnit = findOutcomeUnit(name);
     if (!outcomeUnit) {
-        throw NotFoundException{
-            "The course unit has no outcome unit with the name " + name + "."
-        };
+        throw unknownOutcomeUnit(name);
     }
     if (outcomeUnits_.size() == 1) {
         throw InvalidInputException{
@@ -89,21 +97,79 @@ void CourseUnit::removeOutcomeUnit(const std::string& name) {
     std::erase(outcomeUnits_, outcomeUnit);
 }
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 LearningOutcomePtr CourseUnit::addLearningOutcome(
-    const std::string& /*outcomeUnitName*/,
-    int /*number*/,
-    const std::string& /*description*/
+    const std::string& outcomeUnitName,
+    int number,
+    const std::string& description
 ) {
-    return {};
+    const auto outcomeUnit = findOutcomeUnit(outcomeUnitName);
+    if (!outcomeUnit) {
+        throw unknownOutcomeUnit(outcomeUnitName);
+    }
+    requireFreeNumber(number);
+    return outcomeUnit->addLearningOutcome(number, description);
+}
+
+void CourseUnit::changeLearningOutcomeNumber(
+    LearningOutcome& learningOutcome,
+    int number
+) const {
+    if (number != learningOutcome.number()) {
+        requireFreeNumber(number);
+    }
+    learningOutcome.changeNumber(number);
+}
+
+// CourseUnit checks this, because it is the only class that knows the
+// learning outcomes of all outcome units (Information Expert).
+// The reused ones count too: they are also part of the course unit (BR9).
+void CourseUnit::requireFreeNumber(int number) const {
+    if (std::ranges::any_of(getLearningOutcomes(), [number](const auto& item) {
+            return item->number() == number;
+        })) {
+        throw InvalidInputException{
+            "The course unit already has a learning outcome with the number " +
+            std::to_string(number) + "."
+        };
+    }
 }
 
 void CourseUnit::reuse(const LearningOutcomePtr& learningOutcome) {
     reused_.push_back(learningOutcome);
 }
 
-void CourseUnit::remove(const CourseUnitPart& /*part*/) {}
+// Rubric and Planning remove from their own lists and tell if they had the
+// part, so there is no if per kind of part here (K9).
+void CourseUnit::remove(const CourseUnitPart& part) {
+    requireNoCriterionNeeds(part);
+    if (!removeLearningOutcome(part) && !rubric_->remove(part) &&
+        !planning_->remove(part)) {
+        throw NotFoundException{"This course unit does not have this part."};
+    }
+}
+
+// A criterion tests at least one learning outcome, see the domain model.
+void CourseUnit::requireNoCriterionNeeds(const CourseUnitPart& part) const {
+    for (const auto& criterion : rubric_->getCriteria()) {
+        const auto& tested = criterion->learningOutcomes();
+        if (tested.size() == 1 && tested.front()->isSameAs(part)) {
+            throw InvalidInputException{
+                "Criterion " + criterion->code() +
+                " tests only this learning outcome."
+            };
+        }
+    }
+}
+
+bool CourseUnit::removeLearningOutcome(const CourseUnitPart& part) {
+    const bool wasReused = std::erase_if(reused_, [&part](const auto& item) {
+                               return item->isSameAs(part);
+                           }) != 0;
+    return wasReused ||
+           std::ranges::any_of(outcomeUnits_, [&part](const auto& unit) {
+               return unit->remove(part);
+           });
+}
 
 // Rubric and Planning search their own lists, so no other class knows those
 // (information hiding, K9).
@@ -169,6 +235,19 @@ OutcomeUnitPtr CourseUnit::findOutcomeUnit(const std::string& name) const {
             return outcomeUnit->name() == name;
         });
     return found == outcomeUnits_.end() ? nullptr : *found;
+}
+
+LearningOutcomePtr CourseUnit::findOwnLearningOutcome(
+    const std::string& partId
+) const {
+    for (const auto& outcomeUnit : outcomeUnits_) {
+        for (const auto& learningOutcome : outcomeUnit->learningOutcomes()) {
+            if (learningOutcome->id() == partId) {
+                return learningOutcome;
+            }
+        }
+    }
+    return nullptr;
 }
 
 std::vector<CourseUnitPartPtr> CourseUnit::listOwnParts() const {

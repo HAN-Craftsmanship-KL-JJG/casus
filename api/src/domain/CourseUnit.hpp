@@ -69,8 +69,16 @@ public:
         const std::string& description
     );
 
+    // Throws when another learning outcome of the course unit has the
+    // number (BR9).
+    void changeLearningOutcomeNumber(
+        LearningOutcome& learningOutcome,
+        int number
+    ) const;
+
     void reuse(const LearningOutcomePtr& learningOutcome);
 
+    // Throws when a criterion would test no learning outcome any more.
     void remove(const CourseUnitPart& part);
 
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
@@ -93,6 +101,13 @@ public:
     // Empty when the course unit has no outcome unit with this name.
     [[nodiscard]] OutcomeUnitPtr findOutcomeUnit(const std::string& name) const;
 
+    // Empty when none of its own learning outcomes has this id.
+    // Without the reused ones, because only the course unit of origin
+    // may change those (BR7).
+    [[nodiscard]] LearningOutcomePtr findOwnLearningOutcome(
+        const std::string& partId
+    ) const;
+
     // Own and reused parts apart, because a course unit may change only
     // its own parts (BR7).
     [[nodiscard]] std::vector<CourseUnitPartPtr> listOwnParts() const;
@@ -110,6 +125,10 @@ public:
     [[nodiscard]] const Planning& planning() const;
 
 private:
+    void requireFreeNumber(int number) const;
+    void requireNoCriterionNeeds(const CourseUnitPart& part) const;
+    [[nodiscard]] bool removeLearningOutcome(const CourseUnitPart& part);
+
     std::string id_;
     std::string code_;
     std::string name_;
