@@ -38,8 +38,8 @@ The class diagram has no user or role.
 Alternative: each system operation gets the user as a parameter.
 Then a client can pretend to be another user.
 
-Improvement: Pocket ID and OAuth2 Proxy handle the login, in front of the web server (A7).
-The proxy passes on the user and their groups in headers, which a client cannot forge.
+Improvement: the proxy passes on the user and their groups in headers, which a client cannot forge
+(A7).
 A group in Pocket ID is a role, and an account can have several roles.
 The remote facade checks the role before each system operation, and answers 403 without it.
 The check is per operation and not per handler, because a guest shares three handlers with other

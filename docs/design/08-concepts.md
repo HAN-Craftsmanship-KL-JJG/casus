@@ -333,8 +333,9 @@ An error from a lower layer does not leak to the layers above.
 ## Working at the same time
 
 Several developers change the same course unit at the same time.
-A change is about one field, and the data layer refuses it when someone else has already changed
-that field (K8).
+A change is about one field or one link, so two changes meet only when they are about the same
+field.
+The data layer then refuses the second change (K8, K12).
 
 ## Principles
 
