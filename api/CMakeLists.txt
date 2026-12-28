@@ -163,6 +163,7 @@ add_executable(icde_tests
     tests/application/CheckConsistencyHandlerTest.cpp
     tests/application/GenerateDocumentHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
+    tests/application/ManageRubricHandlerTest.cpp
     tests/application/ReusePartHandlerTest.cpp
     tests/application/SharePartHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp

@@ -51,6 +51,7 @@ public:
 
     void removePart(const domain::CourseUnitPart& part) override;
 
+    void removeCriterion(const domain::Criterion& criterion) override;
     void removeOutcomeUnit(const domain::OutcomeUnit& outcomeUnit) override;
 
 private:

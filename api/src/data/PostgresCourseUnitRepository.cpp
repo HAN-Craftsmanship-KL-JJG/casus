@@ -17,10 +17,12 @@
 #include "CourseUnitLoader.hpp"
 #include "CourseUnitPart.hpp"
 #include "Criterion.hpp"
+#include "Dimension.hpp"
 #include "LearningOutcome.hpp"
 #include "Lesson.hpp"
 #include "OutcomeUnit.hpp"
 #include "Planning.hpp"
+#include "Rubric.hpp"
 #include "joinTexts.hpp"
 #include "transaction.hpp"
 
@@ -67,6 +69,31 @@ const std::map<std::string, std::string>& updates() {
             "UPDATE learning_outcome SET description = $3 "
             "WHERE part_id::text = $1 "
             "AND description IS NOT DISTINCT FROM $2",
+        },
+        {
+            "Criterion.name",
+            "UPDATE criterion SET name = $3 "
+            "WHERE criterion_id::text = $1 AND name IS NOT DISTINCT FROM $2",
+        },
+        // numeric(8, 2) as text is 40.00, and the user saw 40.
+        {
+            "Criterion.weight",
+            "UPDATE criterion SET weight = $3::text::integer "
+            "WHERE criterion_id::text = $1 "
+            "AND weight::integer::text IS NOT DISTINCT FROM $2",
+        },
+        {
+            "Criterion.minimumScore",
+            "UPDATE criterion SET minimum_score = $3::text::integer "
+            "WHERE criterion_id::text = $1 "
+            "AND minimum_score::integer::text IS NOT DISTINCT FROM $2",
+        },
+        // The user sees an explanation without value as an empty text.
+        {
+            "Criterion.explanation",
+            "UPDATE criterion SET explanation = $3 "
+            "WHERE criterion_id::text = $1 "
+            "AND COALESCE(explanation, '') = $2",
         },
         {
             "CourseUnitPart.shared",
@@ -138,6 +165,102 @@ void storeLearningOutcome(
         learningOutcome.description(),
         outcomeUnitId
     );
+}
+
+// The criterion with its levels, and a row for each learning outcome
+// that it tests (Association Table Mapping).
+void storeCriterion(
+    drogon::orm::DbClient& database,
+    const std::string& dimensionId,
+    const domain::Criterion& criterion
+) {
+    const auto rows = database.execSqlSync(
+        R"(INSERT INTO criterion
+               (code, name, weight, minimum_score, explanation, dimension_id)
+           VALUES ($1, $2, $3::integer, $4::integer, $5, $6)
+           RETURNING criterion_id)",
+        criterion.code(),
+        criterion.name(),
+        criterion.weight(),
+        criterion.minimumScore(),
+        criterion.explanation(),
+        dimensionId
+    );
+    const auto criterionId = rows.at(0).at("criterion_id").as<std::string>();
+    for (const auto& level : criterion.levels()) {
+        database.execSqlSync(
+            "INSERT INTO level (score, description, criterion_id) "
+            "VALUES ($1::integer, $2, $3)",
+            level->score(),
+            level->description(),
+            criterionId
+        );
+    }
+    for (const auto& learningOutcome : criterion.learningOutcomes()) {
+        database.execSqlSync(
+            "INSERT INTO criterion_learning_outcome "
+            "(criterion_id, learning_outcome_id) VALUES ($1, $2)",
+            criterionId,
+            learningOutcome->id()
+        );
+    }
+}
+
+// Two tables in one statement, as in storeLearningOutcome.
+// Gives the id, because a new criterion needs the id of its dimension
+// (Foreign Key Mapping).
+std::string storeDimensionRow(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::Dimension& dimension
+) {
+    if (!dimension.id().empty()) {
+        return dimension.id();
+    }
+    const auto rows = database.execSqlSync(
+        R"(WITH added AS (INSERT INTO part DEFAULT VALUES RETURNING part_id)
+           INSERT INTO dimension (part_id, name, course_unit_id)
+           SELECT part_id, $1::text, $2::text::uuid
+           FROM added
+           RETURNING part_id)",
+        dimension.name(),
+        courseUnitId
+    );
+    return rows.at(0).at("part_id").as<std::string>();
+}
+
+// The new outcome units and learning outcomes of the course unit.
+void storeOutcomeUnits(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::CourseUnit& courseUnit
+) {
+    for (const auto& outcomeUnit : courseUnit.outcomeUnits()) {
+        const std::string outcomeUnitId =
+            storeOutcomeUnitRow(database, courseUnitId, *outcomeUnit);
+        for (const auto& learningOutcome : outcomeUnit->learningOutcomes()) {
+            if (learningOutcome->id().empty()) {
+                storeLearningOutcome(database, outcomeUnitId, *learningOutcome);
+            }
+        }
+    }
+}
+
+// The new dimensions, and the new criteria of every own dimension.
+void storeRubric(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::Rubric& rubric
+) {
+    for (const auto& dimension : rubric.ownDimensions()) {
+        const std::string dimensionId =
+            storeDimensionRow(database, courseUnitId, *dimension);
+        for (const auto& criterion : dimension->criteria()) {
+            if (criterion->id().empty()) {
+                storeCriterion(database, dimensionId, *criterion);
+            }
+        }
+    }
 }
 
 // Two tables in one statement, as in storeLearningOutcome.
@@ -330,23 +453,8 @@ void PostgresCourseUnitRepository::save(const domain::CourseUnit& courseUnit) {
         [&courseUnit](drogon::orm::DbClient& transaction) {
             const std::string courseUnitId =
                 storeCourseUnitRow(transaction, courseUnit);
-            for (const auto& outcomeUnit : courseUnit.outcomeUnits()) {
-                const std::string outcomeUnitId = storeOutcomeUnitRow(
-                    transaction,
-                    courseUnitId,
-                    *outcomeUnit
-                );
-                for (const auto& learningOutcome :
-                     outcomeUnit->learningOutcomes()) {
-                    if (learningOutcome->id().empty()) {
-                        storeLearningOutcome(
-                            transaction,
-                            outcomeUnitId,
-                            *learningOutcome
-                        );
-                    }
-                }
-            }
+            storeOutcomeUnits(transaction, courseUnitId, courseUnit);
+            storeRubric(transaction, courseUnitId, courseUnit.rubric());
             for (const auto& lesson : courseUnit.planning().ownLessons()) {
                 if (lesson->id().empty()) {
                     storeLesson(transaction, courseUnitId, *lesson);
@@ -421,6 +529,24 @@ void PostgresCourseUnitRepository::removePart(
 ) {
     inTransaction(*database_, [&part](drogon::orm::DbClient& transaction) {
         deleteParts(transaction, part.id());
+    });
+}
+
+// The levels first, because the database does not delete them with the
+// criterion. It does delete the links to lessons, assessments and
+// learning outcomes.
+void PostgresCourseUnitRepository::removeCriterion(
+    const domain::Criterion& criterion
+) {
+    inTransaction(*database_, [&criterion](drogon::orm::DbClient& transaction) {
+        transaction.execSqlSync(
+            "DELETE FROM level WHERE criterion_id = $1",
+            criterion.id()
+        );
+        transaction.execSqlSync(
+            "DELETE FROM criterion WHERE criterion_id = $1",
+            criterion.id()
+        );
     });
 }
 
