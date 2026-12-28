@@ -80,4 +80,5 @@ Its settings are in `.github/dependabot.yml`.
 | vcpkg packages | `builtin-baseline` in the two `vcpkg.json` files |
 
 Review these pull requests like any other: the build must pass.
+Dependabot skips the major versions under `ignore` in its settings, so update those by hand.
 The two `vcpkg.json` files must stay equal, so both programs share the build cache of the libraries.
