@@ -17,6 +17,8 @@ tags:
     description: Health of the application server.
   - name: View coverage
     description: UC08 View coverage overview.
+  - name: Course units
+    description: UC01 and UC02, course units and their learning outcomes.
   - name: Login
     description: The logged-in user.
 
@@ -62,6 +64,258 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /api/programmes/{programmeName}/course-units:
+    parameters:
+      - $ref: "#/components/parameters/programmeName"
+    get:
+      operationId: getCourseUnits
+      summary: The course units of a programme.
+      tags: [Course units]
+      responses:
+        "200":
+          description: The course units, sorted by code.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseUnitSummary"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units:
+    post:
+      operationId: createCourseUnit
+      summary: Add a course unit with its first outcome unit.
+      description: Calls ManageCourseUnitHandler.createCourseUnit.
+      tags: [Course units]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewCourseUnit"
+      responses:
+        "201":
+          description: The course unit is added.
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    get:
+      operationId: getCourseUnit
+      summary: A course unit with all its parts.
+      description: Gives everything in one call, so a screen needs one round trip (Remote Facade).
+      tags: [Course units]
+      responses:
+        "200":
+          description: The course unit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseUnit"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    patch:
+      operationId: changeCourseUnit
+      summary: Change one field of a course unit.
+      description: |
+        Refuses the change when another user changed the field (K8).
+        The fields are name, credits and numberOfWeeks.
+      tags: [Course units]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Change"
+      responses:
+        "200":
+          description: The field is changed.
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    delete:
+      operationId: removeCourseUnit
+      summary: Remove a course unit.
+      description: |
+        Calls ManageCourseUnitHandler.removeCourseUnit.
+        Status 422 when another course unit reuses a part (BR13).
+      tags: [Course units]
+      responses:
+        "204":
+          description: The course unit is removed.
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/outcome-units:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    post:
+      operationId: addOutcomeUnit
+      summary: Add an outcome unit.
+      description: Calls ManageCourseUnitHandler.addOutcomeUnit.
+      tags: [Course units]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutcomeUnit"
+      responses:
+        "201":
+          description: The outcome unit is added.
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/outcome-units/{outcomeUnitName}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/outcomeUnitName"
+    delete:
+      operationId: removeOutcomeUnit
+      summary: Remove an outcome unit.
+      description: |
+        Calls ManageCourseUnitHandler.removeOutcomeUnit.
+        Status 422 for the last outcome unit (BR8), or one with learning outcomes (BR9).
+      tags: [Course units]
+      responses:
+        "204":
+          description: The outcome unit is removed.
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/learning-outcomes:
+    parameters:
+      - $ref: "#/components/parameters/code"
+    post:
+      operationId: addLearningOutcome
+      summary: Add a learning outcome to an outcome unit.
+      description: Calls ManageCourseUnitHandler.addLearningOutcome.
+      tags: [Course units]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewLearningOutcome"
+      responses:
+        "201":
+          description: The learning outcome is added.
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/learning-outcomes/{partId}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/partId"
+    patch:
+      operationId: changeLearningOutcome
+      summary: Change one field of a learning outcome.
+      description: |
+        Refuses the change when another user changed the field (K8).
+        The fields are number and description.
+      tags: [Course units]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Change"
+      responses:
+        "200":
+          description: The field is changed.
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/course-units/{code}/parts/{partId}:
+    parameters:
+      - $ref: "#/components/parameters/code"
+      - $ref: "#/components/parameters/partId"
+    delete:
+      operationId: removePart
+      summary: Remove a learning outcome, dimension, lesson or assessment.
+      description: |
+        Calls ManageCourseUnitHandler.removePart.
+        Status 422 when another course unit reuses it (BR13).
+      tags: [Course units]
+      responses:
+        "204":
+          description: The part is removed.
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
   /api/user:
     get:
       operationId: getUser
@@ -81,6 +335,44 @@ paths:
           $ref: "#/components/responses/ServerError"
 
 components:
+  parameters:
+    programmeName:
+      name: programmeName
+      in: path
+      required: true
+      description: The name of the programme.
+      schema:
+        type: string
+        examples: [HBO-ICT]
+
+    code:
+      name: code
+      in: path
+      required: true
+      description: The code of the course unit.
+      schema:
+        type: string
+        examples: [OOSE-DT]
+
+    partId:
+      name: partId
+      in: path
+      required: true
+      description: The id of the part.
+      schema:
+        type: string
+        format: uuid
+        examples: [944b38b5-9d44-48ca-b9cb-643ff72b0151]
+
+    outcomeUnitName:
+      name: outcomeUnitName
+      in: path
+      required: true
+      description: The name of the outcome unit.
+      schema:
+        type: string
+        examples: [Software Analysis & Design]
+
   schemas:
     Status:
       type: object
@@ -124,6 +416,266 @@ components:
             type: string
           examples: [[icde]]
 
+    CourseUnitSummary:
+      description: A course unit in a list, without its parts.
+      type: object
+      required: [code, name, credits, numberOfWeeks]
+      properties:
+        code:
+          type: string
+          examples: [OOSE-DT]
+        name:
+          type: string
+          examples: [Object Oriented Software Engineering]
+        credits:
+          type: integer
+          examples: [30]
+        numberOfWeeks:
+          description: The duration in weeks.
+          type: integer
+          examples: [18]
+
+    NewCourseUnit:
+      description: |
+        A new course unit with its first outcome unit.
+        It has at least one (BR8).
+      type: object
+      required:
+        [programmeName, code, name, credits, numberOfWeeks, outcomeUnitName, outcomeUnitCredits]
+      properties:
+        programmeName:
+          type: string
+          examples: [HBO-ICT]
+        code:
+          type: string
+          examples: [OOSE-DT]
+        name:
+          type: string
+          examples: [Object Oriented Software Engineering]
+        credits:
+          type: integer
+          examples: [30]
+        numberOfWeeks:
+          description: The duration in weeks.
+          type: integer
+          examples: [18]
+        outcomeUnitName:
+          type: string
+          examples: [Software Analysis & Design]
+        outcomeUnitCredits:
+          type: integer
+          examples: [15]
+
+    CourseUnit:
+      description: A course unit with its own and reused parts.
+      allOf:
+        - $ref: "#/components/schemas/CourseUnitSummary"
+        - type: object
+          required: [outcomeUnits, learningOutcomes, dimensions, lessons, assessments]
+          properties:
+            outcomeUnits:
+              type: array
+              items:
+                $ref: "#/components/schemas/OutcomeUnit"
+            learningOutcomes:
+              type: array
+              items:
+                $ref: "#/components/schemas/LearningOutcome"
+            dimensions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Dimension"
+            lessons:
+              type: array
+              items:
+                $ref: "#/components/schemas/Lesson"
+            assessments:
+              type: array
+              items:
+                $ref: "#/components/schemas/Assessment"
+
+    CourseUnitPart:
+      type: object
+      required: [id, shared, reused]
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples: [944b38b5-9d44-48ca-b9cb-643ff72b0151]
+        shared:
+          description: Other course units can reuse it (UC09).
+          type: boolean
+        reused:
+          description: It belongs to another course unit, so it cannot change here (BR7).
+          type: boolean
+
+    OutcomeUnit:
+      type: object
+      required: [name, credits]
+      properties:
+        name:
+          type: string
+          examples: [Software Analysis & Design]
+        credits:
+          type: integer
+          examples: [15]
+
+    NewLearningOutcome:
+      type: object
+      required: [number, description, outcomeUnitName]
+      properties:
+        number:
+          type: integer
+          examples: [1]
+        description:
+          type: string
+          examples: [The student designs an application.]
+        outcomeUnitName:
+          type: string
+          examples: [Software Analysis & Design]
+
+    LearningOutcome:
+      allOf:
+        - $ref: "#/components/schemas/CourseUnitPart"
+        - $ref: "#/components/schemas/NewLearningOutcome"
+
+    Level:
+      type: object
+      required: [score, description]
+      properties:
+        score:
+          type: integer
+          examples: [10]
+        description:
+          type: string
+          examples: [All diagrams are correct.]
+
+    Criterion:
+      description: An assessment criterion.
+      type: object
+      required: [code, name, weight, minimumScore, explanation, levels, learningOutcomeNumbers]
+      properties:
+        code:
+          type: string
+          examples: [SAD-1]
+        name:
+          type: string
+          examples: [Class diagram]
+        weight:
+          type: integer
+          examples: [20]
+        minimumScore:
+          type: integer
+          examples: [4]
+        explanation:
+          type: string
+          examples: [Follows the UML notation]
+        levels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Level"
+        learningOutcomeNumbers:
+          type: array
+          items:
+            type: integer
+          examples: [[1]]
+
+    Dimension:
+      allOf:
+        - $ref: "#/components/schemas/CourseUnitPart"
+        - type: object
+          required: [name, criteria]
+          properties:
+            name:
+              type: string
+              examples: [Design]
+            criteria:
+              type: array
+              items:
+                $ref: "#/components/schemas/Criterion"
+
+    NewLesson:
+      type: object
+      required: [name, week, description, criterionCodes]
+      properties:
+        name:
+          type: string
+          examples: [Sequence diagrams]
+        week:
+          type: integer
+          examples: [4]
+        description:
+          type: string
+          examples: [From use case to design]
+        criterionCodes:
+          type: array
+          items:
+            type: string
+          examples: [[SAD-1]]
+
+    Lesson:
+      allOf:
+        - $ref: "#/components/schemas/CourseUnitPart"
+        - $ref: "#/components/schemas/NewLesson"
+
+    AssessmentKind:
+      description: A test or an assignment.
+      type: string
+      enum: [TEST, ASSIGNMENT]
+
+    NewAssessment:
+      type: object
+      required: [name, kind, startWeek, deadlineWeek, criterionCodes]
+      properties:
+        name:
+          type: string
+          examples: [Case]
+        kind:
+          $ref: "#/components/schemas/AssessmentKind"
+        startWeek:
+          type: integer
+          examples: [2]
+        deadlineWeek:
+          type: integer
+          examples: [9]
+        criterionCodes:
+          type: array
+          items:
+            type: string
+          examples: [[SAD-1]]
+
+    Assessment:
+      allOf:
+        - $ref: "#/components/schemas/CourseUnitPart"
+        - $ref: "#/components/schemas/NewAssessment"
+
+    Change:
+      description: |
+        A change of one field (K8).
+        Every value is text, as in CourseUnitRepository.changeField.
+      type: object
+      required: [field, oldValue, newValue]
+      properties:
+        field:
+          type: string
+          examples: [name]
+        oldValue:
+          description: The value that the user saw before the change.
+          type: string
+          examples: [Sequence diagrams]
+        newValue:
+          type: string
+          examples: [Sequence diagrams in UML]
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          description: What went wrong, for the user.
+          type: string
+          examples: [The week is outside the duration.]
+
   securitySchemes:
     login:
       description: |
@@ -137,5 +689,33 @@ components:
   responses:
     NotLoggedIn:
       description: No valid login. Reload the page to log in again.
+    InvalidMessage:
+      description: The JSON message is not valid.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: The course unit, the part or the programme does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: |
+        Another user changed the field.
+        Get the newest data (K8).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InvalidInput:
+      description: |
+        The input breaks a rule of the domain.
+        The message tells which one.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
     ServerError:
       description: The application server or the database failed.
