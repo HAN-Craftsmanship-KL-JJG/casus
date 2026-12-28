@@ -3,6 +3,7 @@ import { NavLink, Route, Routes } from "react-router";
 
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
+import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
 
@@ -23,6 +24,7 @@ export function App() {
           <NavLink to="/" end>
             Course units
           </NavLink>
+          <NavLink to="/coverage">Coverage</NavLink>
         </nav>
         <Login />
       </header>
@@ -30,6 +32,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<CourseUnitsPage />} />
           <Route path="/course-units/:code/:tab?" element={<CourseUnitPage />} />
+          <Route path="/coverage" element={<ViewCoveragePage />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>
       </main>
