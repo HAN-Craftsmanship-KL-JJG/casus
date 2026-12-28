@@ -27,7 +27,10 @@ export function DocumentTemplatesPage() {
     <>
       <div className="heading">
         <PageHeading>{t("Document templates")}</PageHeading>
-        <EditButton isEditing={isEditing} onChange={setIsEditing} />
+        <div className="actions">
+          <AddTemplate onSaved={reload} />
+          <EditButton isEditing={isEditing} onChange={setIsEditing} />
+        </div>
       </div>
       {isEditing && <EditHint />}
       <Loaded state={state}>
@@ -46,7 +49,6 @@ export function DocumentTemplatesPage() {
           />
         )}
       </Loaded>
-      <AddTemplate onSaved={reload} />
     </>
   );
 }

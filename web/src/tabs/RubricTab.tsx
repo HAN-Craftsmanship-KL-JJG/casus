@@ -9,6 +9,7 @@ import { AddForm } from "../components/AddForm";
 import { EditableField } from "../components/EditableField";
 import { TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import type { Text } from "../language/i18n";
 import { CriterionFields, readCriterion } from "./CriterionFields";
@@ -22,8 +23,7 @@ export function RubricTab({ courseUnit, isEditing, reload }: TabProps) {
   const { t } = useTranslation();
 
   return (
-    <>
-      <h2>{t("Rubric")}</h2>
+    <Section title={t("Rubric")} actions={<AddDimension courseUnit={courseUnit} reload={reload} />}>
       {courseUnit.dimensions.length === 0 && <p>{t("There are no dimensions yet.")}</p>}
       {courseUnit.dimensions.map((dimension) => (
         <DimensionSection
@@ -34,8 +34,7 @@ export function RubricTab({ courseUnit, isEditing, reload }: TabProps) {
           dimension={dimension}
         />
       ))}
-      <AddDimension courseUnit={courseUnit} reload={reload} />
-    </>
+    </Section>
   );
 }
 
@@ -67,14 +66,19 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
     <section>
       <div className="heading">
         <h3>{dimension.name}</h3>
-        {isEditing && (
-          <PartActions
-            courseUnit={courseUnit}
-            reload={reload}
-            part={dimension}
-            name={dimension.name}
-          />
-        )}
+        <div className="actions">
+          {!dimension.reused && (
+            <AddCriterion courseUnit={courseUnit} reload={reload} dimension={dimension} />
+          )}
+          {isEditing && (
+            <PartActions
+              courseUnit={courseUnit}
+              reload={reload}
+              part={dimension}
+              name={dimension.name}
+            />
+          )}
+        </div>
       </div>
       <PartStatus part={dimension} />
       <Table
@@ -92,9 +96,6 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
           />
         ))}
       />
-      {!dimension.reused && (
-        <AddCriterion courseUnit={courseUnit} reload={reload} dimension={dimension} />
-      )}
     </section>
   );
 }

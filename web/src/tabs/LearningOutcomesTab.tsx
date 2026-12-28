@@ -9,6 +9,7 @@ import { AddForm } from "../components/AddForm";
 import { EditableField } from "../components/EditableField";
 import { NumberField, Select, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import { PartActions } from "./PartActions";
 import { PartStatus } from "./PartStatus";
@@ -19,39 +20,44 @@ export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps)
 
   return (
     <>
-      <h2>{t("Units of learning outcomes")}</h2>
-      <Table
-        columns={[t("Name"), t("Credits")]}
-        hasActions={isEditing}
-        empty={t("There are no units yet.")}
-        rows={courseUnit.outcomeUnits.map((unit) => (
-          <OutcomeUnitRow
-            key={unit.name}
-            courseUnit={courseUnit}
-            isEditing={isEditing}
-            reload={reload}
-            outcomeUnit={unit}
-          />
-        ))}
-      />
-      <AddOutcomeUnit courseUnit={courseUnit} reload={reload} />
-
-      <h2>{t("Learning outcomes")}</h2>
-      <Table
-        columns={[t("Number"), t("Description"), t("Unit")]}
-        hasActions={isEditing}
-        empty={t("There are no learning outcomes yet.")}
-        rows={courseUnit.learningOutcomes.map((learningOutcome) => (
-          <LearningOutcomeRow
-            key={learningOutcome.id}
-            courseUnit={courseUnit}
-            isEditing={isEditing}
-            reload={reload}
-            learningOutcome={learningOutcome}
-          />
-        ))}
-      />
-      <AddLearningOutcome courseUnit={courseUnit} reload={reload} />
+      <Section
+        title={t("Units of learning outcomes")}
+        actions={<AddOutcomeUnit courseUnit={courseUnit} reload={reload} />}
+      >
+        <Table
+          columns={[t("Name"), t("Credits")]}
+          hasActions={isEditing}
+          empty={t("There are no units yet.")}
+          rows={courseUnit.outcomeUnits.map((unit) => (
+            <OutcomeUnitRow
+              key={unit.name}
+              courseUnit={courseUnit}
+              isEditing={isEditing}
+              reload={reload}
+              outcomeUnit={unit}
+            />
+          ))}
+        />
+      </Section>
+      <Section
+        title={t("Learning outcomes")}
+        actions={<AddLearningOutcome courseUnit={courseUnit} reload={reload} />}
+      >
+        <Table
+          columns={[t("Number"), t("Description"), t("Unit")]}
+          hasActions={isEditing}
+          empty={t("There are no learning outcomes yet.")}
+          rows={courseUnit.learningOutcomes.map((learningOutcome) => (
+            <LearningOutcomeRow
+              key={learningOutcome.id}
+              courseUnit={courseUnit}
+              isEditing={isEditing}
+              reload={reload}
+              learningOutcome={learningOutcome}
+            />
+          ))}
+        />
+      </Section>
     </>
   );
 }

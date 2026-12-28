@@ -15,10 +15,12 @@ const loadProgrammes = () => api.GET("/api/programmes");
 interface ProgrammeChoiceProps {
   // The page to open for another programme.
   page: ProgrammePage;
+  // The buttons at the end of the line with the list.
+  actions?: (programmeName: string) => ReactNode;
   children: (programmeName: string) => ReactNode;
 }
 
-export function ProgrammeChoice({ page, children }: ProgrammeChoiceProps) {
+export function ProgrammeChoice({ page, actions, children }: ProgrammeChoiceProps) {
   const { t } = useTranslation();
   const { state } = useApi(loadProgrammes);
 
@@ -28,7 +30,7 @@ export function ProgrammeChoice({ page, children }: ProgrammeChoiceProps) {
         programmes.length === 0 ? (
           <p>{t("There are no programmes yet.")}</p>
         ) : (
-          <ProgrammeSelect page={page} names={programmes.map(({ name }) => name)}>
+          <ProgrammeSelect page={page} actions={actions} names={programmes.map(({ name }) => name)}>
             {children}
           </ProgrammeSelect>
         )
@@ -37,7 +39,12 @@ export function ProgrammeChoice({ page, children }: ProgrammeChoiceProps) {
   );
 }
 
-function ProgrammeSelect({ page, names, children }: ProgrammeChoiceProps & { names: string[] }) {
+function ProgrammeSelect({
+  page,
+  names,
+  actions,
+  children,
+}: ProgrammeChoiceProps & { names: string[] }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { programmeName: chosen } = useParams();
@@ -53,19 +60,22 @@ function ProgrammeSelect({ page, names, children }: ProgrammeChoiceProps & { nam
 
   return (
     <>
-      <label className="inline">
-        {t("Programme")}
-        <select
-          value={chosen}
-          onChange={(event) => {
-            void navigate(programmeUrl(event.target.value, page));
-          }}
-        >
-          {names.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
-      </label>
+      <div className="heading">
+        <label className="inline">
+          {t("Programme")}
+          <select
+            value={chosen}
+            onChange={(event) => {
+              void navigate(programmeUrl(event.target.value, page));
+            }}
+          >
+            {names.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+        {actions?.(chosen)}
+      </div>
       {children(chosen)}
     </>
   );

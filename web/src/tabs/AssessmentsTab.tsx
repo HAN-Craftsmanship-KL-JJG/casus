@@ -9,6 +9,7 @@ import { EditableField } from "../components/EditableField";
 import { NumberField, Select, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
 import { type AssessmentKind, assessmentKinds, toOptions } from "../components/kinds";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import { ViolationList } from "../components/ViolationList";
 import { CriterionChoice } from "./CriterionChoice";
@@ -23,8 +24,10 @@ export function AssessmentsTab({ courseUnit, isEditing, reload }: TabProps) {
   const assessments = courseUnit.assessments.toSorted((a, b) => a.startWeek - b.startWeek);
 
   return (
-    <>
-      <h2>{t("Assessments")}</h2>
+    <Section
+      title={t("Assessments")}
+      actions={<AddAssessment code={courseUnit.code} onSaved={showSaved} />}
+    >
       <ViolationList violations={violations} />
       <Table
         columns={[t("Name"), t("Kind"), t("Start week"), t("Deadline week"), t("Criteria")]}
@@ -41,8 +44,7 @@ export function AssessmentsTab({ courseUnit, isEditing, reload }: TabProps) {
           />
         ))}
       />
-      <AddAssessment code={courseUnit.code} onSaved={showSaved} />
-    </>
+    </Section>
   );
 }
 

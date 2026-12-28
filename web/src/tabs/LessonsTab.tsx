@@ -8,6 +8,7 @@ import { AddForm } from "../components/AddForm";
 import { EditableField } from "../components/EditableField";
 import { NumberField, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import { ViolationList } from "../components/ViolationList";
 import { CriterionChoice } from "./CriterionChoice";
@@ -22,8 +23,10 @@ export function LessonsTab({ courseUnit, isEditing, reload }: TabProps) {
   const lessons = courseUnit.lessons.toSorted((a, b) => a.week - b.week);
 
   return (
-    <>
-      <h2>{t("Lessons")}</h2>
+    <Section
+      title={t("Lessons")}
+      actions={<AddLesson code={courseUnit.code} onSaved={showSaved} />}
+    >
       <ViolationList violations={violations} />
       <Table
         columns={[t("Week"), t("Name"), t("Description"), t("Criteria")]}
@@ -40,8 +43,7 @@ export function LessonsTab({ courseUnit, isEditing, reload }: TabProps) {
           />
         ))}
       />
-      <AddLesson code={courseUnit.code} onSaved={showSaved} />
-    </>
+    </Section>
   );
 }
 

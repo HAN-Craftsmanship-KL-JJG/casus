@@ -10,6 +10,7 @@ import { ActionButton } from "../components/ActionButton";
 import { CopyIcon, LinkIcon } from "../components/icons";
 import { partKinds } from "../components/kinds";
 import { Loaded } from "../components/Loaded";
+import { Section } from "../components/Section";
 import { Table } from "../components/Table";
 import type { TabProps } from "./tab";
 
@@ -25,8 +26,7 @@ export function ReusePartTab({ courseUnit: { code }, reload }: TabProps) {
   const reloadBoth = () => Promise.all([reload(), reloadParts()]);
 
   return (
-    <>
-      <h2>{t("Shared parts")}</h2>
+    <Section title={t("Shared parts")}>
       <p>
         {t(
           "A reference changes along with the original. A copy does not, and has no criteria yet.",
@@ -44,7 +44,7 @@ export function ReusePartTab({ courseUnit: { code }, reload }: TabProps) {
           />
         )}
       </Loaded>
-    </>
+    </Section>
   );
 }
 
