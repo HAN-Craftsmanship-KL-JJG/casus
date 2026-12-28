@@ -28,5 +28,5 @@ The teachers have approved the language, the frameworks and the libraries.
 
 - The diagrams use standard UML, drawn in PlantUML.
 - Classes, operations and paths of the API use the English names from the domain model.
-  The [Glossary](12-glossary.md#dutch-terms) gives the Dutch term of the case for each name.
+  The Glossary gives the Dutch term of the case for each name.
 - Dates and times are in ISO 8601, a UUID is in lowercase without braces.

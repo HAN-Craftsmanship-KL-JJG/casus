@@ -1,8 +1,7 @@
 # Solution strategy
 
 This chapter summarises the most important choices.
-The chapter [Design choices](09-design-choices.md#design-choices) gives the alternatives of each
-choice.
+The chapter Design choices gives the alternatives of each choice.
 
 | Goal | Approach | Choice |
 | --- | --- | --- |

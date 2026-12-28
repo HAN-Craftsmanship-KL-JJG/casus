@@ -46,8 +46,7 @@ The attribute shared records that, and a shared part is visible to each other co
 
 ### D4 Lesson and Assessment belong to the CourseUnit, not to an OutcomeUnit
 
-Problem: the [terms](12-glossary.md#terms) say that an outcome unit groups learning outcomes and
-the assessments that assess them.
+Problem: an outcome unit groups learning outcomes and the assessments that assess them.
 The lesson plan of OOSE-DT also gives an outcome unit for each lesson.
 
 Alternative: a direct association from Lesson and Assessment to OutcomeUnit.
@@ -146,8 +145,7 @@ Alternatives:
   The build then sees no forbidden include, and only a review finds a mistake.
 
 Choice: a module per layer, as its own CMake library.
-Each library may use only the layers of the
-[communication rules](05-building-blocks.md#communication-rules).
+Each library may use only the layers that the communication rules allow.
 A forbidden include stops the build.
 
 Consequence: a new use case touches four folders: `rest`, `application`, `domain` and `data`.
@@ -187,10 +185,9 @@ Alternatives:
   Then the handler is easy to find, but the API is RPC and not REST.
   The HTTP method then has no meaning any more.
 
-Choice: English names from the class diagram, and paths that name a thing, according to the
-[API conventions](08-concepts.md#api-conventions).
+Choice: English names from the class diagram, and paths that name a thing.
 One name holds in the domain model, the code and the API.
-The [Glossary](12-glossary.md#dutch-terms) links each name to the Dutch term of the case.
+The Glossary links each name to the Dutch term of the case.
 The OpenAPI contract links each path to its system operation, so the handler is still easy to find.
 
 ### A7 Who handles the login?
@@ -245,7 +242,6 @@ Inheritance).
 
 Consequence: a part is in two tables.
 The repository stores both rows in one statement, and reading a part needs a join.
-The [Database design](08-concepts.md#database-design) shows the tables.
 
 ### A9 Where are the generated documents stored?
 

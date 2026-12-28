@@ -1,7 +1,7 @@
 # Glossary
 
 This chapter explains the terms and abbreviations that the design document uses.
-The [domain model](08-concepts.md#domain-model) describes the terms from the case further.
+The domain model in the chapter Concepts describes the terms from the case further.
 
 ## Terms
 

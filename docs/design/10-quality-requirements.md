@@ -1,12 +1,11 @@
 # Quality requirements
 
-This chapter links the requirements from the case to the design, and works out the
-[quality goals](01-introduction-and-goals.md#quality-goals) in scenarios.
+This chapter links the requirements from the case to the design, and works out the quality goals in
+scenarios.
 
 ## Requirements from the case
 
-The [traceability](05-building-blocks.md#traceability) links the use cases and business rules to
-the design.
+The chapter Building blocks links the use cases and business rules to the design.
 This table does the same for the requirements from the case and the wishes of the client.
 
 | Requirement | Design | Status |

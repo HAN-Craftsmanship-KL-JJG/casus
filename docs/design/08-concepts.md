@@ -17,7 +17,7 @@ The concepts come from Noun Phrase Identification: the nouns in the case, the mo
 and the use case descriptions.
 Synonyms, roles and things outside the system drop out.
 The model has 11 concepts: only the concepts that a use case needs.
-The [Glossary](12-glossary.md#dutch-terms) gives the Dutch nouns of the case.
+The Glossary gives the Dutch nouns of the case.
 
 | Noun | Decision | Meaning or reason |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ UC06 combines template and course unit only when it generates the document.
 ### Constraints that the diagram does not show
 
 These rules also hold, but a multiplicity cannot show them.
-The codes refer to the [business rules](01-introduction-and-goals.md#business-rules).
+The codes refer to the business rules.
 A part of the course unit is an own or a reused part.
 
 - A criterion tests only learning outcomes of the course unit of its dimension.
@@ -165,8 +165,7 @@ A generated document has no table either, because ICDE makes it again for each r
 
 ### From class to table
 
-Each rule is a pattern of the data layer, see
-[Patterns per layer](05-building-blocks.md#patterns-per-layer).
+Each rule is a pattern of the data layer.
 
 | In the class diagram | In the database | Pattern |
 | --- | --- | --- |
@@ -339,7 +338,7 @@ that field (K8).
 
 ## Principles
 
-The [patterns](05-building-blocks.md#patterns-per-layer) give the structure.
+The patterns of the layers give the structure.
 These principles decide which class gets a task.
 The first six are GRASP patterns of Larman, the next five are the SOLID principles.
 

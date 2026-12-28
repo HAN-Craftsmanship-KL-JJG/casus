@@ -1,7 +1,7 @@
 # Context and scope
 
 This chapter sets what ICDE does and does not do, who uses it and what goes into the prototype.
-The terms are in the [Glossary](12-glossary.md#glossary).
+The Glossary explains the terms.
 
 ## What ICDE does
 
@@ -96,5 +96,5 @@ An offstage stakeholder does not use ICDE, but has an interest in the result.
 ## Technical context
 
 The users work in a browser, which talks to ICDE over HTTPS.
-[Level 1](05-building-blocks.md#level-1-programs) of the building blocks shows the programs inside
-ICDE, and [Deployment](07-deployment.md#deployment) the servers they run on.
+The chapter Building blocks shows the programs inside ICDE, and the chapter Deployment the servers
+they run on.

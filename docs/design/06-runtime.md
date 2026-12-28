@@ -1,7 +1,7 @@
 # Runtime
 
 This chapter shows how the classes work together during a use case, and in this way checks the
-class diagram of [level 3](05-building-blocks.md#level-3-classes-of-application-and-domain).
+class diagram.
 
 ## Approach of the sequence diagrams
 

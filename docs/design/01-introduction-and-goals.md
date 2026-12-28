@@ -36,17 +36,15 @@ image.
 | 2 | Extensible with rules and document formats | ICDE must be usable in the whole HAN |
 | 3 | Working together without version conflicts | Several developers work on the same course unit |
 
-The chapter [Quality requirements](10-quality-requirements.md#quality-requirements) works these
-goals out.
+The chapter Quality requirements works these goals out.
 
 ## Stakeholders
 
-The stakeholders and their goals are in [Actors](03-context-and-scope.md#actors).
+The chapter Context and scope describes the actors and their goals.
 
 ## Use cases
 
-This section derives the use cases from the actors and the scope in
-[Context and scope](03-context-and-scope.md#context-and-scope), and explains the choices.
+This section derives the use cases from the actors and the scope, and explains the choices.
 
 ### Use case diagram
 
@@ -109,8 +107,7 @@ A logged-in user with the role of the primary actor is a precondition of each us
 
 Working together without version conflicts is a property of each use case that changes data, not a
 goal of an actor.
-It is a non-functional requirement, see
-[What ICDE does](03-context-and-scope.md#what-icde-does).
+It is a non-functional requirement (K8).
 
 #### Priority
 

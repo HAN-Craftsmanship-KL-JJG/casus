@@ -5,14 +5,13 @@ design takes on purpose.
 
 ## Consistency with the requirements
 
-The check goes in two directions, like the
-[validation of the domain model](08-concepts.md#validation).
+The check goes in two directions.
 Each use case, business rule and requirement has a class and an operation.
 Each class and operation serves a use case, rule or requirement.
 
 ### What is correct
 
-- Each use case has a handler, see the [traceability](05-building-blocks.md#traceability).
+- Each use case has a handler.
 - Each business rule has a class that checks it.
   Eight rules are also in a sequence diagram.
 - Each system operation from the SSDs is an operation of a handler, with the same name and
