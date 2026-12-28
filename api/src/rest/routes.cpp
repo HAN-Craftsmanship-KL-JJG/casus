@@ -15,6 +15,7 @@
 #include "CheckConsistencyController.hpp"
 #include "GenerateDocumentController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "ManageDocumentTemplateController.hpp"
 #include "ManagePlanningController.hpp"
 #include "ManageRubricController.hpp"
 #include "ReusePartController.hpp"
@@ -562,6 +563,32 @@ void registerRoutes(GenerateDocumentController& controller) {
                 response->setBody(std::move(file));
             }
             respond(response);
+        }
+    );
+}
+
+void registerRoutes(ManageDocumentTemplateController& controller) {
+    addRoute(
+        drogon::Post,
+        "/api/document-templates",
+        [&controller](const Request& request, Callback&& callback) {
+            change(std::move(callback), created, [&] {
+                controller.addTemplate(readMessage(request));
+            });
+        }
+    );
+
+    addRoute(
+        drogon::Patch,
+        "/api/document-templates/{templateName}",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& templateName
+        ) {
+            change(std::move(callback), succeeded, [&] {
+                controller.changeTemplate(templateName, readMessage(request));
+            });
         }
     );
 }

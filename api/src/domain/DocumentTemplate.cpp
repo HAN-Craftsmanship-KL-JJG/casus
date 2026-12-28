@@ -23,6 +23,7 @@
 #include "Planning.hpp"
 #include "Rubric.hpp"
 #include "joinTexts.hpp"
+#include "validation.hpp"
 
 namespace icde::domain {
 
@@ -214,12 +215,18 @@ const std::map<std::string, Writer>& writers() {
     return all;
 }
 
-std::string write(const std::string& part, const CourseUnit& courseUnit) {
-    const auto writer = writers().find(part);
-    if (writer == writers().end()) {
-        throw InvalidInputException{"The part " + part + " does not exist."};
+// The parts that exist, for the message to the user.
+std::string listParts() {
+    std::vector<std::string> names;
+    names.reserve(writers().size());
+    for (const auto& [name, writer] : writers()) {
+        names.push_back(name);
     }
-    return writer->second(courseUnit);
+    return joinTexts(names, ", ");
+}
+
+std::string write(const std::string& part, const CourseUnit& courseUnit) {
+    return writers().at(part)(courseUnit);
 }
 
 std::string_view titleOf(DocumentKind kind) {
@@ -240,7 +247,29 @@ std::string_view titleOf(DocumentKind kind) {
 
 DocumentTemplate::DocumentTemplate(DocumentTemplateData data)
     : name_(std::move(data.name)), documentKind_(data.documentKind),
-      parts_(std::move(data.parts)), layout_(std::move(data.layout)) {}
+      parts_(std::move(data.parts)), layout_(std::move(data.layout)) {
+    requireNotEmpty("The name of the template", name_);
+    if (parts_.empty()) {
+        throw InvalidInputException{
+            "A template has at least one part. Choose from: " + listParts() +
+            "."
+        };
+    }
+    // The template checks this itself, so a mistake shows when the
+    // administrator saves it, and not when a developer makes a document.
+    for (const auto& part : parts_) {
+        if (!writers().contains(part)) {
+            throw InvalidInputException{
+                "The part " + part +
+                " does not exist. Choose from: " + listParts() + "."
+            };
+        }
+    }
+}
+
+void DocumentTemplate::changeLayout(const std::string& layout) {
+    layout_ = layout;
+}
 
 std::vector<std::string> DocumentTemplate::findMissingData(
     const CourseUnit& courseUnit,

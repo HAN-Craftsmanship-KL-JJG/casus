@@ -33,7 +33,14 @@ struct DocumentTemplateData {
 // documents (High Cohesion).
 class DocumentTemplate {
 public:
+    // Throws when the name is empty, or when the list parts is empty or has a
+    // part that does not exist.
     explicit DocumentTemplate(DocumentTemplateData data);
+
+    // May be empty: the document then has the standard layout of Typst.
+    // Nothing checks the Typst code. The documentserver runs it, apart from
+    // all data (design choice A2).
+    void changeLayout(const std::string& layout);
 
     // Both operations use all parts of the template when the list
     // parts is empty (flow 3A).

@@ -17,11 +17,21 @@ public:
         domain::DocumentTemplateRepository& templates
     );
 
+    // Throws when another template has the name (BR12).
     void addTemplate(
         const std::string& name,
         domain::DocumentKind kind,
         const std::vector<std::string>& parts,
         const std::string& layout
+    );
+
+    // The only field is layout.
+    // Gives false when another user changed it first (K8).
+    [[nodiscard]] bool changeTemplate(
+        const std::string& templateName,
+        const std::string& field,
+        const std::string& oldValue,
+        const std::string& newValue
     );
 
 private:

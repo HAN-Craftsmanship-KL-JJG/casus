@@ -6,6 +6,7 @@
 #include "CheckConsistencyController.hpp"
 #include "GenerateDocumentController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "ManageDocumentTemplateController.hpp"
 #include "ManagePlanningController.hpp"
 #include "ManageRubricController.hpp"
 #include "ReusePartController.hpp"
@@ -27,6 +28,7 @@ void registerRoutes(const CheckConsistencyController& controller);
 void registerRoutes(SharePartController& controller);
 void registerRoutes(ReusePartController& controller);
 void registerRoutes(GenerateDocumentController& controller);
+void registerRoutes(ManageDocumentTemplateController& controller);
 
 // The routes that belong to no use case: the version and the logged-in user.
 void registerGeneralRoutes();
