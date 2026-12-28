@@ -1,4 +1,5 @@
-// Pattern: Domain Model, Creator of its outcome units (K7).
+// Pattern: Domain Model, Creator of its outcome units, rubric and planning
+// (K7).
 // Pattern: Identity Field for the id.
 
 #ifndef API_DOMAIN_COURSEUNIT_HPP
@@ -10,6 +11,7 @@
 
 #include "CourseUnitPart.hpp"
 #include "Coverage.hpp"
+#include "Dimension.hpp"
 #include "LearningOutcome.hpp"
 #include "OutcomeUnit.hpp"
 #include "Planning.hpp"
@@ -30,17 +32,28 @@ struct CourseUnitData {
     // (Foreign Key Mapping).
     std::string programmeName;
     int credits{};
+    // The course unit gives this to its planning, which checks it.
+    int numberOfWeeks{};
+};
+
+// The parts that a course unit already has in the database.
+// Empty for a new course unit.
+struct CourseUnitParts {
+    std::vector<DimensionPtr> dimensions;
+    std::vector<DimensionPtr> reusedDimensions;
+    PlanningData planning;
+    std::vector<LearningOutcomePtr> reusedLearningOutcomes;
 };
 
 class CourseUnit {
 public:
     // Throws when the data breaks BR8.
+    // The course unit makes its own rubric and planning, so it always
+    // has exactly one of each (Creator, design choices K7 and K9).
     CourseUnit(
         CourseUnitData data,
         std::vector<OutcomeUnitPtr> outcomeUnits,
-        RubricPtr rubric,
-        PlanningPtr planning,
-        std::vector<LearningOutcomePtr> reused = {}
+        CourseUnitParts parts = {}
     );
 
     [[nodiscard]] OutcomeUnitPtr addOutcomeUnit(

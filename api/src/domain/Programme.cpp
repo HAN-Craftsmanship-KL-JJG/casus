@@ -10,8 +10,6 @@
 #include "CourseUnit.hpp"
 #include "Coverage.hpp"
 #include "OutcomeUnit.hpp"
-#include "Planning.hpp"
-#include "Rubric.hpp"
 
 namespace icde::domain {
 
@@ -40,6 +38,7 @@ CourseUnitPtr Programme::createCourseUnit(
             .name = name,
             .programmeName = name_,
             .credits = credits,
+            .numberOfWeeks = numberOfWeeks,
         },
         std::vector<OutcomeUnitPtr>{
             std::make_shared<OutcomeUnit>(
@@ -47,9 +46,7 @@ CourseUnitPtr Programme::createCourseUnit(
                 outcomeUnitCredits,
                 outcomeUnitName
             ),
-        },
-        std::make_shared<Rubric>(),
-        std::make_shared<Planning>(numberOfWeeks)
+        }
     );
     courseUnits_.push_back(courseUnit);
     return courseUnit;

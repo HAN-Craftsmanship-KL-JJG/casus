@@ -17,7 +17,6 @@
 #include "Level.hpp"
 #include "OutcomeUnit.hpp"
 #include "Planning.hpp"
-#include "Rubric.hpp"
 
 namespace icde::tests {
 
@@ -73,6 +72,7 @@ inline domain::CourseUnitPtr makeExampleCourseUnit(const std::string& code) {
             .name = "Example",
             .programmeName = "HBO-ICT",
             .credits = credits,
+            .numberOfWeeks = numberOfWeeks,
         },
         std::vector<domain::OutcomeUnitPtr>{
             std::make_shared<domain::OutcomeUnit>(
@@ -84,19 +84,18 @@ inline domain::CourseUnitPtr makeExampleCourseUnit(const std::string& code) {
                 }
             ),
         },
-        std::make_shared<domain::Rubric>(
-            std::vector<domain::DimensionPtr>{dimension},
-            std::vector<domain::DimensionPtr>{}
-        ),
-        std::make_shared<domain::Planning>(
-            numberOfWeeks,
-            domain::PlanningData{
-                .lessons = {lesson},
-                .assessments = {assessment},
-                .reusedLessons = {},
-                .reusedAssessments = {},
-            }
-        )
+        domain::CourseUnitParts{
+            .dimensions = {dimension},
+            .reusedDimensions = {},
+            .planning =
+                {
+                    .lessons = {lesson},
+                    .assessments = {assessment},
+                    .reusedLessons = {},
+                    .reusedAssessments = {},
+                },
+            .reusedLearningOutcomes = {},
+        }
     );
 }
 
@@ -109,12 +108,11 @@ inline domain::CourseUnitPtr makeEmptyCourseUnit(const std::string& code) {
             .name = "Empty",
             .programmeName = "HBO-ICT",
             .credits = 4,
+            .numberOfWeeks = 4,
         },
         std::vector<domain::OutcomeUnitPtr>{
             std::make_shared<domain::OutcomeUnit>("", 4, "Basics"),
-        },
-        std::make_shared<domain::Rubric>(),
-        std::make_shared<domain::Planning>(4)
+        }
     );
 }
 
