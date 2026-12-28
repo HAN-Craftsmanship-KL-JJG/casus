@@ -67,7 +67,7 @@ These files have the steps that every use case needs, so do not write them again
 | `application/findCourseUnit` | Finds a course unit, or gives status 404 |
 | `application/refuseWhenReused` | Refuses to remove a part that another course unit reuses (BR13) |
 | `application/fieldChange` | Turns the new value of a field into a number, and refuses an unknown field |
-| `domain/validation` | Checks that a text is not empty and that a number is positive |
+| `domain/validation` | Checks that a text is not empty or too long, and that a number is positive |
 | `data/connectDatabase` | Connects to PostgreSQL, for the program and the integration tests |
 | `data/transaction` | Runs queries together, and waits until PostgreSQL has stored them |
 | `data/CourseUnitLoader` | Turns the rows of a course unit into objects |

@@ -41,7 +41,7 @@ DimensionPtr Rubric::addDimension(
     const std::map<int, std::string>& levels,
     const std::vector<LearningOutcomePtr>& learningOutcomes
 ) {
-    requireNotEmpty("The name of the dimension", name);
+    requireName("The name of the dimension", name);
     if (findDimension(name)) {
         throw InvalidInputException{
             "The course unit already has a dimension with the name " + name +

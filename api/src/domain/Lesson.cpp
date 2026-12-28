@@ -74,7 +74,7 @@ void Lesson::removeCriterion(const Criterion& criterion) {
 }
 
 void Lesson::changeName(const std::string& name) {
-    requireNotEmpty("The name of the lesson", name);
+    requireName("The name of the lesson", name);
     name_ = name;
 }
 

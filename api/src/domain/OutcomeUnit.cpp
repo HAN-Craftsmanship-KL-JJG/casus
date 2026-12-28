@@ -22,7 +22,7 @@ OutcomeUnit::OutcomeUnit(
 )
     : id_(std::move(outcomeUnitId)), name_(name), credits_(credits),
       learningOutcomes_(std::move(learningOutcomes)) {
-    requireNotEmpty("The name of the outcome unit", name);
+    requireName("The name of the outcome unit", name);
     requirePositive("The number of credits of the outcome unit", credits);
 }
 

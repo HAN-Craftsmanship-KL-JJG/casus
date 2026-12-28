@@ -13,6 +13,10 @@ namespace icde::domain {
 // rules (design choice S1).
 // They throw an InvalidInputException that names the field.
 void requireNotEmpty(const char* field, const std::string& value);
+// Not empty, and not longer than its column in the database
+// (design choice K13).
+void requireCode(const char* field, const std::string& value);
+void requireName(const char* field, const std::string& value);
 void requirePositive(const char* field, int value);
 
 } // namespace icde::domain
