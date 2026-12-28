@@ -260,7 +260,7 @@ Rules for JSON:
 
 A successful call gives 200.
 A POST that makes something gives 201, also when the answer contains warnings (Violation).
-A DELETE gives 204.
+A DELETE gives 204, or 200 when the answer contains warnings (K12).
 The error codes are in [Errors](08-concepts.md#errors).
 An error gives an object with the field `message`.
 

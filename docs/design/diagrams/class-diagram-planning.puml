@@ -37,6 +37,8 @@ class Lesson #FFF2CC {
   - description : String
   + copyTo(planning : Planning) : CourseUnitPart
   + reuseIn(courseUnit : CourseUnit) : void
+  + addCriterion(criterion : Criterion) : void
+  + removeCriterion(criterion : Criterion) : void
   + hasCriteria() : boolean
   + covers(criterion : Criterion) : boolean
 }
@@ -48,6 +50,8 @@ class Assessment #FFF2CC {
   - deadlineWeek : int
   + copyTo(planning : Planning) : CourseUnitPart
   + reuseIn(courseUnit : CourseUnit) : void
+  + addCriterion(criterion : Criterion) : void
+  + removeCriterion(criterion : Criterion) : void
   + assesses(criterion : Criterion) : boolean
   + includes(week : int) : boolean
 }
