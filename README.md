@@ -38,7 +38,7 @@ Besides ICDE itself, the hosting uses these programs:
 | Program        | Function                                                                  |
 | -------------- | ------------------------------------------------------------------------- |
 | Caddy          | Proxy: handles HTTPS and sends each name to the right container           |
-| GitHub Actions | Builds the images, runs the unit tests and checks lint and format         |
+| GitHub Actions | Builds the images, runs the tests and checks lint and format              |
 | doco-cd        | Deploys a new version after a merge                                       |
 | Beszel         | Monitoring of the server and the containers, at <https://monitor.icde.nl> |
 | Pocket ID      | Accounts and login with a passkey, at <https://auth.icde.nl>              |
@@ -111,6 +111,8 @@ contract.
 The image of a C++ program also runs clang-tidy on the files that the pull request changes.
 A change to a header or `.clang-tidy` checks all files.
 A finding fails the build.
+Last, the integration tests call the endpoints of the API with a real database, see
+[docs/layers.md](docs/layers.md#tests).
 VS Code with the recommended extensions formats a file when you save it.
 
 Check the frontend yourself, or fix the format with `npm run format`:

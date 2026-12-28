@@ -60,7 +60,7 @@ The design document is built with the same three tools.
 
 | Tool | Purpose | Reason |
 | --- | --- | --- |
-| GoogleTest | Unit tests | Industry standard |
+| GoogleTest | Unit tests and integration tests | Industry standard |
 | GoogleMock | Mocks, such as fake repositories | Part of GoogleTest |
 | llvm-cov | Test coverage | Part of Clang |
 

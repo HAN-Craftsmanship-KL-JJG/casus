@@ -204,11 +204,19 @@ target_compile_definitions(icde_tests PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
 
-# The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
+# The integration tests use a real PostgreSQL and a running API.
+# Without the variables PGHOST and API_URL they skip themselves, see docs/layers.md.
 # A program of their own, because only they link data.
 add_executable(icde_integration_tests
+    tests/FakeDocumentserver.cpp
+    tests/FakeDocumentserver.hpp
+    tests/api/ApiClient.cpp
+    tests/api/ApiClient.hpp
+    tests/api/RestApiTest.cpp
+    tests/data/HttpDocumentConverterTest.cpp
     tests/data/PostgresCourseUnitRepositoryTest.cpp
     tests/data/PostgresDocumentTemplateRepositoryTest.cpp)
+target_include_directories(icde_integration_tests PRIVATE tests tests/api)
 target_link_libraries(icde_integration_tests PRIVATE application data GTest::gtest_main)
 # One test at a time, because they use the same rows.
 gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)

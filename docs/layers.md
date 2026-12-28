@@ -113,9 +113,26 @@ The diagram's `id` parameters use the descriptive name `partId` in C++.
 
 `icde_tests` needs no database: the handlers get repositories in memory, such as
 `FakeCourseUnitRepository`.
-`icde_integration_tests` uses the real repositories with PostgreSQL.
-It skips its tests when the variable `PGHOST` is not set.
-Run `dbmate up` first, and set `PGHOST`, `PGUSER`, `PGPASSWORD` and `PGDATABASE`.
+`icde_integration_tests` has two groups of tests with a real PostgreSQL.
+CI runs them for each pull request, in the job `tests`.
+
+| Folder | What it tests | Skipped without |
+| --- | --- | --- |
+| `tests/data` | The repositories | `PGHOST` |
+| `tests/api` | Each use case through the REST endpoints of a running API | `API_URL` |
+
+`FakeDocumentserver` answers for the document server, so the tests need no Pandoc or Typst.
+It runs inside the test program, on port 8081.
+
+Run them on a laptop, in `api/`.
+[db/README.md](../db/README.md) explains how to make the database.
+
+```sh
+export PGHOST=localhost PGUSER=icde PGPASSWORD=icde PGDATABASE=icde
+DOCUMENTSERVER_URL=http://127.0.0.1:8081 ./build/icde-api &
+API_URL=http://127.0.0.1:8080 ctest --preset release
+kill %1
+```
 
 ## How the build checks the rules
 
