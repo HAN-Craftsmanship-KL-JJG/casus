@@ -9,6 +9,8 @@
 
 namespace icde::application {
 
+// Runs UC07: a course unit takes a shared part as a reference or as a
+// copy (design choice K6).
 class ReusePartHandler {
 public:
     explicit ReusePartHandler(domain::CourseUnitRepository& courseUnits);
@@ -25,6 +27,10 @@ public:
     void copyPart(const std::string& courseUnitCode, const std::string& partId);
 
 private:
+    [[nodiscard]] domain::CourseUnitPartPtr findShared(
+        const std::string& partId
+    ) const;
+
     domain::CourseUnitRepository* courseUnits_;
 };
 

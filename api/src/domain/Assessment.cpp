@@ -33,8 +33,9 @@ Assessment::Assessment(
     }
 }
 
-CourseUnitPartPtr Assessment::copyTo(Planning& /*planning*/) {
-    return {};
+CourseUnitPartPtr Assessment::copyTo(Planning& planning) {
+    // The same choice as Lesson::copyTo, for BR14.
+    return planning.addAssessment(name_, kind_, startWeek_, deadlineWeek_, {});
 }
 
 void Assessment::reuseIn(CourseUnit& courseUnit) {

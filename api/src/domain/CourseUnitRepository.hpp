@@ -33,12 +33,11 @@ public:
 
     [[nodiscard]] virtual bool isReused(const std::string& partId) const = 0;
 
-    // Stores what is new in the course unit: the course unit itself
-    // and its outcome units.
-    // It never changes or deletes what is already stored.
-    // Another user can have changed that in the meantime, and
-    // save would undo it (K8).
-    // Each next use case adds its own new parts here.
+    // Stores what is new in the course unit: the course unit itself, outcome
+    // units, lessons, assessments and reuse. It never changes or deletes what
+    // is already stored. Another user can have changed that in the meantime,
+    // and save would undo it (K8). UC02 and UC03 add the new learning outcomes
+    // and dimensions here.
     virtual void save(const CourseUnit& courseUnit) = 0;
 
     // Changes one field, only when it still has the oldValue (K8).
