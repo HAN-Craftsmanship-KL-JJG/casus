@@ -1,16 +1,16 @@
 @startuml deployment-sequence
-' Sequence diagram van een deployment: van een push tot de nieuwe versie. Toelichting: docs/deployment.md
+' Sequence diagram of a deployment: from a push to the new version. Explanation: docs/deployment.md
 skinparam style strictuml
 skinparam shadowing false
 skinparam defaultFontName Helvetica
 
-actor Ontwikkelaar as dev
+actor Developer as dev
 participant GitHub as github
 participant "doco-cd" as dococd
-participant Omgeving as env
+participant Environment as env
 
-dev -> github : push naar main of develop
-github -> dococd : melding met handtekening
-dococd -> github : haal de commit op
-dococd -> env : start de nieuwe versie
+dev -> github : push to main or develop
+github -> dococd : signed message
+dococd -> github : fetch the commit
+dococd -> env : start the new version
 @enduml
