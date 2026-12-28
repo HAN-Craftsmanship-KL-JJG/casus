@@ -27,17 +27,13 @@ export function ReusePartTab({ courseUnit: { code }, reload }: TabProps) {
 
   return (
     <Section title={t("Shared parts")}>
-      <p>
-        {t(
-          "A reference changes along with the original. A copy does not, and has no criteria yet.",
-        )}
-      </p>
+      <p>{t("A reference follows the original. A copy does not, and has no criteria.")}</p>
       <Loaded state={state}>
         {(parts) => (
           <Table
             columns={[t("Kind"), t("Name")]}
             hasActions
-            empty={t("There are no shared parts to add.")}
+            empty={t("No shared parts to add")}
             rows={parts.map((part) => (
               <SharedPartRow key={part.id} code={code} part={part} onDone={reloadBoth} />
             ))}

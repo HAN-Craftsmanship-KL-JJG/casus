@@ -14,9 +14,14 @@
   /* Darker than --line, because a user has to see where a field is (WCAG 1.4.11). */
   --field-line: light-dark(#85858b, #7c7c83);
   --selected: light-dark(#ececf0, #34343a);
-  --hover: light-dark(#f6f6f8, #242428);
   --accent: light-dark(#a3123f, #ff8fae);
   --warning: light-dark(#fff1c2, #4a3b00);
+
+  /* The three gaps between elements. Only a parent sets a gap, and never an element itself,
+     so the same kind of gap has the same size on every page. */
+  --gap-small: 8px; /* Between things that belong together, such as a title and its table. */
+  --gap: 16px; /* Between the blocks of a page. */
+  --gap-large: 32px; /* Between the sections. */
 
   --border: 1px solid var(--line);
   --radius: 4px;
@@ -46,6 +51,32 @@ body {
 /* The skip link moves the focus here. An outline around the whole page tells nothing. */
 main:focus-visible {
   outline: none;
+}
+
+/* Not a grid, because a title in a grid does not stay in sight while the page scrolls. */
+main,
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+section {
+  gap: var(--gap-small);
+}
+
+/* Together with the gap of the parent, this is the large gap. */
+main > section + section {
+  margin-top: calc(var(--gap-large) - var(--gap));
+}
+
+section > section + section {
+  margin-top: calc(var(--gap-large) - var(--gap-small));
+}
+
+p,
+dl {
+  margin: 0;
 }
 
 header,
@@ -90,7 +121,6 @@ h3 {
 
 h1 {
   font-size: 28px;
-  margin-bottom: 16px;
 }
 
 h2 {
@@ -99,14 +129,6 @@ h2 {
 
 h3 {
   font-size: 16px;
-}
-
-section {
-  margin-bottom: 32px;
-}
-
-section section {
-  margin: 0 0 24px;
 }
 
 a {
@@ -137,14 +159,21 @@ nav a.active {
 }
 
 .tabs {
-  margin-bottom: 24px;
+  gap: 24px;
   border-bottom: var(--border);
 }
 
-/* A line below the open tab, and not a block like in the main menu. */
+/* A line below the open tab, and not a block like in the main menu.
+   The text of the first tab starts at the same place as the title. */
 .tabs a {
+  padding: 4px 0;
   border-bottom: 2px solid transparent;
   border-radius: 0;
+}
+
+.tabs a:hover {
+  border-bottom-color: var(--field-line);
+  background: none;
 }
 
 .tabs a.active {
@@ -178,7 +207,6 @@ nav a.active {
   justify-content: space-between;
   /* The same height with and without a button. */
   min-height: 34px;
-  margin-bottom: 8px;
 }
 
 /* The title and the button Done stay in sight while the user edits a long page. */
@@ -186,6 +214,8 @@ nav a.active {
   position: sticky;
   top: 0;
   z-index: 1;
+  /* The margin undoes the padding, so the title does not move when the user starts to edit. */
+  margin-top: -8px;
   padding: 8px 0;
   border-bottom: var(--border);
   background: var(--background);
@@ -202,15 +232,10 @@ h1 .code {
   font-weight: 400;
 }
 
-.heading > h1 {
-  margin: 0;
-}
-
 .summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 48px;
-  margin: 0 0 24px;
+  gap: var(--gap) 48px;
 }
 
 /* The heading of the page shows the name, except while it is a field. */
@@ -220,6 +245,11 @@ h1 .code {
 
 .summary > .name {
   flex: 1 1 320px;
+}
+
+/* Lines up the text with the text inside the fields next to it. */
+.summary:has(.editable) dd:not(:has(.editable)) {
+  padding-top: 5px;
 }
 
 dt {
@@ -258,25 +288,34 @@ th {
   font-weight: 600;
 }
 
-/* Helps the eye to stay on one row of a wide table. */
-tbody tr:hover {
-  background: var(--hover);
+/* The text of a table starts at the same place as the title above it. */
+:is(th, td):first-child {
+  padding-left: 0;
 }
 
 /* The buttons of a row are at the right edge, so they line up between the tables. */
 .has-actions :is(th, td):last-child {
   width: 1%;
+  padding-right: 0;
   vertical-align: top;
   white-space: nowrap;
   text-align: right;
+}
+
+/* Lines up with the text of the last button, which has this padding and an invisible border. */
+.has-actions th:last-child {
+  padding-right: 9px;
 }
 
 .has-actions .actions {
   flex-wrap: nowrap;
   gap: 0;
   justify-content: flex-end;
-  /* Lines up the text of the last button with the heading, because the border is invisible. */
-  margin-right: -9px;
+}
+
+/* A button is as high as a field. Without a field, this keeps the row low. */
+.has-actions tr:not(:has(.editable)) .actions {
+  margin-block: -5px;
 }
 
 .code {
@@ -287,7 +326,8 @@ tbody tr:hover {
   white-space: pre-line;
 }
 
-.gap td {
+/* Only the last cell, so the text of the row stays in line with the other rows. */
+.gap td:last-child {
   background: var(--warning);
 }
 
@@ -420,21 +460,26 @@ button:not(.icon-button) .icon {
   align-items: center;
 }
 
-/* Without a border, because the same buttons are in every row.
-   The content of the rows then stands out. */
-td .actions button {
-  padding: 2px 8px;
+/* Nothing to show, for example because of the role of the user. */
+.actions:empty {
+  display: none;
+}
+
+/* Without a border, because the same buttons are in every row and every dimension.
+   The content then stands out. */
+:is(td .actions, h3 + .actions) button {
+  min-height: 34px;
+  padding: 4px 8px;
   border-color: transparent;
   background: none;
   font-size: 14px;
 }
 
-td .actions button:hover {
+:is(td .actions, h3 + .actions) button:hover {
   background: var(--selected);
 }
 
 .label {
-  margin: 0 0 4px;
   color: var(--muted);
   font-size: 14px;
 }
@@ -455,8 +500,10 @@ textarea.editable {
   min-width: 160px;
 }
 
+/* An error or a choice below a field, and the levels of a criterion. */
+.editable ~ *,
 details {
-  margin-top: 12px;
+  margin-top: var(--gap-small);
 }
 
 summary {
@@ -468,7 +515,7 @@ form {
   display: grid;
   /* Without the 0, a list with a long text makes the form wider than a phone. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--gap);
   max-width: 560px;
 }
 
@@ -486,7 +533,7 @@ dialog::backdrop {
 }
 
 dialog h2 {
-  margin-top: 0;
+  margin-bottom: var(--gap);
 }
 
 dialog .actions {
@@ -494,7 +541,6 @@ dialog .actions {
 }
 
 form p {
-  margin: 0;
   color: var(--muted);
 }
 
@@ -515,18 +561,29 @@ label.checkbox {
   align-items: baseline;
 }
 
-label.inline {
-  margin-bottom: 0;
-}
-
 fieldset {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+legend {
+  padding: 0;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+/* The browser places a legend outside the grid, so the gap does not work here. */
+.group > legend {
+  margin-bottom: var(--gap-small);
+  font-weight: 600;
+}
+
 .message {
-  margin: 8px 0;
   padding: 10px 14px;
   border-radius: var(--radius);
   background: var(--warning);
@@ -575,16 +632,16 @@ fieldset {
     outline-offset: -3px;
   }
 
+  .tabs {
+    padding: 0 16px;
+  }
+
+  .tabs a {
+    padding: 8px 0;
+  }
+
   h1 {
     font-size: 24px;
-  }
-
-  .heading {
-    margin-bottom: 8px;
-  }
-
-  .heading h1 {
-    margin-bottom: 0;
   }
 
   /* Lets a long word in the heading break, instead of making the page wider. */
@@ -594,7 +651,6 @@ fieldset {
 
   .summary {
     gap: 8px 32px;
-    margin-bottom: 16px;
   }
 
   /* Each row of a table becomes a card. Table.tsx gives the headings of the columns. */
@@ -644,10 +700,10 @@ fieldset {
     white-space: normal;
   }
 
-  .has-actions .actions {
+  .has-actions tr .actions {
     flex-wrap: wrap;
     gap: 8px;
-    margin-right: 0;
+    margin-block: 0;
     justify-content: flex-start;
   }
 
@@ -659,7 +715,8 @@ fieldset {
     display: none;
   }
 
-  tr.gap {
+  tr.gap,
+  .gap td:last-child {
     background: var(--warning);
   }
 

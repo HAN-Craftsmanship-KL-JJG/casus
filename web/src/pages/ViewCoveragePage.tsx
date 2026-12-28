@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { api } from "../api/client";
 import { useApi } from "../api/useApi";
 import { Loaded } from "../components/Loaded";
-import { PageHeading } from "../components/PageHeading";
 import { Table } from "../components/Table";
 import { ProgrammeChoice } from "./ProgrammeChoice";
 
@@ -14,13 +13,10 @@ export function ViewCoveragePage() {
   const { t } = useTranslation();
 
   return (
-    <>
-      <PageHeading>{t("Coverage")}</PageHeading>
-      <ProgrammeChoice page="coverage">
-        {/* Without the key, the table of the previous programme stays up while loading. */}
-        {(name) => <CoverageTable key={name} programmeName={name} />}
-      </ProgrammeChoice>
-    </>
+    <ProgrammeChoice title={t("Coverage")} page="coverage">
+      {/* Without the key, the table of the previous programme stays up while loading. */}
+      {(name) => <CoverageTable key={name} programmeName={name} />}
+    </ProgrammeChoice>
   );
 }
 
@@ -38,7 +34,7 @@ function CoverageTable({ programmeName }: { programmeName: string }) {
       {(coverages) => (
         <>
           {coverages.every(({ complete }) => complete) && (
-            <p>{t("The programme covers all learning outcomes.")}</p>
+            <p>{t("All learning outcomes covered")}</p>
           )}
           <Table
             columns={[
@@ -48,7 +44,7 @@ function CoverageTable({ programmeName }: { programmeName: string }) {
               t("Lessons"),
               t("Coverage"),
             ]}
-            empty={t("There are no learning outcomes yet.")}
+            empty={t("No learning outcomes yet")}
             rows={coverages.map((coverage) => (
               <tr key={coverage.learningOutcome.id} className={coverage.complete ? "" : "gap"}>
                 <td>{coverage.learningOutcome.description}</td>

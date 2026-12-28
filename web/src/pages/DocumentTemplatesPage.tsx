@@ -7,7 +7,7 @@ import { api } from "../api/client";
 import type { Change, DocumentTemplate } from "../api/types";
 import { useApi } from "../api/useApi";
 import { AddForm } from "../components/AddForm";
-import { EditButton, EditHint } from "../components/EditButton";
+import { EditButton } from "../components/EditButton";
 import { EditableField } from "../components/EditableField";
 import { Select, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
@@ -34,12 +34,11 @@ export function DocumentTemplatesPage() {
           <EditButton roles={administrator} isEditing={isEditing} onChange={setIsEditing} />
         </div>
       </div>
-      {isEditing && <EditHint roles={administrator} />}
       <Loaded state={state}>
         {(templates) => (
           <Table
             columns={[t("Name"), t("Kind of document"), t("Parts"), t("Layout")]}
-            empty={t("There are no templates yet.")}
+            empty={t("No templates yet")}
             rows={templates.map((template) => (
               <TemplateRow
                 key={template.name}
@@ -108,7 +107,7 @@ function AddTemplate({ onSaved }: { onSaved: () => Promise<void> }) {
         name="documentKind"
         options={toOptions(documentKinds, t)}
       />
-      <TextArea label={t("Parts, one per line, in the order of the document")} name="parts" />
+      <TextArea label={t("Parts, one per line")} name="parts" />
       <TextArea label={t("Layout")} name="layout" />
     </AddForm>
   );

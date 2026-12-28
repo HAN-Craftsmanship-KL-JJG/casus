@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 
 import { CheckIcon, PencilIcon } from "./icons";
-import { developer, type Role, useHasRole } from "./useHasRole";
+import { type Role, useHasRole } from "./useHasRole";
 
 interface EditButtonProps {
   isEditing: boolean;
@@ -33,16 +33,4 @@ export function EditButton({ isEditing, roles, onChange }: EditButtonProps) {
       {isEditing ? t("Done") : t("Edit")}
     </button>
   );
-}
-
-export function EditHint({ roles = developer }: { roles?: Role[] }) {
-  const { t } = useTranslation();
-  const isAllowed = useHasRole(roles);
-
-  // A coordinator can share a part, but has no fields.
-  if (!isAllowed) {
-    return null;
-  }
-
-  return <p className="label">{t("A change is saved when you leave the field.")}</p>;
 }

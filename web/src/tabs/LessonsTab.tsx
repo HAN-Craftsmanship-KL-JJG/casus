@@ -24,15 +24,12 @@ export function LessonsTab({ courseUnit, isEditing, reload }: TabProps) {
   const lessons = courseUnit.lessons.toSorted((a, b) => a.week - b.week);
 
   return (
-    <Section
-      title={t("Lessons")}
-      actions={<AddLesson code={courseUnit.code} onSaved={showSaved} />}
-    >
+    <Section title={t("Lessons")} add={<AddLesson code={courseUnit.code} onSaved={showSaved} />}>
       <ViolationList violations={violations} />
       <Table
         columns={[t("Week"), t("Name"), t("Description"), t("Criteria")]}
         hasActions={isEditing}
-        empty={t("There are no lessons yet.")}
+        empty={t("No lessons yet")}
         rows={lessons.map((lesson) => (
           <LessonRow
             key={lesson.id}

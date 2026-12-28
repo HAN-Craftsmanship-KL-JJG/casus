@@ -15,20 +15,20 @@ export function CriterionFields({ courseUnit }: { courseUnit: CourseUnit }) {
   return (
     <>
       <TextField label={t("Code")} name="code" />
-      <TextField label={t("Name of the criterion")} name="name" />
+      <TextField label={t("Name")} name="name" />
       <NumberField label={t("Weight")} name="weight" />
       <NumberField label={t("Minimum score")} name="minimumScore" />
       <TextArea label={t("Explanation")} name="explanation" />
       {scores.map((score) => (
         <TextArea
           key={score}
-          label={t("Description of level {{score}}", { score })}
+          label={t("Level {{score}}", { score })}
           name={levelField(score)}
           required={false}
         />
       ))}
       <CheckboxGroup
-        label={t("Assesses these learning outcomes")}
+        label={t("Learning outcomes")}
         name="learningOutcomeNumbers"
         options={courseUnit.learningOutcomes.map(({ number, description }) => ({
           value: String(number),

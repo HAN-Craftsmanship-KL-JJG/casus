@@ -9,7 +9,7 @@ import { api } from "../api/client";
 import type { Change, CourseUnit } from "../api/types";
 import { useApi } from "../api/useApi";
 import { ActionButton } from "../components/ActionButton";
-import { EditButton, EditHint } from "../components/EditButton";
+import { EditButton } from "../components/EditButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
 import { PageHeading } from "../components/PageHeading";
@@ -195,7 +195,6 @@ function CourseUnitHeading({
           </ActionButton>
         </div>
       </div>
-      {isEditing && <EditHint />}
       <CourseUnitFields
         programmeName={programmeName}
         courseUnit={courseUnit}

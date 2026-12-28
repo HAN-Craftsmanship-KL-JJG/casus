@@ -7,7 +7,7 @@ import type { Change, CourseUnit, Criterion } from "../api/types";
 import { ActionButton } from "../components/ActionButton";
 import { AddForm } from "../components/AddForm";
 import { EditableField } from "../components/EditableField";
-import { TextField } from "../components/fields";
+import { FieldGroup, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
 import { Section } from "../components/Section";
 import { Table } from "../components/Table";
@@ -25,7 +25,7 @@ export function RubricTab({ courseUnit, isEditing, reload }: TabProps) {
 
   return (
     <Section title={t("Rubric")} actions={<AddDimension courseUnit={courseUnit} reload={reload} />}>
-      {courseUnit.dimensions.length === 0 && <p>{t("There are no dimensions yet.")}</p>}
+      {courseUnit.dimensions.length === 0 && <p>{t("No dimensions yet")}</p>}
       {courseUnit.dimensions.map((dimension) => (
         <DimensionSection
           key={dimension.id}
@@ -49,9 +49,10 @@ function AddDimension({ courseUnit, reload }: CourseUnitProps) {
 
   return (
     <AddForm title={t("Add a dimension")} send={add} onSaved={reload}>
-      <TextField label={t("Name of the dimension")} name="dimensionName" />
-      <p>{t("A dimension has at least one criterion. Fill in the first one here.")}</p>
-      <CriterionFields courseUnit={courseUnit} />
+      <TextField label={t("Name")} name="dimensionName" />
+      <FieldGroup title={t("First criterion")}>
+        <CriterionFields courseUnit={courseUnit} />
+      </FieldGroup>
     </AddForm>
   );
 }
@@ -68,9 +69,6 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
       <div className="heading">
         <h3>{dimension.name}</h3>
         <div className="actions">
-          {!dimension.reused && (
-            <AddCriterion courseUnit={courseUnit} reload={reload} dimension={dimension} />
-          )}
           {isEditing && (
             <PartActions
               courseUnit={courseUnit}
@@ -86,7 +84,7 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
         columns={columns.map((column) => t(column))}
         widths={widths}
         hasActions={isEditing}
-        empty={t("There are no criteria yet.")}
+        empty={t("No criteria yet")}
         rows={dimension.criteria.map((criterion) => (
           <CriterionRow
             key={criterion.code}
@@ -98,6 +96,11 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
           />
         ))}
       />
+      <div className="actions">
+        {!dimension.reused && (
+          <AddCriterion courseUnit={courseUnit} reload={reload} dimension={dimension} />
+        )}
+      </div>
     </section>
   );
 }

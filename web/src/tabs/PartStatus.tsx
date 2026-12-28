@@ -12,7 +12,7 @@ export function PartStatus({ part }: { part: CourseUnitPart }) {
     return <div className="label">{t("Reused from another course unit")}</div>;
   }
   if (part.shared) {
-    return <div className="label">{t("Other course units can reuse this")}</div>;
+    return <div className="label">{t("Shared with other course units")}</div>;
   }
   return null;
 }

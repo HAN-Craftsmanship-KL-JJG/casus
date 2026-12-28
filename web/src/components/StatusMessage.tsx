@@ -20,7 +20,7 @@ export function announceSaved() {
   // A second change within a few seconds starts the time again.
   window.clearTimeout(timer);
   timer = window.setTimeout(() => {
-    element.textContent = i18n.t("The change is saved.");
+    element.textContent = i18n.t("Saved");
     timer = window.setTimeout(() => {
       element.textContent = "";
     }, 3000);

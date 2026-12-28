@@ -27,13 +27,13 @@ export function AssessmentsTab({ courseUnit, isEditing, reload }: TabProps) {
   return (
     <Section
       title={t("Assessments")}
-      actions={<AddAssessment code={courseUnit.code} onSaved={showSaved} />}
+      add={<AddAssessment code={courseUnit.code} onSaved={showSaved} />}
     >
       <ViolationList violations={violations} />
       <Table
         columns={[t("Name"), t("Kind"), t("Start week"), t("Deadline week"), t("Criteria")]}
         hasActions={isEditing}
-        empty={t("There are no assessments yet.")}
+        empty={t("No assessments yet")}
         rows={assessments.map((assessment) => (
           <AssessmentRow
             key={assessment.id}
