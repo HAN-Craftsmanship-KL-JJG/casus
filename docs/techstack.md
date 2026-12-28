@@ -52,6 +52,7 @@ The design document is built with the same three tools.
 | Tool | Purpose | Reason |
 | --- | --- | --- |
 | React with TypeScript | User interface | Widely used and easy to learn |
+| React Router | Gives each screen its own address | Standard for React, so no own code for the browser history |
 | Vite | Builds the frontend | Standard for React |
 | Caddy | Serves the frontend and passes `/api` to Drogon | Simplest configuration |
 

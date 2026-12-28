@@ -2,7 +2,7 @@
 // Learning outcome 2 has no criteria on purpose: the coverage screen needs a gap to show.
 import type { CourseUnit, DocumentTemplate } from "../api/types";
 
-export const programmes = [{ naam: "HBO-ICT" }];
+export const programmes = [{ name: "HBO-ICT" }];
 
 const own = { shared: false, reused: false };
 const levels = [
