@@ -52,7 +52,6 @@ AssessmentPtr Planning::addAssessment(
     int deadlineWeek,
     const std::vector<CriterionPtr>& criteria
 ) {
-    requireNotEmpty("The name of the assessment", name);
     checkWeek(startWeek);
     checkWeek(deadlineWeek);
     auto assessment = std::make_shared<Assessment>(
@@ -63,6 +62,7 @@ AssessmentPtr Planning::addAssessment(
         deadlineWeek,
         criteria
     );
+    assessment->changeName(name);
     assessments_.push_back(assessment);
     return assessment;
 }
@@ -70,6 +70,18 @@ AssessmentPtr Planning::addAssessment(
 void Planning::changeLessonWeek(Lesson& lesson, int week) const {
     checkWeek(week);
     lesson.changeWeek(week);
+}
+
+void Planning::changeAssessmentWeeks(
+    Assessment& assessment,
+    // The same order as in addAssessment.
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    int startWeek,
+    int deadlineWeek
+) const {
+    checkWeek(startWeek);
+    checkWeek(deadlineWeek);
+    assessment.changeWeeks(startWeek, deadlineWeek);
 }
 
 void Planning::reuse(const LessonPtr& lesson) {
@@ -122,6 +134,14 @@ LessonPtr Planning::findOwnLesson(const std::string& partId) const {
             return lesson->id() == partId;
         });
     return found == lessons_.end() ? nullptr : *found;
+}
+
+AssessmentPtr Planning::findOwnAssessment(const std::string& partId) const {
+    const auto found =
+        std::ranges::find_if(assessments_, [&partId](const auto& assessment) {
+            return assessment->id() == partId;
+        });
+    return found == assessments_.end() ? nullptr : *found;
 }
 
 // Own and reused lessons together, so a consistency rule does not see

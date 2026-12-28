@@ -14,6 +14,7 @@
 #include "Criterion.hpp"
 #include "InvalidInputException.hpp"
 #include "Planning.hpp"
+#include "validation.hpp"
 
 namespace icde::domain {
 
@@ -26,13 +27,8 @@ Assessment::Assessment(
     std::vector<CriterionPtr> criteria
 )
     : CourseUnitPart(std::move(data)), name_(std::move(name)), kind_(kind),
-      startWeek_(startWeek), deadlineWeek_(deadlineWeek),
       criteria_(std::move(criteria)) {
-    if (startWeek > deadlineWeek) {
-        throw InvalidInputException{
-            "The start week of an assessment is after the deadline week."
-        };
-    }
+    changeWeeks(startWeek, deadlineWeek);
 }
 
 CourseUnitPartPtr Assessment::copyTo(Planning& planning) {
@@ -62,6 +58,21 @@ bool Assessment::assesses(const Criterion& criterion) const {
 
 bool Assessment::includes(int week) const {
     return startWeek_ <= week && week <= deadlineWeek_;
+}
+
+void Assessment::changeName(const std::string& name) {
+    requireNotEmpty("The name of the assessment", name);
+    name_ = name;
+}
+
+void Assessment::changeWeeks(int startWeek, int deadlineWeek) {
+    if (startWeek > deadlineWeek) {
+        throw InvalidInputException{
+            "The start week of an assessment is after the deadline week."
+        };
+    }
+    startWeek_ = startWeek;
+    deadlineWeek_ = deadlineWeek;
 }
 
 const std::string& Assessment::name() const {
