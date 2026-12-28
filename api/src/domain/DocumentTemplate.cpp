@@ -248,7 +248,7 @@ std::string_view titleOf(DocumentKind kind) {
 DocumentTemplate::DocumentTemplate(DocumentTemplateData data)
     : name_(std::move(data.name)), documentKind_(data.documentKind),
       parts_(std::move(data.parts)), layout_(std::move(data.layout)) {
-    requireNotEmpty("The name of the template", name_);
+    requireName("The name of the template", name_);
     if (parts_.empty()) {
         throw InvalidInputException{
             "A template has at least one part. Choose from: " + listParts() +

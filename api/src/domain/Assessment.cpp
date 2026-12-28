@@ -76,7 +76,7 @@ void Assessment::removeCriterion(const Criterion& criterion) {
 }
 
 void Assessment::changeName(const std::string& name) {
-    requireNotEmpty("The name of the assessment", name);
+    requireName("The name of the assessment", name);
     name_ = name;
 }
 

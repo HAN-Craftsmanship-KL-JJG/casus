@@ -62,7 +62,7 @@ CriterionPtr Dimension::addCriterion(
     const std::map<int, std::string>& levels,
     const std::vector<LearningOutcomePtr>& learningOutcomes
 ) {
-    requireNotEmpty("The code of the criterion", code);
+    requireCode("The code of the criterion", code);
     if (levels.empty()) {
         throw InvalidInputException{"A criterion has at least one level."};
     }
