@@ -12,7 +12,9 @@ class CourseUnit;
 
 class LearningOutcomeTestedRule : public ConsistencyRule {
 public:
-    [[nodiscard]] std::vector<Violation> check(const CourseUnit& courseUnit) const override;
+    [[nodiscard]] std::vector<Violation> check(
+        const CourseUnit& courseUnit
+    ) const override;
 };
 
 } // namespace icde::domain

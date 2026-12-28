@@ -1,0 +1,244 @@
+#include "PostgresCourseUnitRepository.hpp"
+
+#include <drogon/orm/DbClient.h>
+
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "CourseUnit.hpp"
+#include "CourseUnitLoader.hpp"
+#include "CourseUnitPart.hpp"
+#include "OutcomeUnit.hpp"
+#include "Planning.hpp"
+#include "transaction.hpp"
+
+namespace icde::data {
+
+namespace {
+
+// The fields that changeField can change, each with its own UPDATE.
+// SQL has no parameter for the name of a table or column.
+// The field comes from the user, so it must never become a part of the
+// SQL (SQL injection).
+// It only selects one of these statements.
+// Each statement compares the old value and writes the new
+// one in one step (K8).
+// PostgreSQL then lets only the first of two users change the field
+// (Optimistic Offline Lock).
+const std::map<std::string, std::string>& updates() {
+    static const std::map<std::string, std::string> all{
+        {
+            "CourseUnit.name",
+            "UPDATE course_unit SET name = $3 "
+            "WHERE course_unit_id::text = $1 AND name IS NOT DISTINCT FROM $2",
+        },
+        {
+            "CourseUnit.credits",
+            "UPDATE course_unit SET credits = $3::text::integer "
+            "WHERE course_unit_id::text = $1 AND credits::text IS NOT DISTINCT "
+            "FROM $2",
+        },
+        {
+            "CourseUnit.numberOfWeeks",
+            "UPDATE course_unit SET number_of_weeks = $3::text::integer "
+            "WHERE course_unit_id::text = $1 AND number_of_weeks::text IS NOT "
+            "DISTINCT FROM $2",
+        },
+    };
+    return all;
+}
+
+std::string storeCourseUnitRow(
+    drogon::orm::DbClient& database,
+    const domain::CourseUnit& courseUnit
+) {
+    if (!courseUnit.id().empty()) {
+        return courseUnit.id();
+    }
+    const auto rows = database.execSqlSync(
+        R"(INSERT INTO course_unit
+               (code, name, credits, number_of_weeks, programme_name)
+           VALUES ($1, $2, $3, $4, $5)
+           RETURNING course_unit_id)",
+        courseUnit.code(),
+        courseUnit.name(),
+        courseUnit.credits(),
+        courseUnit.planning().numberOfWeeks(),
+        courseUnit.programmeName()
+    );
+    return rows.at(0).at("course_unit_id").as<std::string>();
+}
+
+} // namespace
+
+PostgresCourseUnitRepository::PostgresCourseUnitRepository(
+    drogon::orm::DbClientPtr database
+)
+    : database_(std::move(database)) {}
+
+domain::CourseUnitPtr PostgresCourseUnitRepository::find(
+    const std::string& code
+) const {
+    std::vector<domain::CourseUnitPtr> courseUnits;
+    inTransaction(
+        *database_,
+        [&courseUnits, &code](drogon::orm::DbClient& transaction) {
+            courseUnits = CourseUnitLoader{transaction}.loadCourseUnits(
+                transaction.execSqlSync(
+                    "SELECT * FROM course_unit WHERE code = $1",
+                    code
+                )
+            );
+        }
+    );
+    return courseUnits.empty() ? nullptr : courseUnits.front();
+}
+
+std::vector<domain::CourseUnitPtr>
+PostgresCourseUnitRepository::findAll() const {
+    std::vector<domain::CourseUnitPtr> courseUnits;
+    inTransaction(
+        *database_,
+        [&courseUnits](drogon::orm::DbClient& transaction) {
+            courseUnits = CourseUnitLoader{transaction}.loadCourseUnits(
+                transaction.execSqlSync(
+                    "SELECT * FROM course_unit ORDER BY code"
+                )
+            );
+        }
+    );
+    return courseUnits;
+}
+
+std::vector<domain::CourseUnitPartPtr>
+PostgresCourseUnitRepository::findSharedParts() const {
+    std::vector<domain::CourseUnitPartPtr> parts;
+    inTransaction(*database_, [&parts](drogon::orm::DbClient& transaction) {
+        std::vector<std::string> partIds;
+        for (const auto& row : transaction.execSqlSync(
+                 "SELECT part_id FROM part WHERE shared ORDER BY part_id"
+             )) {
+            partIds.push_back(row.at("part_id").as<std::string>());
+        }
+        parts = CourseUnitLoader{transaction}.loadParts(partIds);
+    });
+    return parts;
+}
+
+domain::CourseUnitPartPtr PostgresCourseUnitRepository::findSharedPart(
+    const std::string& partId
+) const {
+    domain::CourseUnitPartPtr part;
+    inTransaction(
+        *database_,
+        [&part, &partId](drogon::orm::DbClient& transaction) {
+            // Compares as text, because PostgreSQL gives an error for a
+            // uuid that is not valid.
+            // For the user such an id is a part that does not exist.
+            const auto rows = transaction.execSqlSync(
+                "SELECT part_id FROM part WHERE shared AND part_id::text = "
+                "lower($1)",
+                partId
+            );
+            if (!rows.empty()) {
+                part =
+                    CourseUnitLoader{transaction}
+                        .loadParts({rows.at(0).at("part_id").as<std::string>()})
+                        .front();
+            }
+        }
+    );
+    return part;
+}
+
+bool PostgresCourseUnitRepository::isReused(const std::string& partId) const {
+    const auto rows = database_->execSqlSync(
+        "SELECT 1 FROM reused_part WHERE part_id::text = $1 LIMIT 1",
+        partId
+    );
+    return !rows.empty();
+}
+
+// An empty id means new, see PartData. CourseUnitRepository tells why
+// the rest is skipped.
+void PostgresCourseUnitRepository::save(const domain::CourseUnit& courseUnit) {
+    inTransaction(
+        *database_,
+        [&courseUnit](drogon::orm::DbClient& transaction) {
+            const std::string courseUnitId =
+                storeCourseUnitRow(transaction, courseUnit);
+            for (const auto& outcomeUnit : courseUnit.outcomeUnits()) {
+                if (outcomeUnit->id().empty()) {
+                    transaction.execSqlSync(
+                        "INSERT INTO outcome_unit (name, credits, "
+                        "course_unit_id) VALUES ($1, $2, $3)",
+                        outcomeUnit->name(),
+                        outcomeUnit->credits(),
+                        courseUnitId
+                    );
+                }
+            }
+        }
+    );
+}
+
+// CourseUnitRepository gives these parameters.
+bool PostgresCourseUnitRepository::changeField(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& objectId,
+    const std::string& field,
+    const std::string& oldValue,
+    const std::string& newValue
+) {
+    const auto update = updates().find(field);
+    if (update == updates().end()) {
+        // A mistake in our own code, not of the user, so no
+        // InvalidInputException.
+        throw std::logic_error{"changeField does not know the field " + field};
+    }
+    const auto result =
+        database_->execSqlSync(update->second, objectId, oldValue, newValue);
+    return result.affectedRows() == 1;
+}
+
+void PostgresCourseUnitRepository::remove(
+    const domain::CourseUnit& courseUnit
+) {
+    inTransaction(
+        *database_,
+        [&courseUnit](drogon::orm::DbClient& transaction) {
+            // First the parts: the database refuses to delete a course unit
+            // that still has them.
+            transaction.execSqlSync(
+                R"(DELETE FROM part WHERE part_id IN (
+                   SELECT part_id FROM learning_outcome
+                   JOIN outcome_unit USING (outcome_unit_id)
+                   WHERE course_unit_id = $1
+                   UNION SELECT part_id FROM dimension WHERE course_unit_id = $1
+                   UNION SELECT part_id FROM lesson WHERE course_unit_id = $1
+                   UNION SELECT part_id FROM assessment
+                   WHERE course_unit_id = $1
+               ))",
+                courseUnit.id()
+            );
+            transaction.execSqlSync(
+                "DELETE FROM course_unit WHERE course_unit_id = $1",
+                courseUnit.id()
+            );
+        }
+    );
+}
+
+void PostgresCourseUnitRepository::removeOutcomeUnit(
+    const domain::OutcomeUnit& outcomeUnit
+) {
+    database_->execSqlSync(
+        "DELETE FROM outcome_unit WHERE outcome_unit_id = $1",
+        outcomeUnit.id()
+    );
+}
+
+} // namespace icde::data

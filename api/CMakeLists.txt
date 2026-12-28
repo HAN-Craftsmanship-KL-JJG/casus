@@ -60,6 +60,7 @@ add_library(domain
     src/domain/LessonContributesRule.hpp
     src/domain/Level.cpp
     src/domain/Level.hpp
+    src/domain/NotFoundException.hpp
     src/domain/OutcomeUnit.cpp
     src/domain/OutcomeUnit.hpp
     src/domain/Planning.cpp
@@ -70,7 +71,11 @@ add_library(domain
     src/domain/Rubric.cpp
     src/domain/Rubric.hpp
     src/domain/Violation.cpp
-    src/domain/Violation.hpp)
+    src/domain/Violation.hpp
+    src/domain/joinTexts.cpp
+    src/domain/joinTexts.hpp
+    src/domain/validation.cpp
+    src/domain/validation.hpp)
 target_include_directories(domain PUBLIC src/domain)
 
 add_library(application
@@ -91,18 +96,36 @@ add_library(application
     src/application/SharePartHandler.cpp
     src/application/SharePartHandler.hpp
     src/application/ViewCoverageHandler.cpp
-    src/application/ViewCoverageHandler.hpp)
+    src/application/ViewCoverageHandler.hpp
+    src/application/findCourseUnit.cpp
+    src/application/findCourseUnit.hpp)
 target_include_directories(application PUBLIC src/application)
 target_link_libraries(application PUBLIC domain)
 
-add_library(data src/data/PostgresProgrammeRepository.cpp)
+add_library(data
+    src/data/CourseUnitLoader.cpp
+    src/data/CourseUnitLoader.hpp
+    src/data/PostgresCourseUnitRepository.cpp
+    src/data/PostgresCourseUnitRepository.hpp
+    src/data/PostgresProgrammeRepository.cpp
+    src/data/PostgresProgrammeRepository.hpp
+    src/data/transaction.cpp
+    src/data/transaction.hpp)
 target_include_directories(data PUBLIC src/data)
 # PUBLIC, because the constructor of a repository takes a Drogon database client.
 target_link_libraries(data PUBLIC domain Drogon::Drogon)
 
 add_library(rest
+    src/rest/ManageCourseUnitController.cpp
+    src/rest/ManageCourseUnitController.hpp
     src/rest/ViewCoverageController.cpp
     src/rest/ViewCoverageController.hpp
+    src/rest/answer.cpp
+    src/rest/answer.hpp
+    src/rest/courseUnitJson.cpp
+    src/rest/courseUnitJson.hpp
+    src/rest/routes.cpp
+    src/rest/routes.hpp
     src/rest/status.cpp
     src/rest/status.hpp
     src/rest/user.cpp
@@ -111,24 +134,37 @@ target_include_directories(rest PUBLIC src/rest)
 target_compile_definitions(rest PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 target_link_libraries(rest PUBLIC application JsonCpp::JsonCpp PRIVATE Drogon::Drogon)
 
-# main.cpp is the only place that knows both rest and data.
+# main.cpp is the only place that knows both the rest and the data layer.
 add_executable(icde-api src/main.cpp)
 target_link_libraries(icde-api PRIVATE rest data Drogon::Drogon)
 
 enable_testing()
 add_executable(icde_tests
+    tests/FakeCourseUnitRepository.hpp
     tests/FakeProgrammeRepository.hpp
-    tests/domain/ProgrammeTest.cpp
+    tests/application/ManageCourseUnitHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
-    tests/rest/userTest.cpp
+    tests/domain/CourseUnitTest.cpp
+    tests/domain/ProgrammeTest.cpp
+    tests/exampleCourseUnit.hpp
+    tests/rest/ManageCourseUnitControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
-    tests/rest/statusTest.cpp)
+    tests/rest/answerTest.cpp
+    tests/rest/statusTest.cpp
+    tests/rest/userTest.cpp)
 # The unit tests need no database, so they do not link data.
 target_include_directories(icde_tests PRIVATE tests)
 target_link_libraries(icde_tests PRIVATE rest GTest::gtest_main)
 target_compile_definitions(icde_tests PRIVATE ICDE_VERSION="${PROJECT_VERSION}")
 include(GoogleTest)
 gtest_discover_tests(icde_tests)
+
+# The integration tests use a real PostgreSQL. Without PGHOST they skip themselves.
+# A program of their own, because only they link data.
+add_executable(icde_integration_tests tests/data/PostgresCourseUnitRepositoryTest.cpp)
+target_link_libraries(icde_integration_tests PRIVATE application data GTest::gtest_main)
+# One test at a time, because they use the same rows.
+gtest_discover_tests(icde_integration_tests PROPERTIES RUN_SERIAL TRUE)
 
 # Two checks that keep the layer rules above enforced. docs/layers.md explains them.
 #

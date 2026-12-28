@@ -58,8 +58,20 @@ The skeletons declare all 38 types in the six class diagrams.
 Concrete operations have empty bodies or return an empty value until a use case implements them.
 An empty pointer, list or string, and a `false` result, are placeholders for unfinished behavior.
 The build checks the declarations and bodies without testing those placeholder results.
-`ViewCoverageHandler.getProgrammes` goes through all layers, from REST endpoint to PostgreSQL.
-Copy it when you build a use case.
+Copy `ManageCourseUnitHandler` and its controller when you build a use case.
+
+These files have the steps that every use case needs, so do not write them again:
+
+| File | Step |
+| --- | --- |
+| `application/findCourseUnit` | Finds a course unit, or gives status 404 |
+| `domain/validation` | Checks that a text is not empty and that a number is positive |
+| `data/transaction` | Runs queries together, and waits until PostgreSQL has stored them |
+| `data/CourseUnitLoader` | Turns the rows of a course unit into objects |
+| `rest/answer` | Reads the JSON, and gives each exception its status code |
+| `rest/courseUnitJson` | Turns a course unit into the JSON of the contract |
+| `rest/routes` | Connects each path to a controller |
+
 Describe the endpoints of the use case in `api/openapi.yaml` first, so the frontend gets its types.
 Unfinished instance methods may have a local
 `readability-convert-member-functions-to-static` exception.
@@ -72,7 +84,7 @@ The C++ types preserve the operations and associations from the diagram:
 | -------------------------------------- | ------------------------------------------------------- |
 | `String`, `UUID`                       | `std::string`                                           |
 | `boolean`, `Integer`                   | `bool`, `int`                                           |
-| An entity result or stored association | `std::shared_ptr<T>`                                    |
+| An entity result or stored association | `std::shared_ptr<T>`, with a short name: `CourseUnitPtr` |
 | `List<T>` with entities                | `std::vector<std::shared_ptr<T>>`                       |
 | `List<Coverage>`, `List<Violation>`    | `std::vector<T>` with value results                     |
 | A list of strings or integers          | `std::vector<std::string>`, `std::vector<int>`          |
@@ -82,7 +94,7 @@ The C++ types preserve the operations and associations from the diagram:
 
 Shared pointers keep the identity of reused entities across course units.
 Read-only entity parameters use `const T&`.
-The `reuse` operations accept a shared pointer so they can later store that same entity.
+The `reuse` operations accept a shared pointer, because they store that same entity.
 `reuseIn` and `copyTo` take a mutable destination by reference.
 Queries are `const` and have `[[nodiscard]]`.
 The existing `ProgrammeRepository.find` keeps its `std::optional<Programme>` result for the mock.
@@ -91,9 +103,15 @@ Handler constructors receive their repository and service dependencies by refere
 The caller owns these dependencies and must keep them alive while the handler uses them.
 The consistency handler holds pointers to rules owned by its caller.
 The planning handler takes the two concrete rule types so callers cannot swap their roles.
-UUID parameters will use the canonical lowercase GUID format when their use cases implement input
-validation.
 The diagram's `id` parameters use the descriptive name `partId` in C++.
+
+## Tests
+
+`icde_tests` needs no database: the handlers get repositories in memory, such as
+`FakeCourseUnitRepository`.
+`icde_integration_tests` uses the real repositories with PostgreSQL.
+It skips its tests when the variable `PGHOST` is not set.
+Run `dbmate up` first, and set `PGHOST`, `PGUSER`, `PGPASSWORD` and `PGDATABASE`.
 
 ## How the build checks the rules
 

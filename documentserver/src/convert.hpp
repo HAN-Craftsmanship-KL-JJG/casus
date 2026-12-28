@@ -18,8 +18,11 @@ std::optional<Format> parseFormat(const std::string& name);
 std::string_view contentType(Format format);
 
 // The Pandoc command that turns the Markdown file `input` into `output`.
-std::vector<std::string> pandocCommand(Format format, const std::filesystem::path& input,
-                                       const std::filesystem::path& output);
+std::vector<std::string> pandocCommand(
+    Format format,
+    const std::filesystem::path& input,
+    const std::filesystem::path& output
+);
 
 // Turns Markdown into a PDF or Word file with Pandoc. Empty when Pandoc fails.
 std::optional<std::string> convert(Format format, const std::string& markdown);

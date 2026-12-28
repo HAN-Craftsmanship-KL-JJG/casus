@@ -1,14 +1,13 @@
 #ifndef API_DOMAIN_VIOLATION_HPP
 #define API_DOMAIN_VIOLATION_HPP
 
-#include <memory>
 #include <string>
 #include <vector>
 
-namespace icde::domain {
+#include "CourseUnitPart.hpp"
+#include "Criterion.hpp"
 
-class Criterion;
-class CourseUnitPart;
+namespace icde::domain {
 
 class Violation {
 public:
@@ -17,8 +16,8 @@ public:
 private:
     std::string rule_;
     std::string message_;
-    std::vector<std::shared_ptr<CourseUnitPart>> parts_;
-    std::shared_ptr<Criterion> criterion_;
+    std::vector<CourseUnitPartPtr> parts_;
+    CriterionPtr criterion_;
 };
 
 } // namespace icde::domain

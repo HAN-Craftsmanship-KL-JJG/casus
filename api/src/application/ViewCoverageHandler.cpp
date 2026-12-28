@@ -9,15 +9,18 @@
 
 namespace icde::application {
 
-ViewCoverageHandler::ViewCoverageHandler(domain::ProgrammeRepository& programmes)
+ViewCoverageHandler::ViewCoverageHandler(
+    domain::ProgrammeRepository& programmes
+)
     : programmes_(&programmes) {}
 
 std::vector<domain::Programme> ViewCoverageHandler::getProgrammes() const {
     return programmes_->findAll();
 }
 
-std::vector<domain::Coverage>
-ViewCoverageHandler::getCoverage(const std::string& programmeName) const {
+std::vector<domain::Coverage> ViewCoverageHandler::getCoverage(
+    const std::string& programmeName
+) const {
     [[maybe_unused]] const auto found = programmes_->find(programmeName);
     return {};
 }

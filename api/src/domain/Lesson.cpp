@@ -1,8 +1,10 @@
 #include "Lesson.hpp"
 
 #include <algorithm>
-
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "CourseUnit.hpp"
 #include "CourseUnitPart.hpp"
@@ -11,19 +13,58 @@
 
 namespace icde::domain {
 
-std::shared_ptr<CourseUnitPart> Lesson::copyTo(Planning& /*planning*/) {
+Lesson::Lesson(
+    PartData data,
+    std::string name,
+    int week,
+    std::string description,
+    std::vector<CriterionPtr> criteria
+)
+    : CourseUnitPart(std::move(data)), name_(std::move(name)), week_(week),
+      description_(std::move(description)), criteria_(std::move(criteria)) {}
+
+CourseUnitPartPtr Lesson::copyTo(Planning& /*planning*/) {
     return {};
 }
 
-void Lesson::reuseIn(CourseUnit& /*courseUnit*/) {}
+void Lesson::reuseIn(CourseUnit& courseUnit) {
+    courseUnit.planning().reuse(
+        std::static_pointer_cast<Lesson>(shared_from_this())
+    );
+}
+
+std::string Lesson::kind() const {
+    return "LESSON";
+}
+
+std::string Lesson::title() const {
+    return name_;
+}
 
 bool Lesson::hasCriteria() const {
     return !criteria_.empty();
 }
 
 bool Lesson::covers(const Criterion& criterion) const {
-    return std::ranges::any_of(criteria_,
-                               [&criterion](const auto& item) { return item.get() == &criterion; });
+    return std::ranges::any_of(criteria_, [&criterion](const auto& item) {
+        return item.get() == &criterion;
+    });
+}
+
+const std::string& Lesson::name() const {
+    return name_;
+}
+
+int Lesson::week() const {
+    return week_;
+}
+
+const std::string& Lesson::description() const {
+    return description_;
+}
+
+const std::vector<CriterionPtr>& Lesson::criteria() const {
+    return criteria_;
 }
 
 } // namespace icde::domain

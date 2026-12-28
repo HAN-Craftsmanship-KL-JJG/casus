@@ -115,6 +115,7 @@ Each layer of ICDE uses these patterns from Patterns of Enterprise Application A
 | `domain` | Separated Interface | The interfaces of the repositories and DocumentConverter | The domain does not know the implementation |
 | `data` | Repository | The Postgres repositories | The domain asks for objects without knowing SQL (K2) |
 | `data` | Data Mapper | The Postgres repositories | They turn rows into domain objects, and those stay free of SQL |
+| `data` | Identity Map | CourseUnitLoader, for one request | A part that two course units use is one object in memory (BR6) |
 | `data` | Gateway | HttpDocumentConverter | One class knows the HTTP request to the document server |
 | `data` | Optimistic Offline Lock | CourseUnitRepository.changeField | Two users can work at the same time without locking (K8) |
 
@@ -125,9 +126,9 @@ Not used:
 - Transaction Script and Active Record.
   Both put the rules or the SQL together, and then the domain cannot be tested without a database
   (A1).
-- Identity Map, Unit of Work and Lazy Load.
+- Unit of Work and Lazy Load.
   A request loads one course unit, changes it and saves it.
-  With the number of users of ICDE, a cache or delayed loading is not needed.
+  With the number of users of ICDE, delayed loading is not needed.
 - The web presentation patterns, such as Page Controller and Template View.
   They make HTML on the server, and ICDE makes the screens in the browser with React.
 
@@ -251,8 +252,8 @@ Removing works like this:
   CourseUnit passes the question on to Rubric and Planning (K9).
 - A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion and
   Dimension.removeCriterion.
-- An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit and
-  CourseUnit.removeOutcomeUnit.
+- An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit,
+  CourseUnit.removeOutcomeUnit and CourseUnitRepository.removeOutcomeUnit.
 - A course unit: ManageCourseUnitHandler.removeCourseUnit and CourseUnitRepository.remove.
 
 #### Per business rule

@@ -3,7 +3,8 @@
 namespace icde::domain {
 
 bool Coverage::isComplete() const {
-    return learningOutcome_ && !criteria_.empty() && !assessments_.empty() && !lessons_.empty();
+    return learningOutcome_ && !criteria_.empty() && !assessments_.empty() &&
+           !lessons_.empty();
 }
 
 void Coverage::merge(const Coverage& /*other*/) {}

@@ -5,20 +5,41 @@
 #include <string>
 #include <vector>
 
-namespace icde::domain {
+#include "LearningOutcome.hpp"
 
-class LearningOutcome;
+namespace icde::domain {
 
 class OutcomeUnit {
 public:
-    [[nodiscard]] std::shared_ptr<LearningOutcome>
-    addLearningOutcome(int number, const std::string& description);
+    // The id is empty for a new outcome unit, see PartData.
+    OutcomeUnit(
+        std::string outcomeUnitId,
+        int credits,
+        const std::string& name,
+        std::vector<LearningOutcomePtr> learningOutcomes = {}
+    );
+
+    [[nodiscard]] LearningOutcomePtr addLearningOutcome(
+        int number,
+        const std::string& description
+    );
+
+    [[nodiscard]] const std::string& id() const;
+    [[nodiscard]] const std::string& name() const;
+    [[nodiscard]] int credits() const;
+
+    [[nodiscard]] const std::vector<LearningOutcomePtr>&
+    learningOutcomes() const;
 
 private:
+    std::string id_;
     std::string name_;
     int credits_{};
-    std::vector<std::shared_ptr<LearningOutcome>> learningOutcomes_;
+    std::vector<LearningOutcomePtr> learningOutcomes_;
 };
+
+// A short name, so a declaration fits on one line.
+using OutcomeUnitPtr = std::shared_ptr<OutcomeUnit>;
 
 } // namespace icde::domain
 

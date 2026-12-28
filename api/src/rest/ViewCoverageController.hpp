@@ -7,11 +7,14 @@
 
 namespace icde::rest {
 
-// Translates the REST calls of UC08 to calls of ViewCoverageHandler, and the result to JSON.
+// Translates the REST calls of UC08 to calls of ViewCoverageHandler,
+// and the result to JSON.
 // It has no business rules (Remote Facade).
 class ViewCoverageController {
 public:
-    explicit ViewCoverageController(const application::ViewCoverageHandler& handler);
+    explicit ViewCoverageController(
+        const application::ViewCoverageHandler& handler
+    );
 
     // The answer of GET /api/programmes, such as [{"name": "HBO-ICT"}].
     [[nodiscard]] Json::Value getProgrammes() const;

@@ -10,6 +10,7 @@ namespace icde::application {
 class SharePartHandler {
 public:
     explicit SharePartHandler(domain::CourseUnitRepository& courseUnits);
+
     void share(const std::string& courseUnitCode, const std::string& partId);
 
 private:

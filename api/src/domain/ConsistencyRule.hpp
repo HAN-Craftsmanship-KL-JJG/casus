@@ -12,7 +12,10 @@ class CourseUnit;
 class ConsistencyRule {
 public:
     virtual ~ConsistencyRule() = default;
-    [[nodiscard]] virtual std::vector<Violation> check(const CourseUnit& courseUnit) const = 0;
+
+    [[nodiscard]] virtual std::vector<Violation> check(
+        const CourseUnit& courseUnit
+    ) const = 0;
 };
 
 } // namespace icde::domain

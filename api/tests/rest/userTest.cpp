@@ -4,8 +4,12 @@
 #include <json/value.h>
 
 TEST(UserTest, PassesTheHeadersOn) {
-    const Json::Value user = icde::rest::makeUser(
-        {.id = "4b1f", .email = "jan@icde.nl", .name = "jan", .groups = "icde,admins"});
+    const Json::Value user = icde::rest::makeUser({
+        .id = "4b1f",
+        .email = "jan@icde.nl",
+        .name = "jan",
+        .groups = "icde,admins",
+    });
 
     EXPECT_EQ(user["id"].asString(), "4b1f");
     EXPECT_EQ(user["email"].asString(), "jan@icde.nl");

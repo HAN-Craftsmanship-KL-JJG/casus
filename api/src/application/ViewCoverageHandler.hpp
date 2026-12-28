@@ -16,7 +16,10 @@ public:
 
     // The programmes to choose from in step 1 of UC08.
     [[nodiscard]] std::vector<domain::Programme> getProgrammes() const;
-    [[nodiscard]] std::vector<domain::Coverage> getCoverage(const std::string& programmeName) const;
+
+    [[nodiscard]] std::vector<domain::Coverage> getCoverage(
+        const std::string& programmeName
+    ) const;
 
 private:
     domain::ProgrammeRepository* programmes_;

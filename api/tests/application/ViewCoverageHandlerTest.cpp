@@ -12,7 +12,9 @@ using icde::domain::Programme;
 using icde::tests::FakeProgrammeRepository;
 
 TEST(ViewCoverageHandlerTest, GivesAllProgrammes) {
-    FakeProgrammeRepository programmes{{Programme{"HBO-ICT"}, Programme{"Pabo"}}};
+    FakeProgrammeRepository programmes{
+        {Programme{"HBO-ICT"}, Programme{"Pabo"}}
+    };
     const ViewCoverageHandler handler{programmes};
 
     const auto found = handler.getProgrammes();

@@ -5,39 +5,80 @@
 #include <string>
 #include <vector>
 
+#include "Assessment.hpp"
 #include "AssessmentKind.hpp"
+#include "CourseUnitPart.hpp"
+#include "Criterion.hpp"
+#include "Lesson.hpp"
 
 namespace icde::domain {
 
-class Criterion;
-class Lesson;
-class CourseUnitPart;
-class Assessment;
+// The lists of a planning, for the repository that loads them.
+// A struct, because two lists of the same type are easy to swap as parameters.
+struct PlanningData {
+    std::vector<LessonPtr> lessons;
+    std::vector<AssessmentPtr> assessments;
+    std::vector<LessonPtr> reusedLessons;
+    std::vector<AssessmentPtr> reusedAssessments;
+};
 
 class Planning {
 public:
-    [[nodiscard]] std::shared_ptr<Lesson>
-    addLesson(const std::string& name, int week, const std::string& description,
-              const std::vector<std::shared_ptr<Criterion>>& criteria);
-    [[nodiscard]] std::shared_ptr<Assessment>
-    addAssessment(const std::string& name, AssessmentKind kind, int startWeek, int deadlineWeek,
-                  const std::vector<std::shared_ptr<Criterion>>& criteria);
-    void reuse(const std::shared_ptr<Lesson>& lesson);
-    void reuse(const std::shared_ptr<Assessment>& assessment);
+    explicit Planning(int numberOfWeeks, PlanningData data = {});
+
+    [[nodiscard]] LessonPtr addLesson(
+        const std::string& name,
+        int week,
+        const std::string& description,
+        const std::vector<CriterionPtr>& criteria
+    );
+
+    [[nodiscard]] AssessmentPtr addAssessment(
+        const std::string& name,
+        AssessmentKind kind,
+        int startWeek,
+        int deadlineWeek,
+        const std::vector<CriterionPtr>& criteria
+    );
+
+    void reuse(const LessonPtr& lesson);
+
+    void reuse(const AssessmentPtr& assessment);
+
     [[nodiscard]] bool remove(const CourseUnitPart& part);
+
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> findPart(const std::string& partId) const;
-    [[nodiscard]] std::vector<std::shared_ptr<Lesson>> getLessons() const;
-    [[nodiscard]] std::vector<std::shared_ptr<Assessment>> getAssessments() const;
+
+    [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
+
+    [[nodiscard]] std::vector<LessonPtr> getLessons() const;
+    [[nodiscard]] std::vector<AssessmentPtr> getAssessments() const;
+
+    // Refuses a shorter duration when an own lesson or assessment falls
+    // outside it (BR11, BR14).
+    void changeNumberOfWeeks(int numberOfWeeks);
+
+    [[nodiscard]] int numberOfWeeks() const;
+
+    // Own and reused apart, because only the course unit of origin may
+    // change a part (BR7).
+    [[nodiscard]] const std::vector<LessonPtr>& ownLessons() const;
+    [[nodiscard]] const std::vector<AssessmentPtr>& ownAssessments() const;
+    [[nodiscard]] const std::vector<LessonPtr>& reusedLessons() const;
+    [[nodiscard]] const std::vector<AssessmentPtr>& reusedAssessments() const;
 
 private:
     int numberOfWeeks_{};
-    std::vector<std::shared_ptr<Lesson>> lessons_;
-    std::vector<std::shared_ptr<Assessment>> assessments_;
-    std::vector<std::shared_ptr<Lesson>> reusedLessons_;
-    std::vector<std::shared_ptr<Assessment>> reusedAssessments_;
-    void checkWeek(int week);
+    std::vector<LessonPtr> lessons_;
+    std::vector<AssessmentPtr> assessments_;
+    std::vector<LessonPtr> reusedLessons_;
+    std::vector<AssessmentPtr> reusedAssessments_;
+
+    void checkWeek(int week) const;
 };
+
+// A short name, so a declaration fits on one line.
+using PlanningPtr = std::shared_ptr<Planning>;
 
 } // namespace icde::domain
 

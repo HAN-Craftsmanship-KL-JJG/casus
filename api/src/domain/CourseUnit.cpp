@@ -1,66 +1,226 @@
 #include "CourseUnit.hpp"
 
+#include <algorithm>
+#include <iterator>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "Assessment.hpp"
 #include "CourseUnitPart.hpp"
 #include "Coverage.hpp"
+#include "Dimension.hpp"
+#include "InvalidInputException.hpp"
 #include "LearningOutcome.hpp"
+#include "Lesson.hpp"
+#include "NotFoundException.hpp"
 #include "OutcomeUnit.hpp"
+#include "Planning.hpp"
+#include "Rubric.hpp"
+#include "validation.hpp"
 
 namespace icde::domain {
 
+CourseUnit::CourseUnit(
+    CourseUnitData data,
+    std::vector<OutcomeUnitPtr> outcomeUnits,
+    RubricPtr rubric,
+    PlanningPtr planning,
+    std::vector<LearningOutcomePtr> reused
+)
+    : id_(std::move(data.id)), code_(std::move(data.code)),
+      programmeName_(std::move(data.programmeName)),
+      outcomeUnits_(std::move(outcomeUnits)), rubric_(std::move(rubric)),
+      planning_(std::move(planning)), reused_(std::move(reused)) {
+    requireNotEmpty("The code", code_);
+    changeName(data.name);
+    changeCredits(data.credits);
+}
+
+OutcomeUnitPtr CourseUnit::addOutcomeUnit(
+    const std::string& name,
+    int credits
+) {
+    // A course unit finds an outcome unit by its name, so each name
+    // can be there only once.
+    if (findOutcomeUnit(name)) {
+        throw InvalidInputException{
+            "The course unit already has an outcome unit with the name " +
+            name + "."
+        };
+    }
+    auto outcomeUnit = std::make_shared<OutcomeUnit>("", credits, name);
+    outcomeUnits_.push_back(outcomeUnit);
+    return outcomeUnit;
+}
+
+void CourseUnit::removeOutcomeUnit(const std::string& name) {
+    const auto outcomeUnit = findOutcomeUnit(name);
+    if (!outcomeUnit) {
+        throw NotFoundException{
+            "The course unit has no outcome unit with the name " + name + "."
+        };
+    }
+    if (outcomeUnits_.size() == 1) {
+        throw InvalidInputException{
+            "A course unit has at least one outcome unit."
+        };
+    }
+    if (!outcomeUnit->learningOutcomes().empty()) {
+        throw InvalidInputException{
+            "The outcome unit still has learning outcomes."
+        };
+    }
+    std::erase(outcomeUnits_, outcomeUnit);
+}
+
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<OutcomeUnit> CourseUnit::addOutcomeUnit(const std::string& /*name*/,
-                                                        int /*credits*/) {
+LearningOutcomePtr CourseUnit::addLearningOutcome(
+    const std::string& /*outcomeUnitName*/,
+    int /*number*/,
+    const std::string& /*description*/
+) {
     return {};
 }
 
-void CourseUnit::removeOutcomeUnit(const std::string& /*name*/) {}
-
-// Unfinished instance operation from the class diagram.
-std::shared_ptr<LearningOutcome>
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-CourseUnit::addLearningOutcome(const std::string& /*outcomeUnitName*/, int /*number*/,
-                               const std::string& /*description*/) {
-    return {};
+void CourseUnit::reuse(const LearningOutcomePtr& learningOutcome) {
+    reused_.push_back(learningOutcome);
 }
-
-void CourseUnit::reuse(const std::shared_ptr<LearningOutcome>& /*learningOutcome*/) {}
 
 void CourseUnit::remove(const CourseUnitPart& /*part*/) {}
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-bool CourseUnit::contains(const CourseUnitPart& /*part*/) const {
-    return {};
+// Rubric and Planning search their own lists, so no other class knows those
+// (information hiding, K9).
+bool CourseUnit::contains(const CourseUnitPart& part) const {
+    return std::ranges::any_of(
+               getLearningOutcomes(),
+               [&part](const auto& item) { return item->isSameAs(part); }
+           ) ||
+           rubric_->contains(part) || planning_->contains(part);
+}
+
+CourseUnitPartPtr CourseUnit::findPart(const std::string& partId) const {
+    for (const auto& learningOutcome : getLearningOutcomes()) {
+        if (learningOutcome->id() == partId) {
+            return learningOutcome;
+        }
+    }
+    if (auto dimension = rubric_->findPart(partId)) {
+        return dimension;
+    }
+    return planning_->findPart(partId);
 }
 
 // Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<CourseUnitPart> CourseUnit::findPart(const std::string& /*partId*/) const {
-    return {};
-}
-
-// Unfinished instance operation from the class diagram.
-std::vector<std::shared_ptr<LearningOutcome>>
+std::vector<LearningOutcomePtr>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 CourseUnit::findLearningOutcomes(const std::vector<int>& /*numbers*/) const {
     return {};
 }
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::vector<std::shared_ptr<LearningOutcome>> CourseUnit::getLearningOutcomes() const {
-    return {};
+std::vector<LearningOutcomePtr> CourseUnit::getLearningOutcomes() const {
+    std::vector<LearningOutcomePtr> all;
+    for (const auto& outcomeUnit : outcomeUnits_) {
+        all.insert(
+            all.end(),
+            outcomeUnit->learningOutcomes().begin(),
+            outcomeUnit->learningOutcomes().end()
+        );
+    }
+    all.insert(all.end(), reused_.begin(), reused_.end());
+    return all;
 }
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 std::vector<Coverage> CourseUnit::determineCoverage() const {
     return {};
+}
+
+void CourseUnit::changeName(const std::string& name) {
+    requireNotEmpty("The name", name);
+    name_ = name;
+}
+
+void CourseUnit::changeCredits(int credits) {
+    requirePositive("The number of credits", credits);
+    credits_ = credits;
+}
+
+OutcomeUnitPtr CourseUnit::findOutcomeUnit(const std::string& name) const {
+    const auto found =
+        std::ranges::find_if(outcomeUnits_, [&name](const auto& outcomeUnit) {
+            return outcomeUnit->name() == name;
+        });
+    return found == outcomeUnits_.end() ? nullptr : *found;
+}
+
+std::vector<CourseUnitPartPtr> CourseUnit::listOwnParts() const {
+    std::vector<CourseUnitPartPtr> parts;
+    for (const auto& outcomeUnit : outcomeUnits_) {
+        std::ranges::copy(
+            outcomeUnit->learningOutcomes(),
+            std::back_inserter(parts)
+        );
+    }
+    std::ranges::copy(rubric_->ownDimensions(), std::back_inserter(parts));
+    std::ranges::copy(planning_->ownLessons(), std::back_inserter(parts));
+    std::ranges::copy(planning_->ownAssessments(), std::back_inserter(parts));
+    return parts;
+}
+
+std::vector<CourseUnitPartPtr> CourseUnit::listReusedParts() const {
+    std::vector<CourseUnitPartPtr> parts;
+    std::ranges::copy(reused_, std::back_inserter(parts));
+    std::ranges::copy(rubric_->reusedDimensions(), std::back_inserter(parts));
+    std::ranges::copy(planning_->reusedLessons(), std::back_inserter(parts));
+    std::ranges::copy(
+        planning_->reusedAssessments(),
+        std::back_inserter(parts)
+    );
+    return parts;
+}
+
+const std::string& CourseUnit::id() const {
+    return id_;
+}
+
+const std::string& CourseUnit::code() const {
+    return code_;
+}
+
+const std::string& CourseUnit::name() const {
+    return name_;
+}
+
+const std::string& CourseUnit::programmeName() const {
+    return programmeName_;
+}
+
+int CourseUnit::credits() const {
+    return credits_;
+}
+
+const std::vector<OutcomeUnitPtr>& CourseUnit::outcomeUnits() const {
+    return outcomeUnits_;
+}
+
+Rubric& CourseUnit::rubric() {
+    return *rubric_;
+}
+
+const Rubric& CourseUnit::rubric() const {
+    return *rubric_;
+}
+
+Planning& CourseUnit::planning() {
+    return *planning_;
+}
+
+const Planning& CourseUnit::planning() const {
+    return *planning_;
 }
 
 } // namespace icde::domain
