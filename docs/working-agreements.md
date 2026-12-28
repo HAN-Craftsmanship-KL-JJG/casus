@@ -48,8 +48,8 @@ Git flow needs the merge commits, so `main` and `develop` keep a shared history.
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-1. Set the version in `api/CMakeLists.txt`, `api/tests/rest/statusTest.cpp`,
-   `api/openapi.yaml`, `documentserver/CMakeLists.txt` and `web/package.json`.
+1. Set the version in `api/CMakeLists.txt`, `api/openapi.yaml`, `documentserver/CMakeLists.txt`
+   and `web/package.json`.
    Run `npm install` in `web/` to update `web/package-lock.json`.
    Merge the change to `develop` with a pull request.
 2. Open a pull request from `develop` to `main`.
