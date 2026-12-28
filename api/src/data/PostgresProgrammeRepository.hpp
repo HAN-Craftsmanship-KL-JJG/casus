@@ -12,7 +12,7 @@
 
 namespace icde::data {
 
-// The ProgrammeRepository that reads the table opleiding in PostgreSQL.
+// The ProgrammeRepository that reads the table programme in PostgreSQL.
 // A query blocks until PostgreSQL answers (design choice A3).
 class PostgresProgrammeRepository : public domain::ProgrammeRepository {
 public:

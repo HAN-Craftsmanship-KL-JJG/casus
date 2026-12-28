@@ -17,20 +17,20 @@ PostgresProgrammeRepository::PostgresProgrammeRepository(drogon::orm::DbClientPt
 
 std::optional<domain::Programme> PostgresProgrammeRepository::find(const std::string& name) const {
     const drogon::orm::Result rows =
-        database_->execSqlSync("SELECT naam FROM opleiding WHERE naam = $1", name);
+        database_->execSqlSync("SELECT name FROM programme WHERE name = $1", name);
     if (rows.empty()) {
         return std::nullopt;
     }
-    return domain::Programme{rows.at(0).at("naam").as<std::string>()};
+    return domain::Programme{rows.at(0).at("name").as<std::string>()};
 }
 
 std::vector<domain::Programme> PostgresProgrammeRepository::findAll() const {
     const drogon::orm::Result rows =
-        database_->execSqlSync("SELECT naam FROM opleiding ORDER BY naam");
+        database_->execSqlSync("SELECT name FROM programme ORDER BY name");
     std::vector<domain::Programme> programmes;
     programmes.reserve(rows.size());
     for (const auto& row : rows) {
-        programmes.emplace_back(row.at("naam").as<std::string>());
+        programmes.emplace_back(row.at("name").as<std::string>());
     }
     return programmes;
 }
