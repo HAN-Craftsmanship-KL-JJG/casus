@@ -111,7 +111,7 @@ The table shows that the domain model contains the data of each use case.
 | UC04 Manage lesson plan | BR2, BR11, BR13 | Lesson with criteria | Lesson, plans, contributes to |
 | UC05 Check consistency of course unit | BR1 to BR5 | Links and weeks | tests, contributes to, assesses, startWeek, deadlineWeek |
 | UC06 Generate document | BR12 | Template and content of the course unit | DocumentTemplate, CourseUnit with its parts |
-| UC07 Reuse shared part | BR6, BR7, BR13 | Shared part | CourseUnitPart, shared, reuses |
+| UC07 Reuse shared part | BR6, BR7, BR9, BR11, BR13, BR14 | Shared part | CourseUnitPart, shared, reuses |
 | UC08 View coverage overview | BR1, BR3, BR4 | The criteria, assessments and lessons per learning outcome | offers, consists of, groups, tests, contributes to, assesses |
 | UC09 Share course unit part | | Learning outcome or rubric | CourseUnitPart, shared |
 | UC10 Manage document template | BR12 | Template | DocumentTemplate |

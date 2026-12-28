@@ -18,7 +18,7 @@ If code breaks a rule, the build stops with an error.
 | `domain` | `api/src/domain/` | Domain classes, business rules, repository interfaces | Nothing |
 | `application` | `api/src/application/` | Handlers, one for each use case | `domain` |
 | `data` | `api/src/data/` | Repositories for PostgreSQL | `domain`, Drogon |
-| `rest` | `api/src/rest/` | REST endpoints | `application`, Drogon, JsonCpp |
+| `rest` | `api/src/rest/` | REST endpoints | `application`, `domain`, Drogon, JsonCpp |
 
 An arrow in this graph means "uses":
 
@@ -27,6 +27,7 @@ flowchart TD
     main[main.cpp] --> rest
     main --> data
     rest --> application
+    rest --> domain
     application --> domain
     data --> domain
     rest --> drogon[(Drogon)]

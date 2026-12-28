@@ -431,7 +431,7 @@ Choice: the class that contains the part.
 | Rubric | Dimension with the first criterion |
 | Planning | Lesson and Assessment |
 | OutcomeUnit | LearningOutcome |
-| Dimension | Criterion |
+| Dimension | Criterion with its levels |
 
 Consequences:
 

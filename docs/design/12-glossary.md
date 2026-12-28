@@ -50,8 +50,11 @@ The design and the code use one English name for each of them.
 | Abbreviation | Meaning |
 | --- | --- |
 | BR | Business rule |
+| CRUD | Create, read, update and delete |
 | DCD | Design class diagram |
+| GRASP | General Responsibility Assignment Software Patterns |
 | MVCC | Multi-Version Concurrency Control |
+| OER | Onderwijs- en examenregeling, the education and examination regulations |
 | PoEAA | Patterns of Enterprise Application Architecture |
 | SD | Sequence diagram |
 | SSD | System sequence diagram |
