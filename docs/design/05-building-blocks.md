@@ -301,12 +301,12 @@ The rules without an SD belong to CRUD use cases, see the
 | BR6 | CourseUnitPart.reuseIn keeps a reference, not a copy | reusePart |
 | BR7 | Only the CourseUnit that has the part in its own lists changes it | - |
 | BR8 | Programme.createCourseUnit with the first outcome unit, CourseUnit.removeOutcomeUnit, CourseUnitRepository.find | - |
-| BR9 | OutcomeUnit.addLearningOutcome, with CourseUnit for a unique number | - |
+| BR9 | OutcomeUnit.addLearningOutcome, with CourseUnit for a unique number, also in CourseUnit.reuse (K10) | - |
 | BR10 | Rubric.addDimension, Dimension.addCriterion, removeCriterion | - |
-| BR11 | Planning.addLesson, checkWeek, Rubric.findCriteria | addLesson, copyPart |
+| BR11 | Planning.addLesson, checkWeek, Rubric.findCriteria, Rubric.requireCriteria (K10) | addLesson, copyPart, reusePart |
 | BR12 | ManageDocumentTemplateHandler, with DocumentTemplateRepository.find | - |
 | BR13 | removePart, removeCriterion, removeCourseUnit, CourseUnitRepository.isReused | - |
-| BR14 | Planning.addAssessment, checkWeek, Rubric.findCriteria | addAssessment |
+| BR14 | Planning.addAssessment, checkWeek, Rubric.findCriteria, Rubric.requireCriteria (K10) | addAssessment |
 
 ### What the diagrams leave out
 

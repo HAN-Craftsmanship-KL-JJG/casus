@@ -512,11 +512,44 @@ Choice: split CourseUnit by task, with the behaviour next to the data.
 
 Rubric and Planning are Pure Fabrication: the domain model does not have them.
 Their names do come from the case: the rubric of a course unit and the assessment plan.
-CourseUnit now has 10 operations, Rubric 8 and Planning 10.
+CourseUnit now has 10 operations, Rubric 9 and Planning 10.
 
 Consequence: the domain model has one association reuses to CourseUnitPart.
 The design splits it into a list per kind, in the class that manages that kind.
 CourseUnitPart.reuseIn chooses the list, so the handler does not test the kind (K6).
+
+### K10 A reference follows the rules of the course unit
+
+Problem: a reused part comes from another course unit.
+Its number, weeks or criteria can break a rule of the course unit that reuses it.
+
+Alternatives:
+
+- Allow the reference, and report the problem in UC05.
+  Then UC05 needs new consistency rules for something that ICDE can prevent.
+- Allow the reference without a message.
+  Then the number of a learning outcome no longer points to one learning outcome.
+
+Choice: refuse the reference, with a message that names the problem (UC07, 4B).
+The class with the data checks it, when `reuseIn` adds the part (S1).
+
+| Part | Check | Class |
+| --- | --- | --- |
+| LearningOutcome | The number is free (BR9) | CourseUnit |
+| Dimension | The codes of its criteria are free, because a lesson finds a criterion by its code | Rubric |
+| Lesson, Assessment | The weeks are within the duration (BR11, BR14) | Planning |
+| Lesson, Assessment | The course unit has all its criteria, own or reused (BR11, BR14) | Rubric |
+
+Rubric.requireCriteria compares the criteria themselves and not their codes, because two course
+units can use the same code.
+
+Consequences:
+
+- A developer first reuses the dimension, and then the lesson or assessment that uses its criteria.
+  A copy has no criteria, so it does not need the dimension (K6).
+- ICDE checks at the moment of reuse.
+  A reference shows each later change of the original (BR6), and such a change can still break a
+  rule.
 
 ## Choices for the sequence diagrams
 

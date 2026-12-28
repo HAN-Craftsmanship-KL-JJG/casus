@@ -21,6 +21,8 @@ end
 activate icde
 alt original removed
   icde --> developer : message: the part no longer exists (4A)
+else part breaks a rule
+  icde --> developer : message: which problem (4B, 3A2A)
 else
   icde --> developer : part included
 end

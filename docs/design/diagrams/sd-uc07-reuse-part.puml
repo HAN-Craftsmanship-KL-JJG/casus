@@ -11,6 +11,7 @@ participant ":ReusePart\nHandler" as handler
 participant "courseUnits :\nCourseUnitRepository" as courseUnits
 participant "courseUnit : CourseUnit" as courseUnit
 participant "part :\nCourseUnitPart" as part
+participant "rubric : Rubric" as rubric
 participant "planning :\nPlanning" as planning
 
 developer -> handler : reusePart(courseUnitCode, partId)
@@ -32,11 +33,18 @@ else
     to Planning, a Dimension to Rubric,
     a LearningOutcome to CourseUnit.
   end note
+  part -> courseUnit : rubric = getRubric()
+  activate courseUnit
+  deactivate courseUnit
+  part -> rubric : requireCriteria(criteria)
+  activate rubric
+  deactivate rubric
   part -> courseUnit : planning = getPlanning()
   activate courseUnit
   deactivate courseUnit
   part -> planning : reuse(part)
   activate planning
+  planning -> planning : checkWeek(week)
   planning -> planning : reusedLessons.add(part)
   deactivate planning
   deactivate part
@@ -45,6 +53,12 @@ else
   deactivate courseUnits
 end
 deactivate handler
+note over part, rubric
+  4B: requireCriteria and checkWeek
+  throw an InvalidInputException when
+  the part breaks a rule [BR11, BR14].
+  Then the handler saves nothing.
+end note
 note over planning
   planning keeps a reference,
   not a copy [BR6].
