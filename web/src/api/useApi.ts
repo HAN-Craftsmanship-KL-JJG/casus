@@ -1,6 +1,6 @@
 // Pattern: uses Gateway.
 // Loads data when a component appears, and again on reload.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { type ApiCall, call } from "./call";
 
@@ -12,14 +12,22 @@ export type State<T> =
 export function useApi<T>(load: () => ApiCall<T>) {
   const [state, setState] = useState<State<T>>({ kind: "loading" });
 
-  useEffect(() => {
-    void fetchState(load).then(setState);
-  }, [load]);
+  const latestCallRef = useRef(0);
 
   // Call this after a change. It also brings in the changes of other users.
   const reload = useCallback(async () => {
-    setState(await fetchState(load));
+    latestCallRef.current += 1;
+    const thisCall = latestCallRef.current;
+    const newState = await fetchState(load);
+    // A slow answer can come after the answer of a later call. It is out of date then.
+    if (thisCall === latestCallRef.current) {
+      setState(newState);
+    }
   }, [load]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   return { state, reload };
 }
