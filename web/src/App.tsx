@@ -5,6 +5,7 @@ import { NavLink, Route, Routes } from "react-router";
 
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
+import { DarkModeButton } from "./components/DarkModeButton";
 import { LanguageChoice } from "./components/LanguageChoice";
 import { PageHeading } from "./components/PageHeading";
 import { StatusMessage } from "./components/StatusMessage";
@@ -38,8 +39,11 @@ export function App() {
           <NavLink to="/coverage">{t("Coverage")}</NavLink>
           <NavLink to="/document-templates">{t("Document templates")}</NavLink>
         </nav>
+        <div className="settings">
+          <LanguageChoice />
+          <DarkModeButton />
+        </div>
         <Login />
-        <LanguageChoice />
       </header>
       <main id="main" tabIndex={-1}>
         <Routes>
