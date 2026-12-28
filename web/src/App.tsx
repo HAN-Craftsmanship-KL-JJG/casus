@@ -6,6 +6,7 @@ import { NavLink, Route, Routes } from "react-router";
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
 import { LanguageChoice } from "./components/LanguageChoice";
+import { PageHeading } from "./components/PageHeading";
 import { ViewCoveragePage } from "./pages/ViewCoveragePage";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
 import { CourseUnitPage } from "./pages/CourseUnitPage";
@@ -42,7 +43,7 @@ export function App() {
           <Route path="/course-units/:code/:tab?" element={<CourseUnitPage />} />
           <Route path="/coverage" element={<ViewCoveragePage />} />
           <Route path="/document-templates" element={<DocumentTemplatesPage />} />
-          <Route path="*" element={<p>{t("This page does not exist.")}</p>} />
+          <Route path="*" element={<PageHeading>{t("This page does not exist.")}</PageHeading>} />
         </Routes>
       </main>
       <Version />

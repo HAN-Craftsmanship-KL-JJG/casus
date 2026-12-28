@@ -11,6 +11,7 @@ import { Select, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
 import { type DocumentKind, documentKinds, toOptions } from "../components/kinds";
 import { Loaded } from "../components/Loaded";
+import { PageHeading } from "../components/PageHeading";
 import { Table } from "../components/Table";
 
 const loadTemplates = () => api.GET("/api/document-templates");
@@ -21,7 +22,7 @@ export function DocumentTemplatesPage() {
 
   return (
     <>
-      <h1>{t("Document templates")}</h1>
+      <PageHeading>{t("Document templates")}</PageHeading>
       <Loaded state={state}>
         {(templates) => (
           <Table

@@ -11,6 +11,7 @@ import { useApi } from "../api/useApi";
 import { ActionButton } from "../components/ActionButton";
 import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
+import { PageHeading } from "../components/PageHeading";
 import type { Text } from "../language/i18n";
 import { AssessmentsTab } from "../tabs/AssessmentsTab";
 import { CheckConsistencyTab } from "../tabs/CheckConsistencyTab";
@@ -44,29 +45,33 @@ export function CourseUnitPage() {
   const active = tabs.find(({ path }) => path === tab) ?? tabs[0];
 
   return (
-    <Loaded state={state}>
-      {(courseUnit) => (
-        <>
-          <CourseUnitHeading courseUnit={courseUnit} reload={reload} />
-          <nav className="tabs">
-            {tabs.map(({ path, title }) => (
-              <NavLink
-                key={path}
-                to={`/course-units/${encodeURIComponent(code)}/${path}`}
-                className={path === active.path ? "active" : ""}
-              >
-                {t(title)}
-              </NavLink>
-            ))}
-          </nav>
-          <active.Tab courseUnit={courseUnit} reload={reload} />
-        </>
-      )}
-    </Loaded>
+    <>
+      {/* Without a course unit there is no other heading, for example for an unknown code. */}
+      {state.kind === "failed" && <PageHeading>{code}</PageHeading>}
+      <Loaded state={state}>
+        {(courseUnit) => (
+          <>
+            <CourseUnitHeading courseUnit={courseUnit} reload={reload} tabTitle={t(active.title)} />
+            <nav className="tabs">
+              {tabs.map(({ path, title }) => (
+                <NavLink
+                  key={path}
+                  to={`/course-units/${encodeURIComponent(code)}/${path}`}
+                  className={path === active.path ? "active" : ""}
+                >
+                  {t(title)}
+                </NavLink>
+              ))}
+            </nav>
+            <active.Tab courseUnit={courseUnit} reload={reload} />
+          </>
+        )}
+      </Loaded>
+    </>
   );
 }
 
-function CourseUnitHeading({ courseUnit, reload }: TabProps) {
+function CourseUnitHeading({ courseUnit, reload, tabTitle }: TabProps & { tabTitle: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = { path: { code: courseUnit.code } };
@@ -79,7 +84,7 @@ function CourseUnitHeading({ courseUnit, reload }: TabProps) {
   return (
     <>
       <div className="heading">
-        <h1>{courseUnit.code}</h1>
+        <PageHeading part={tabTitle}>{courseUnit.code}</PageHeading>
         <ActionButton
           confirm={t("Remove {{code}} with all its parts?", { code: courseUnit.code })}
           send={() => api.DELETE("/api/course-units/{code}", { params })}
