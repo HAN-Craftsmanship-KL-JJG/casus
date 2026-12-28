@@ -1,6 +1,7 @@
 # Builds the document server with Clang, CMake and vcpkg.
 # The stage build compiles the program and runs the unit tests.
 # The stage lint runs clang-tidy, see .github/workflows/image.yml.
+# The stage tests runs all tests and measures the coverage, see .github/workflows/ci.yml.
 # Keep this file in step with api/Dockerfile.
 
 # The tools and the libraries, shared by the stages build and lint.
@@ -55,6 +56,52 @@ RUN --mount=type=cache,id=documentserver-build,target=/src/build \
     && cmake --build --preset release \
     && ctest --preset release \
     && cp build/icde-documentserver /usr/local/bin/
+
+
+# The program and its tests again, compiled to record which lines run.
+# compiler-rt is the library of Clang that records them.
+FROM deps AS coverage
+
+RUN apk add --no-cache compiler-rt
+
+COPY CMakeLists.txt CMakePresets.json ./
+COPY src ./src
+COPY tests ./tests
+
+RUN cmake --preset coverage -DVCPKG_INSTALLED_DIR=/opt/vcpkg_installed \
+    && cmake --build --preset coverage \
+    && cd build-coverage \
+    && cp icde-documentserver icde_tests /usr/local/bin/
+
+
+# Runs all tests, and writes a report with the coverage to /report.
+# The job tests in .github/workflows/ci.yml runs this stage as a container.
+FROM alpine:3.25 AS tests
+
+RUN apk add --no-cache libstdc++ llvm
+
+COPY --from=coverage /usr/local/bin/ /usr/local/bin/
+# At the same path as in the stage coverage, so the report can show the source.
+COPY src /src/src
+
+# Each program writes a file of its own with the lines that ran.
+ENV LLVM_PROFILE_FILE=/tmp/profiles/%p.profraw
+
+COPY --chmod=755 <<'EOF' /usr/local/bin/run-tests
+#!/bin/sh
+set -eo pipefail
+icde_tests | tee /report/unit-tests.txt
+cd /usr/local/bin
+llvm-profdata merge /tmp/profiles -o /tmp/all.profdata
+# Compares the recorded lines with those in src/, so without the tests and the libraries.
+set -- icde_tests -object icde-documentserver -instr-profile=/tmp/all.profdata
+llvm-cov report "$@" -show-region-summary=false -show-branch-summary=false /src/src \
+    > /report/coverage.txt
+llvm-cov show "$@" -format=html -output-dir=/report/html /src/src
+EOF
+
+USER 65534:65534
+CMD ["run-tests"]
 
 
 # clang-tidy on the files in LINT_FILES, or on every file when it is "all".
