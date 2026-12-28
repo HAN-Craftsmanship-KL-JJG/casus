@@ -598,7 +598,7 @@ Choice: an operation to add one criterion, and an operation to remove one.
 - The handler returns the violations of the part, as when adding.
   Removing the last criterion of a lesson is possible, and gives a violation of BR2.
 
-### K13 The domain checks the length of a code and a name
+### K13 The domain checks the maximum of a text and a number
 
 Problem: the database allows at most 50 characters for a code and 255 for a name.
 A longer text gives status 500, without a message that helps the user.
@@ -611,6 +611,10 @@ A text that is too long gives an InvalidInputException, so status 422 with a mes
 
 The check counts characters and not bytes, as PostgreSQL does.
 In UTF-8, a letter such as é takes two bytes.
+
+The largest number is 999999, because the columns for a weight and a score hold no more.
+This maximum also applies to other numbers.
+Without it, a document per week for a course unit of a billion weeks keeps the server busy.
 
 Consequence: the maximum is in the domain and in the database.
 A change of one needs a change of the other.
