@@ -25,6 +25,7 @@ learningOutcomes : List<LearningOutcome>) : Dimension
   + findPart(partId : UUID) : CourseUnitPart
   + findDimension(name : String) : Dimension
   + findCriteria(codes : List<String>) : List<Criterion>
+  + requireCriteria(criteria : List<Criterion>) : void
   + getCriteria() : List<Criterion>
 }
 

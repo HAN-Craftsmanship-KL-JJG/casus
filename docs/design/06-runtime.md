@@ -77,6 +77,8 @@ CourseUnitRepository finds only shared parts.
 If the original has been removed, 4A follows.
 The part itself chooses the list it goes into (`reuseIn`), and that list holds a reference, not a
 copy (BR6).
+Before that, the course unit checks that the part follows its rules (4B, K10).
+The diagram shows a lesson.
 
 ![SD reusePart](diagrams/sd-uc07-reuse-part.svg)
 

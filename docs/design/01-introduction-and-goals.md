@@ -252,7 +252,7 @@ Exceptional flows:
   - Course developer: wants to use an existing part instead of writing it again.
   - Programme coordinator: wants improvements to a shared part to reach each course unit that
     reuses it.
-- Cross references: BR6, BR7, BR13, UC09 makes a part shared.
+- Cross references: BR6, BR7, BR9, BR11, BR13, BR14, UC09 makes a part shared.
 - Brief description: The developer includes a shared part in their own course unit, as a reference
   or as a copy.
   Only a lesson or assessment can be copied.
@@ -286,6 +286,9 @@ Exceptional flows:
 - 4A. [The original has been removed since step 2]
   - 4A1. The system reports that the part no longer exists.
   - 4A2. Go to step 2.
+- 4B. [The part breaks a validation rule of the own course unit]
+  - 4B1. The system reports the problem and includes no reference [BR9, BR11, BR14].
+  - 4B2. Go to step 2.
 
 ### UC08 View coverage overview
 
