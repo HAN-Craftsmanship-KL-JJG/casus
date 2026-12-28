@@ -1,17 +1,27 @@
-/* The look of ICDE, slightly brutalist: thick borders, square corners, heavy headings.
+/* The look of ICDE: simple, with the standard elements and the font of the device.
+   Colour has a meaning: blue is a link or the main button, red removes something.
    Most rules style plain HTML elements, so the components need few classes. */
 
 :root {
   /* The browser follows the setting of the device. DarkModeButton can overrule it. */
   color-scheme: light dark;
 
-  --background: light-dark(#ffffff, #111111);
-  --text: light-dark(#111111, #f2f2f2);
-  --muted: light-dark(#595959, #a6a6a6);
-  --accent: light-dark(#a3123f, #ff8fae);
-  --warning: light-dark(#ffe45c, #5c4a00);
+  --background: light-dark(#ffffff, #1c1c1e);
+  --text: light-dark(#1d1d1f, #f2f2f2);
+  --muted: light-dark(#5f5f64, #a6a6ab);
+  --line: light-dark(#d9d9de, #3f3f44);
+  /* Darker than --line, because a user has to see where a field is (WCAG 1.4.11). */
+  --field-line: light-dark(#85858b, #7c7c83);
+  --selected: light-dark(#ececf0, #34343a);
+  --hover: light-dark(#f6f6f8, #242428);
+  --accent: light-dark(#0b57d0, #8ab4f8);
+  --danger: light-dark(#b3261e, #ff8a80);
+  --warning: light-dark(#fff1c2, #4a3b00);
 
-  --border: 2px solid var(--text);
+  --border: 1px solid var(--line);
+  --radius: 8px;
+
+  accent-color: var(--accent);
 }
 
 * {
@@ -74,18 +84,17 @@ h3 {
   /* Some German words are wider than the screen of a phone. */
   hyphens: auto;
   overflow-wrap: break-word;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.25;
 }
 
 h1 {
-  font-size: 36px;
+  font-size: 28px;
   margin-bottom: 16px;
 }
 
 h2 {
-  font-size: 20px;
-  margin: 32px 0 12px;
+  font-size: 18px;
 }
 
 h3 {
@@ -94,6 +103,10 @@ h3 {
 
 section {
   margin-bottom: 32px;
+}
+
+section section {
+  margin: 0 0 24px;
 }
 
 a {
@@ -110,28 +123,40 @@ nav a {
   /* Keeps the hidden text of a tab inside the tab. */
   position: relative;
   padding: 4px 10px;
+  border-radius: var(--radius);
   color: var(--text);
-  font-weight: 600;
   text-decoration: none;
 }
 
 nav a:hover {
-  text-decoration: underline;
+  background: var(--selected);
 }
 
 nav a.active {
-  background: var(--text);
-  color: var(--background);
+  background: var(--selected);
 }
 
 .tabs {
+  margin-bottom: 24px;
   border-bottom: var(--border);
+}
+
+/* A line below the open tab, and not a block like in the main menu. */
+.tabs a {
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+.tabs a.active {
+  border-bottom-color: var(--accent);
+  background: none;
+  color: var(--accent);
 }
 
 .count {
   margin-left: 6px;
   padding: 0 6px;
-  border: 2px solid;
+  border-radius: 10px;
   background: var(--warning);
   color: var(--text);
   font-size: 13px;
@@ -149,20 +174,31 @@ nav a.active {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  /* The same height with and without a button. */
+  min-height: 34px;
+  margin-bottom: 8px;
+}
+
+.heading > h1 {
+  margin: 0;
 }
 
 .summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
   margin: 0 0 24px;
 }
 
 /* The heading of the page shows the name, except while it is a field. */
 .summary > .name:not(:has(textarea)) {
   display: none;
+}
+
+.summary > .name {
+  flex: 1 1 320px;
 }
 
 dt {
@@ -177,6 +213,8 @@ dd {
 /* A table that is wider than the screen scrolls in its own box. */
 .table-box {
   overflow-x: auto;
+  border: var(--border);
+  border-radius: var(--radius);
 }
 
 table {
@@ -186,25 +224,37 @@ table {
 
 th,
 td {
-  padding: 8px 16px 8px 0;
-  border-bottom: 1px solid var(--muted);
+  padding: 8px 16px;
+  border-bottom: var(--border);
   text-align: left;
   vertical-align: baseline;
 }
 
 th {
-  border-bottom: var(--border);
+  color: var(--muted);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Helps the eye to stay on one row of a wide table. */
+tbody tr:hover {
+  background: var(--hover);
 }
 
 /* The buttons of a row are at the right edge, so they line up between the tables. */
 .has-actions :is(th, td):last-child {
-  padding-right: 0;
+  width: 1%;
+  vertical-align: middle;
+  white-space: nowrap;
   text-align: right;
 }
 
 .has-actions .actions {
+  flex-wrap: nowrap;
   justify-content: flex-end;
 }
 
@@ -220,9 +270,9 @@ button,
 input,
 select,
 textarea {
-  border: var(--border);
-  border-radius: 0;
-  padding: 6px 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
   background: var(--background);
   color: inherit;
   font: inherit;
@@ -231,52 +281,53 @@ textarea {
 button {
   /* Keeps the hidden text of a button inside a table that scrolls. */
   position: relative;
-  font-weight: 600;
-  cursor: pointer;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 12px;
 }
 
+button:hover {
+  background: var(--selected);
+}
+
+/* The one button to finish with. */
 .primary {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--background);
 }
 
-/* An action that cannot be undone. It stands out less than the other buttons, by its border,
-   and differs by its colour and icon. */
-button.danger {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  border-color: transparent;
-  color: var(--accent);
+.primary:hover {
+  background: var(--accent);
+  filter: brightness(1.1);
 }
 
-.danger .icon {
-  width: 16px;
-  height: 16px;
+/* An action that cannot be undone. */
+.danger {
+  color: var(--danger);
 }
 
-button:hover,
-button.danger:hover {
-  background: var(--text);
-  color: var(--background);
-}
-
-:focus-visible {
-  outline: 3px solid var(--accent);
-}
-
+/* Without a border, because the icons in the menu are less important than the page. */
 .icon-button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+}
+
+.icon-button:hover {
+  background: var(--selected);
 }
 
 /* The list lies over the icon and is invisible, so a click on the icon opens it. */
 .icon-select {
   position: relative;
-  border: var(--border);
 }
 
 .icon-select select {
@@ -284,16 +335,10 @@ button.danger:hover {
   inset: 0;
   width: 100%;
   opacity: 0;
-  cursor: pointer;
-}
-
-.icon-select:hover {
-  background: var(--text);
-  color: var(--background);
 }
 
 .icon-select:has(:focus-visible) {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
 }
 
 .icon {
@@ -304,6 +349,12 @@ button.danger:hover {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Next to a text, the icon has the size of the letters. */
+button:not(.icon-button) .icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* For a screen reader only. "display: none" would hide it there too. */
@@ -323,36 +374,31 @@ button.danger:hover {
   align-items: center;
 }
 
-.actions button {
+td .actions button {
   padding: 2px 8px;
   font-size: 14px;
 }
 
 .label {
+  margin: 0 0 4px;
   color: var(--muted);
   font-size: 14px;
 }
 
-/* Looks like plain text until the user points at it. */
 .editable {
   display: block;
   width: 100%;
-  min-width: 80px;
-  /* Undoes the padding and the border, so the text lines up with the heading. */
-  margin-left: -12px;
-  border-color: transparent;
-  background: transparent;
   resize: none;
+  /* The field grows with the text. */
   field-sizing: content;
+}
+
+input.editable {
+  width: 80px;
 }
 
 textarea.editable {
   min-width: 160px;
-}
-
-.editable:hover,
-.editable:focus {
-  border-color: var(--text);
 }
 
 details {
@@ -360,8 +406,8 @@ details {
 }
 
 summary {
-  font-weight: 600;
-  cursor: pointer;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 form {
@@ -370,9 +416,27 @@ form {
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   max-width: 560px;
-  margin-top: 12px;
-  padding: 20px;
+}
+
+dialog {
+  width: min(560px, 100% - 32px);
+  padding: 24px;
   border: var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+dialog h2 {
+  margin-top: 0;
+}
+
+dialog .actions {
+  justify-content: flex-end;
 }
 
 form p {
@@ -398,7 +462,7 @@ label.checkbox {
 }
 
 label.inline {
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 
 fieldset {
@@ -410,7 +474,7 @@ fieldset {
 .message {
   margin: 8px 0;
   padding: 10px 14px;
-  border: var(--border);
+  border-radius: var(--radius);
   background: var(--warning);
 }
 
@@ -458,12 +522,10 @@ fieldset {
   }
 
   h1 {
-    font-size: 28px;
+    font-size: 24px;
   }
 
   .heading {
-    flex-wrap: nowrap;
-    align-items: center;
     margin-bottom: 8px;
   }
 
@@ -476,25 +538,18 @@ fieldset {
     min-width: 0;
   }
 
-  /* The text of this button lines up with the edge, because it has no border. */
-  .heading > .danger {
-    margin-right: -12px;
-  }
-
-  /* The name on the first line, and the two numbers next to each other. */
   .summary {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 16px;
+    gap: 8px 32px;
     margin-bottom: 16px;
-  }
-
-  .summary > :first-child {
-    grid-column: 1 / -1;
   }
 
   /* Each row of a table becomes a card. Table.tsx gives the headings of the columns. */
   thead {
     display: none;
+  }
+
+  .table-box {
+    border: 0;
   }
 
   table,
@@ -507,6 +562,7 @@ fieldset {
     margin-bottom: 12px;
     padding: 8px 12px;
     border: var(--border);
+    border-radius: var(--radius);
   }
 
   td {
@@ -516,6 +572,7 @@ fieldset {
     align-items: baseline;
     padding: 4px 0;
     border: 0;
+    text-align: left;
   }
 
   td::before {
@@ -530,9 +587,19 @@ fieldset {
     justify-self: start;
   }
 
-  td > .editable {
+  .has-actions td:last-child {
+    width: auto;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .has-actions .actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  td > textarea.editable {
     justify-self: stretch;
-    padding-block: 4px;
   }
 
   td:empty {
@@ -547,17 +614,9 @@ fieldset {
     color: inherit;
   }
 
-  .actions button {
+  /* More space around the text, to hit the button with a finger. */
+  td .actions button {
     padding: 6px 12px;
-  }
-
-  .actions button.danger {
-    padding-inline: 4px;
-  }
-
-  /* Lines the icon up with the other values, because this button has no border. */
-  .actions button.danger:first-child {
-    margin-left: -6px;
   }
 
   td:nth-child(1)::before {
