@@ -3,7 +3,7 @@
 How the team handles commits, branches, issues, pull requests and updates.
 ## C++ code conventions
 
-1. Name each file after its class, as in the course examples: Opleiding.hpp, Opleiding.cpp, OpleidingTest.cpp.
+1. Name each file after its class, as in the course examples: Programme.hpp, Programme.cpp, ProgrammeTest.cpp.
 Rename the existing files.
 
 2. One .hpp and one .cpp file per class. An interface has only a .hpp file.
@@ -22,7 +22,7 @@ When a pull request is created with a small update which everyone already saw, i
 ## Commit messages
 
 Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`.
-Example: `docs(domeinmodel): add Toetsmoment`.
+Example: `docs(domain-model): add Assessment`.
 Allowed types: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`, `chore`,
 `style`, `revert`.
 Link an issue in the footer with `Fixes #123` or `Refs #123`.

@@ -46,7 +46,7 @@ paths:
     get:
       operationId: geefOpleidingen
       summary: All opleidingen.
-      description: Calls OpvragenDekkingHandler.geefOpleidingen.
+      description: Calls ViewCoverageHandler.getProgrammes.
       tags: [Opvragen dekking]
       responses:
         "200":

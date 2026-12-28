@@ -35,7 +35,7 @@ At every request, Caddy adds these headers:
 | `X-Auth-Request-Groups` | The groups in Pocket ID, separated by commas |
 
 Use `X-Auth-Request-User` as the key of a user in the database, because it never changes.
-Only the function `gebruiker` in `api/src/main.cpp` reads the headers.
+Only the function `user` in `api/src/main.cpp` reads the headers.
 `GET /api/gebruiker` returns them as JSON, and the React app shows the name.
 When a use case needs the user, the `rest` layer passes the ID as a plain value to the handler.
 
