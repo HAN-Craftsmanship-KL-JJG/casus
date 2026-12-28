@@ -155,6 +155,33 @@ TEST(CourseUnitTest, KeepsTheNumbersOfReusedLearningOutcomesUnique) {
     EXPECT_EQ(courseUnit->findOwnLearningOutcome("A-LO"), nullptr);
 }
 
+TEST(CourseUnitTest, RefusesToReuseALearningOutcomeWithAUsedNumber) {
+    const auto courseUnit = makeExampleCourseUnit("B");
+
+    EXPECT_THROW(
+        makeExampleCourseUnit("A")->findPart("A-LO")->reuseIn(*courseUnit),
+        InvalidInputException
+    );
+    EXPECT_EQ(courseUnit->getLearningOutcomes().size(), 1);
+}
+
+// The example lesson is in week 2, and the assessment ends in week 5.
+TEST(CourseUnitTest, RefusesToReuseAPartOutsideTheDuration) {
+    const auto origin = makeExampleCourseUnit("A");
+    const auto courseUnit = makeEmptyCourseUnit("B", 1);
+    origin->findPart("A-DIM")->reuseIn(*courseUnit);
+
+    EXPECT_THROW(
+        origin->findPart("A-LESSON")->reuseIn(*courseUnit),
+        InvalidInputException
+    );
+    EXPECT_THROW(
+        origin->findPart("A-ASSESSMENT")->reuseIn(*courseUnit),
+        InvalidInputException
+    );
+    EXPECT_EQ(courseUnit->listReusedParts().size(), 1);
+}
+
 TEST(CourseUnitTest, ChangesTheNumberOfALearningOutcomeToAFreeOne) {
     const auto courseUnit = makeExampleCourseUnit("A");
     (void)courseUnit->addLearningOutcome("Software Design", 2, "Build");

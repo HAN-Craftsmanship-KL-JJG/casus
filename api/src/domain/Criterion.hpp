@@ -34,6 +34,10 @@ public:
 
     [[nodiscard]] bool tests(const LearningOutcome& learningOutcome) const;
 
+    // Compares the id, as CourseUnitPart does (Identity Field).
+    // Two course units can use the same code for another criterion.
+    [[nodiscard]] bool isSameAs(const Criterion& other) const;
+
     // Change one field, with the same rules as for a new criterion.
     // There is no operation for the code: the API finds a criterion by
     // its code.

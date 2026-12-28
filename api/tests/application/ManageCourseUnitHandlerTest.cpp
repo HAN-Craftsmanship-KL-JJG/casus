@@ -133,6 +133,8 @@ TEST_F(
     ManageCourseUnitHandlerTest,
     DeletesACourseUnitOnlyWhenNobodyReusesItsParts
 ) {
+    // The lesson needs the criterion of the dimension (K10).
+    courseUnits.findSharedPart("A-DIM")->reuseIn(*courseUnits.find("B"));
     const auto lesson = courseUnits.findSharedPart("A-LESSON");
     lesson->reuseIn(*courseUnits.find("B"));
 
@@ -207,6 +209,8 @@ TEST_F(ManageCourseUnitHandlerTest, RemovesAPart) {
 }
 
 TEST_F(ManageCourseUnitHandlerTest, KeepsAPartThatAnotherCourseUnitReuses) {
+    // The lesson needs the criterion of the dimension (K10).
+    courseUnits.findSharedPart("A-DIM")->reuseIn(*courseUnits.find("B"));
     courseUnits.findSharedPart("A-LESSON")->reuseIn(*courseUnits.find("B"));
 
     // The course unit of origin cannot remove it (BR13), and the other

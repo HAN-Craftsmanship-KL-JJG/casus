@@ -45,6 +45,8 @@ void ReusePartHandler::reusePart(
     }
     // The part chooses the list it belongs in, so there is no if per kind
     // here (Polymorphism).
+    // It throws when the part breaks a rule of the course unit, and then
+    // nothing is saved (flow 4B, K10).
     part->reuseIn(*courseUnit);
     courseUnits_->save(*courseUnit);
 }

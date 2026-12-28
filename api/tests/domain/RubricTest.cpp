@@ -107,6 +107,27 @@ TEST_F(RubricTest, KeepsTheCodesOfReusedCriteriaUnique) {
     EXPECT_EQ(other->rubric().findDimension("Design"), nullptr);
 }
 
+TEST_F(RubricTest, RefusesToReuseADimensionWithAUsedCriterionCode) {
+    const auto other = icde::tests::makeExampleCourseUnit("B");
+
+    EXPECT_THROW(design->reuseIn(*other), InvalidInputException);
+    EXPECT_TRUE(other->rubric().reusedDimensions().empty());
+}
+
+// Both course units have a criterion C1, but it is not the same one.
+TEST_F(RubricTest, RequiresTheCriterionItselfAndNotItsCode) {
+    const auto other = icde::tests::makeExampleCourseUnit("B");
+    const auto loadedAgain = icde::tests::makeExampleCourseUnit("A");
+
+    EXPECT_THROW(
+        other->rubric().requireCriteria(courseUnit->rubric().getCriteria()),
+        InvalidInputException
+    );
+    EXPECT_NO_THROW(courseUnit->rubric().requireCriteria(
+        loadedAgain->rubric().getCriteria()
+    ));
+}
+
 TEST_F(RubricTest, RefusesACriterionThatIsNotComplete) {
     EXPECT_THROW(
         addCriterion(*courseUnit, "", {{4, "Enough"}}, {1}),
