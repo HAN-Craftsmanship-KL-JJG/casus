@@ -18,8 +18,9 @@ std::shared_ptr<CourseUnitPart> Assessment::copyTo(Planning& /*planning*/) {
 void Assessment::reuseIn(CourseUnit& /*courseUnit*/) {}
 
 bool Assessment::assesses(const Criterion& criterion) const {
-    return std::ranges::any_of(criteria_,
-                               [&criterion](const auto& item) { return item.get() == &criterion; });
+    return std::ranges::any_of(criteria_, [&criterion](const auto& item) {
+        return item.get() == &criterion;
+    });
 }
 
 bool Assessment::includes(int week) const {

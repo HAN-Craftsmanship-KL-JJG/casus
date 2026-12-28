@@ -7,7 +7,9 @@
 
 namespace icde::rest {
 
-ViewCoverageController::ViewCoverageController(const application::ViewCoverageHandler& handler)
+ViewCoverageController::ViewCoverageController(
+    const application::ViewCoverageHandler& handler
+)
     : handler_(&handler) {}
 
 Json::Value ViewCoverageController::getProgrammes() const {

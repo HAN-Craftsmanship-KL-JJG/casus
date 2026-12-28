@@ -12,7 +12,9 @@ class CourseUnit;
 
 class AssessmentLoadRule : public ConsistencyRule {
 public:
-    [[nodiscard]] std::vector<Violation> check(const CourseUnit& courseUnit) const override;
+    [[nodiscard]] std::vector<Violation> check(
+        const CourseUnit& courseUnit
+    ) const override;
 
 private:
     int maximum_{3};

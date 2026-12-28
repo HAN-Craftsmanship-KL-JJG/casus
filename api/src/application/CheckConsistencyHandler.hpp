@@ -12,9 +12,14 @@ namespace icde::application {
 
 class CheckConsistencyHandler {
 public:
-    explicit CheckConsistencyHandler(domain::CourseUnitRepository& courseUnits,
-                                     std::vector<const domain::ConsistencyRule*> rules);
-    [[nodiscard]] std::vector<domain::Violation> check(const std::string& courseUnitCode) const;
+    explicit CheckConsistencyHandler(
+        domain::CourseUnitRepository& courseUnits,
+        std::vector<const domain::ConsistencyRule*> rules
+    );
+
+    [[nodiscard]] std::vector<domain::Violation> check(
+        const std::string& courseUnitCode
+    ) const;
 
 private:
     domain::CourseUnitRepository* courseUnits_;

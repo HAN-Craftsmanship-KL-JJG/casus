@@ -17,10 +17,17 @@ class CourseUnit;
 class Dimension : public CourseUnitPart {
 public:
     void reuseIn(CourseUnit& courseUnit) override;
-    [[nodiscard]] std::shared_ptr<Criterion>
-    addCriterion(const std::string& code, const std::string& name, int weight, int minimumScore,
-                 const std::string& explanation, const std::map<int, std::string>& levels,
-                 const std::vector<std::shared_ptr<LearningOutcome>>& learningOutcomes);
+
+    [[nodiscard]] std::shared_ptr<Criterion> addCriterion(
+        const std::string& code,
+        const std::string& name,
+        int weight,
+        int minimumScore,
+        const std::string& explanation,
+        const std::map<int, std::string>& levels,
+        const std::vector<std::shared_ptr<LearningOutcome>>& learningOutcomes
+    );
+
     void removeCriterion(const std::string& code);
 
 private:

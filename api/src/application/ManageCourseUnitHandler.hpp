@@ -10,16 +10,44 @@ namespace icde::application {
 
 class ManageCourseUnitHandler {
 public:
-    explicit ManageCourseUnitHandler(domain::ProgrammeRepository& programmes,
-                                     domain::CourseUnitRepository& courseUnits);
-    void createCourseUnit(const std::string& programmeName, const std::string& code,
-                          const std::string& name, int credits, int numberOfWeeks,
-                          const std::string& outcomeUnitName, int outcomeUnitCredits);
-    void addOutcomeUnit(const std::string& courseUnitCode, const std::string& name, int credits);
-    void addLearningOutcome(const std::string& courseUnitCode, const std::string& outcomeUnitName,
-                            int number, const std::string& description);
-    void removePart(const std::string& courseUnitCode, const std::string& partId);
-    void removeOutcomeUnit(const std::string& courseUnitCode, const std::string& outcomeUnitName);
+    explicit ManageCourseUnitHandler(
+        domain::ProgrammeRepository& programmes,
+        domain::CourseUnitRepository& courseUnits
+    );
+
+    void createCourseUnit(
+        const std::string& programmeName,
+        const std::string& code,
+        const std::string& name,
+        int credits,
+        int numberOfWeeks,
+        const std::string& outcomeUnitName,
+        int outcomeUnitCredits
+    );
+
+    void addOutcomeUnit(
+        const std::string& courseUnitCode,
+        const std::string& name,
+        int credits
+    );
+
+    void addLearningOutcome(
+        const std::string& courseUnitCode,
+        const std::string& outcomeUnitName,
+        int number,
+        const std::string& description
+    );
+
+    void removePart(
+        const std::string& courseUnitCode,
+        const std::string& partId
+    );
+
+    void removeOutcomeUnit(
+        const std::string& courseUnitCode,
+        const std::string& outcomeUnitName
+    );
+
     void removeCourseUnit(const std::string& courseUnitCode);
 
 private:

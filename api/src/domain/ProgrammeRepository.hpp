@@ -22,7 +22,9 @@ public:
     virtual ~ProgrammeRepository() = default;
 
     // Empty when no programme has this name.
-    [[nodiscard]] virtual std::optional<Programme> find(const std::string& name) const = 0;
+    [[nodiscard]] virtual std::optional<Programme> find(
+        const std::string& name
+    ) const = 0;
 
     // All programmes, sorted by name.
     [[nodiscard]] virtual std::vector<Programme> findAll() const = 0;

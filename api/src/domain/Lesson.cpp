@@ -22,8 +22,9 @@ bool Lesson::hasCriteria() const {
 }
 
 bool Lesson::covers(const Criterion& criterion) const {
-    return std::ranges::any_of(criteria_,
-                               [&criterion](const auto& item) { return item.get() == &criterion; });
+    return std::ranges::any_of(criteria_, [&criterion](const auto& item) {
+        return item.get() == &criterion;
+    });
 }
 
 } // namespace icde::domain

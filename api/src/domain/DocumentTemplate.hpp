@@ -12,10 +12,15 @@ class CourseUnit;
 
 class DocumentTemplate {
 public:
-    [[nodiscard]] std::vector<std::string>
-    findMissingData(const CourseUnit& courseUnit, const std::vector<std::string>& parts) const;
-    [[nodiscard]] std::string createContent(const CourseUnit& courseUnit,
-                                            const std::vector<std::string>& parts) const;
+    [[nodiscard]] std::vector<std::string> findMissingData(
+        const CourseUnit& courseUnit,
+        const std::vector<std::string>& parts
+    ) const;
+
+    [[nodiscard]] std::string createContent(
+        const CourseUnit& courseUnit,
+        const std::vector<std::string>& parts
+    ) const;
 
 private:
     std::string name_;

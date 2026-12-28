@@ -10,7 +10,9 @@ class CourseUnit;
 class CourseUnitPart {
 public:
     virtual ~CourseUnitPart() = default;
+
     void share();
+
     virtual void reuseIn(CourseUnit& courseUnit) = 0;
 
 private:

@@ -14,10 +14,18 @@ class CourseUnit;
 class Programme {
 public:
     explicit Programme(std::string name);
+
     [[nodiscard]] const std::string& name() const;
-    [[nodiscard]] std::shared_ptr<CourseUnit>
-    createCourseUnit(const std::string& code, const std::string& name, int credits,
-                     int numberOfWeeks, const std::string& outcomeUnitName, int outcomeUnitCredits);
+
+    [[nodiscard]] std::shared_ptr<CourseUnit> createCourseUnit(
+        const std::string& code,
+        const std::string& name,
+        int credits,
+        int numberOfWeeks,
+        const std::string& outcomeUnitName,
+        int outcomeUnitCredits
+    );
+
     [[nodiscard]] std::vector<Coverage> determineCoverage() const;
 
 private:

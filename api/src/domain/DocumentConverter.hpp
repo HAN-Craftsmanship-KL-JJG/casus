@@ -12,8 +12,12 @@ namespace icde::domain {
 class DocumentConverter {
 public:
     virtual ~DocumentConverter() = default;
-    [[nodiscard]] virtual std::vector<std::byte>
-    convert(const std::string& content, const std::string& layout, FileType fileType) const = 0;
+
+    [[nodiscard]] virtual std::vector<std::byte> convert(
+        const std::string& content,
+        const std::string& layout,
+        FileType fileType
+    ) const = 0;
 };
 
 } // namespace icde::domain

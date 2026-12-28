@@ -16,9 +16,14 @@ class Planning;
 
 class Lesson : public CourseUnitPart, public Copyable {
 public:
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> copyTo(Planning& planning) override;
+    [[nodiscard]] std::shared_ptr<CourseUnitPart> copyTo(
+        Planning& planning
+    ) override;
+
     void reuseIn(CourseUnit& courseUnit) override;
+
     [[nodiscard]] bool hasCriteria() const;
+
     [[nodiscard]] bool covers(const Criterion& criterion) const;
 
 private:

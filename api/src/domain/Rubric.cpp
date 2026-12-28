@@ -15,20 +15,26 @@
 namespace icde::domain {
 
 // Unfinished instance operation from the class diagram.
-std::shared_ptr<Dimension>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-Rubric::addDimension(const std::string& /*name*/, const std::string& /*criterionCode*/,
-                     const std::string& /*criterionName*/, int /*weight*/, int /*minimumScore*/,
-                     const std::string& /*explanation*/,
-                     const std::map<int, std::string>& /*levels*/,
-                     const std::vector<std::shared_ptr<LearningOutcome>>& /*learningOutcomes*/) {
+std::shared_ptr<Dimension> Rubric::addDimension(
+    const std::string& /*name*/,
+    const std::string& /*criterionCode*/,
+    const std::string& /*criterionName*/,
+    int /*weight*/,
+    int /*minimumScore*/,
+    const std::string& /*explanation*/,
+    const std::map<int, std::string>& /*levels*/,
+    const std::vector<std::shared_ptr<LearningOutcome>>& /*learningOutcomes*/
+) {
     return {};
 }
 
 void Rubric::reuse(const std::shared_ptr<Dimension>& /*dimension*/) {}
 
 bool Rubric::remove(const CourseUnitPart& part) {
-    const auto match = [&part](const auto& item) { return item.get() == &part; };
+    const auto match = [&part](const auto& item) {
+        return item.get() == &part;
+    };
     std::size_t removed = 0;
     removed += std::erase_if(dimensions_, match);
     removed += std::erase_if(reused_, match);
@@ -36,19 +42,24 @@ bool Rubric::remove(const CourseUnitPart& part) {
 }
 
 bool Rubric::contains(const CourseUnitPart& part) const {
-    const auto match = [&part](const auto& item) { return item.get() == &part; };
-    return std::ranges::any_of(dimensions_, match) || std::ranges::any_of(reused_, match);
+    const auto match = [&part](const auto& item) {
+        return item.get() == &part;
+    };
+    return std::ranges::any_of(dimensions_, match) ||
+           std::ranges::any_of(reused_, match);
 }
 
 // Unfinished instance operation from the class diagram.
+std::shared_ptr<CourseUnitPart>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<CourseUnitPart> Rubric::findPart(const std::string& /*partId*/) const {
+Rubric::findPart(const std::string& /*partId*/) const {
     return {};
 }
 
 // Unfinished instance operation from the class diagram.
+std::shared_ptr<Dimension>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<Dimension> Rubric::findDimension(const std::string& /*name*/) const {
+Rubric::findDimension(const std::string& /*name*/) const {
     return {};
 }
 

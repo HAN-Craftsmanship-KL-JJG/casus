@@ -11,8 +11,10 @@ class LearningOutcome;
 
 class OutcomeUnit {
 public:
-    [[nodiscard]] std::shared_ptr<LearningOutcome>
-    addLearningOutcome(int number, const std::string& description);
+    [[nodiscard]] std::shared_ptr<LearningOutcome> addLearningOutcome(
+        int number,
+        const std::string& description
+    );
 
 private:
     std::string name_;

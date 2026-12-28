@@ -12,12 +12,18 @@
 
 namespace icde::data {
 
-PostgresProgrammeRepository::PostgresProgrammeRepository(drogon::orm::DbClientPtr database)
+PostgresProgrammeRepository::PostgresProgrammeRepository(
+    drogon::orm::DbClientPtr database
+)
     : database_(std::move(database)) {}
 
-std::optional<domain::Programme> PostgresProgrammeRepository::find(const std::string& name) const {
-    const drogon::orm::Result rows =
-        database_->execSqlSync("SELECT name FROM programme WHERE name = $1", name);
+std::optional<domain::Programme> PostgresProgrammeRepository::find(
+    const std::string& name
+) const {
+    const drogon::orm::Result rows = database_->execSqlSync(
+        "SELECT name FROM programme WHERE name = $1",
+        name
+    );
     if (rows.empty()) {
         return std::nullopt;
     }

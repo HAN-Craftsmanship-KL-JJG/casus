@@ -8,7 +8,10 @@
 
 namespace {
 
-bool contains(const std::vector<std::string>& command, const std::string& argument) {
+bool contains(
+    const std::vector<std::string>& command,
+    const std::string& argument
+) {
     return std::ranges::find(command, argument) != command.end();
 }
 
@@ -24,8 +27,10 @@ TEST(ConvertTest, RejectsAnUnknownFormat) {
 }
 
 TEST(ConvertTest, UsesTypstOnlyForPdf) {
-    const auto pdf = icde::pandocCommand(icde::Format::Pdf, "/tmp/in.md", "/tmp/out.pdf");
-    const auto docx = icde::pandocCommand(icde::Format::Docx, "/tmp/in.md", "/tmp/out.docx");
+    const auto pdf =
+        icde::pandocCommand(icde::Format::Pdf, "/tmp/in.md", "/tmp/out.pdf");
+    const auto docx =
+        icde::pandocCommand(icde::Format::Docx, "/tmp/in.md", "/tmp/out.docx");
 
     EXPECT_TRUE(contains(pdf, "--pdf-engine=typst"));
     EXPECT_FALSE(contains(docx, "--pdf-engine=typst"));

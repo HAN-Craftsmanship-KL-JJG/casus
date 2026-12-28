@@ -11,9 +11,16 @@ namespace icde::application {
 
 class ManageDocumentTemplateHandler {
 public:
-    explicit ManageDocumentTemplateHandler(domain::DocumentTemplateRepository& templates);
-    void addTemplate(const std::string& name, domain::DocumentKind kind,
-                     const std::vector<std::string>& parts, const std::string& layout);
+    explicit ManageDocumentTemplateHandler(
+        domain::DocumentTemplateRepository& templates
+    );
+
+    void addTemplate(
+        const std::string& name,
+        domain::DocumentKind kind,
+        const std::vector<std::string>& parts,
+        const std::string& layout
+    );
 
 private:
     domain::DocumentTemplateRepository* templates_;

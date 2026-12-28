@@ -17,18 +17,35 @@ class Rubric;
 
 class CourseUnit {
 public:
-    [[nodiscard]] std::shared_ptr<OutcomeUnit> addOutcomeUnit(const std::string& name, int credits);
+    [[nodiscard]] std::shared_ptr<OutcomeUnit> addOutcomeUnit(
+        const std::string& name,
+        int credits
+    );
+
     void removeOutcomeUnit(const std::string& name);
-    [[nodiscard]] std::shared_ptr<LearningOutcome>
-    addLearningOutcome(const std::string& outcomeUnitName, int number,
-                       const std::string& description);
+
+    [[nodiscard]] std::shared_ptr<LearningOutcome> addLearningOutcome(
+        const std::string& outcomeUnitName,
+        int number,
+        const std::string& description
+    );
+
     void reuse(const std::shared_ptr<LearningOutcome>& learningOutcome);
+
     void remove(const CourseUnitPart& part);
+
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> findPart(const std::string& partId) const;
+
+    [[nodiscard]] std::shared_ptr<CourseUnitPart> findPart(
+        const std::string& partId
+    ) const;
+
     [[nodiscard]] std::vector<std::shared_ptr<LearningOutcome>>
     findLearningOutcomes(const std::vector<int>& numbers) const;
-    [[nodiscard]] std::vector<std::shared_ptr<LearningOutcome>> getLearningOutcomes() const;
+
+    [[nodiscard]] std::vector<std::shared_ptr<LearningOutcome>>
+    getLearningOutcomes() const;
+
     [[nodiscard]] std::vector<Coverage> determineCoverage() const;
 
 private:

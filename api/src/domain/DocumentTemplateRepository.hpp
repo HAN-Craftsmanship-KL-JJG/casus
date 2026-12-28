@@ -12,8 +12,14 @@ class DocumentTemplate;
 class DocumentTemplateRepository {
 public:
     virtual ~DocumentTemplateRepository() = default;
-    [[nodiscard]] virtual std::shared_ptr<DocumentTemplate> find(const std::string& name) const = 0;
-    [[nodiscard]] virtual std::vector<std::shared_ptr<DocumentTemplate>> findAll() const = 0;
+
+    [[nodiscard]] virtual std::shared_ptr<DocumentTemplate> find(
+        const std::string& name
+    ) const = 0;
+
+    [[nodiscard]] virtual std::vector<std::shared_ptr<DocumentTemplate>>
+    findAll() const = 0;
+
     virtual void save(const DocumentTemplate& documentTemplate) = 0;
 };
 

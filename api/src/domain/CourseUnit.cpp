@@ -12,23 +12,27 @@
 namespace icde::domain {
 
 // Unfinished instance operation from the class diagram.
+std::shared_ptr<OutcomeUnit>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<OutcomeUnit> CourseUnit::addOutcomeUnit(const std::string& /*name*/,
-                                                        int /*credits*/) {
+CourseUnit::addOutcomeUnit(const std::string& /*name*/, int /*credits*/) {
     return {};
 }
 
 void CourseUnit::removeOutcomeUnit(const std::string& /*name*/) {}
 
 // Unfinished instance operation from the class diagram.
-std::shared_ptr<LearningOutcome>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-CourseUnit::addLearningOutcome(const std::string& /*outcomeUnitName*/, int /*number*/,
-                               const std::string& /*description*/) {
+std::shared_ptr<LearningOutcome> CourseUnit::addLearningOutcome(
+    const std::string& /*outcomeUnitName*/,
+    int /*number*/,
+    const std::string& /*description*/
+) {
     return {};
 }
 
-void CourseUnit::reuse(const std::shared_ptr<LearningOutcome>& /*learningOutcome*/) {}
+void CourseUnit::reuse(
+    const std::shared_ptr<LearningOutcome>& /*learningOutcome*/
+) {}
 
 void CourseUnit::remove(const CourseUnitPart& /*part*/) {}
 
@@ -39,8 +43,9 @@ bool CourseUnit::contains(const CourseUnitPart& /*part*/) const {
 }
 
 // Unfinished instance operation from the class diagram.
+std::shared_ptr<CourseUnitPart>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<CourseUnitPart> CourseUnit::findPart(const std::string& /*partId*/) const {
+CourseUnit::findPart(const std::string& /*partId*/) const {
     return {};
 }
 
@@ -52,8 +57,9 @@ CourseUnit::findLearningOutcomes(const std::vector<int>& /*numbers*/) const {
 }
 
 // Unfinished instance operation from the class diagram.
+std::vector<std::shared_ptr<LearningOutcome>>
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::vector<std::shared_ptr<LearningOutcome>> CourseUnit::getLearningOutcomes() const {
+CourseUnit::getLearningOutcomes() const {
     return {};
 }
 

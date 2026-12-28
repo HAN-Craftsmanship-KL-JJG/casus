@@ -7,7 +7,8 @@
 
 namespace icde::domain {
 
-std::vector<Violation> LearningOutcomeTestedRule::check(const CourseUnit& /*courseUnit*/) const {
+std::vector<Violation>
+LearningOutcomeTestedRule::check(const CourseUnit& /*courseUnit*/) const {
     return {};
 }
 

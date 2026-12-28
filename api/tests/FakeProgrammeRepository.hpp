@@ -18,11 +18,15 @@ public:
     explicit FakeProgrammeRepository(std::vector<domain::Programme> programmes)
         : programmes_(std::move(programmes)) {}
 
-    [[nodiscard]] std::optional<domain::Programme> find(const std::string& name) const override {
-        const auto found =
-            std::ranges::find_if(programmes_, [&name](const domain::Programme& programme) {
+    [[nodiscard]] std::optional<domain::Programme> find(
+        const std::string& name
+    ) const override {
+        const auto found = std::ranges::find_if(
+            programmes_,
+            [&name](const domain::Programme& programme) {
                 return programme.name() == name;
-            });
+            }
+        );
         if (found == programmes_.end()) {
             return std::nullopt;
         }

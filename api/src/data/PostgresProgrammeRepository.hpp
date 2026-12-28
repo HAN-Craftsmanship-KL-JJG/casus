@@ -18,7 +18,10 @@ class PostgresProgrammeRepository : public domain::ProgrammeRepository {
 public:
     explicit PostgresProgrammeRepository(drogon::orm::DbClientPtr database);
 
-    [[nodiscard]] std::optional<domain::Programme> find(const std::string& name) const override;
+    [[nodiscard]] std::optional<domain::Programme> find(
+        const std::string& name
+    ) const override;
+
     [[nodiscard]] std::vector<domain::Programme> findAll() const override;
 
 private:

@@ -16,19 +16,37 @@ class Assessment;
 
 class Planning {
 public:
-    [[nodiscard]] std::shared_ptr<Lesson>
-    addLesson(const std::string& name, int week, const std::string& description,
-              const std::vector<std::shared_ptr<Criterion>>& criteria);
-    [[nodiscard]] std::shared_ptr<Assessment>
-    addAssessment(const std::string& name, AssessmentKind kind, int startWeek, int deadlineWeek,
-                  const std::vector<std::shared_ptr<Criterion>>& criteria);
+    [[nodiscard]] std::shared_ptr<Lesson> addLesson(
+        const std::string& name,
+        int week,
+        const std::string& description,
+        const std::vector<std::shared_ptr<Criterion>>& criteria
+    );
+
+    [[nodiscard]] std::shared_ptr<Assessment> addAssessment(
+        const std::string& name,
+        AssessmentKind kind,
+        int startWeek,
+        int deadlineWeek,
+        const std::vector<std::shared_ptr<Criterion>>& criteria
+    );
+
     void reuse(const std::shared_ptr<Lesson>& lesson);
+
     void reuse(const std::shared_ptr<Assessment>& assessment);
+
     [[nodiscard]] bool remove(const CourseUnitPart& part);
+
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> findPart(const std::string& partId) const;
+
+    [[nodiscard]] std::shared_ptr<CourseUnitPart> findPart(
+        const std::string& partId
+    ) const;
+
     [[nodiscard]] std::vector<std::shared_ptr<Lesson>> getLessons() const;
-    [[nodiscard]] std::vector<std::shared_ptr<Assessment>> getAssessments() const;
+
+    [[nodiscard]] std::vector<std::shared_ptr<Assessment>>
+    getAssessments() const;
 
 private:
     int numberOfWeeks_{};
@@ -36,6 +54,7 @@ private:
     std::vector<std::shared_ptr<Assessment>> assessments_;
     std::vector<std::shared_ptr<Lesson>> reusedLessons_;
     std::vector<std::shared_ptr<Assessment>> reusedAssessments_;
+
     void checkWeek(int week);
 };
 

@@ -118,11 +118,11 @@ target_link_libraries(icde-api PRIVATE rest data Drogon::Drogon)
 enable_testing()
 add_executable(icde_tests
     tests/FakeProgrammeRepository.hpp
-    tests/domain/ProgrammeTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
-    tests/rest/userTest.cpp
+    tests/domain/ProgrammeTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
-    tests/rest/statusTest.cpp)
+    tests/rest/statusTest.cpp
+    tests/rest/userTest.cpp)
 # The unit tests need no database, so they do not link data.
 target_include_directories(icde_tests PRIVATE tests)
 target_link_libraries(icde_tests PRIVATE rest GTest::gtest_main)

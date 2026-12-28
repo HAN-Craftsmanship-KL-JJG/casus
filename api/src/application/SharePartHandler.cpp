@@ -9,7 +9,9 @@ namespace icde::application {
 SharePartHandler::SharePartHandler(domain::CourseUnitRepository& courseUnits)
     : courseUnits_(&courseUnits) {}
 
-void SharePartHandler::share(const std::string& /*courseUnitCode*/, const std::string& /*partId*/) {
-}
+void SharePartHandler::share(
+    const std::string& /*courseUnitCode*/,
+    const std::string& /*partId*/
+) {}
 
 } // namespace icde::application

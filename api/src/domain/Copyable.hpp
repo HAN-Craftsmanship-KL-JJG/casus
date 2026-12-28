@@ -11,7 +11,10 @@ class Planning;
 class Copyable {
 public:
     virtual ~Copyable() = default;
-    [[nodiscard]] virtual std::shared_ptr<CourseUnitPart> copyTo(Planning& planning) = 0;
+
+    [[nodiscard]] virtual std::shared_ptr<CourseUnitPart> copyTo(
+        Planning& planning
+    ) = 0;
 };
 
 } // namespace icde::domain

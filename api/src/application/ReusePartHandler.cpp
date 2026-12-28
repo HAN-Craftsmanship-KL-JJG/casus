@@ -18,10 +18,14 @@ ReusePartHandler::getSharedParts(const std::string& courseUnitCode) const {
     return {};
 }
 
-void ReusePartHandler::reusePart(const std::string& /*courseUnitCode*/,
-                                 const std::string& /*partId*/) {}
+void ReusePartHandler::reusePart(
+    const std::string& /*courseUnitCode*/,
+    const std::string& /*partId*/
+) {}
 
-void ReusePartHandler::copyPart(const std::string& /*courseUnitCode*/,
-                                const std::string& /*partId*/) {}
+void ReusePartHandler::copyPart(
+    const std::string& /*courseUnitCode*/,
+    const std::string& /*partId*/
+) {}
 
 } // namespace icde::application

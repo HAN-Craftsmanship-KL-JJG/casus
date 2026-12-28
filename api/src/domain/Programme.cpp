@@ -18,11 +18,14 @@ const std::string& Programme::name() const {
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-std::shared_ptr<CourseUnit> Programme::createCourseUnit(const std::string& /*code*/,
-                                                        const std::string& /*name*/,
-                                                        int /*credits*/, int /*numberOfWeeks*/,
-                                                        const std::string& /*outcomeUnitName*/,
-                                                        int /*outcomeUnitCredits*/) {
+std::shared_ptr<CourseUnit> Programme::createCourseUnit(
+    const std::string& /*code*/,
+    const std::string& /*name*/,
+    int /*credits*/,
+    int /*numberOfWeeks*/,
+    const std::string& /*outcomeUnitName*/,
+    int /*outcomeUnitCredits*/
+) {
     return {};
 }
 

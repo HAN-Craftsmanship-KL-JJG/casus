@@ -14,6 +14,7 @@ class Assessment;
 class Coverage {
 public:
     [[nodiscard]] bool isComplete() const;
+
     void merge(const Coverage& other);
 
 private:

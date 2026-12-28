@@ -17,9 +17,14 @@ class Planning;
 
 class Assessment : public CourseUnitPart, public Copyable {
 public:
-    [[nodiscard]] std::shared_ptr<CourseUnitPart> copyTo(Planning& planning) override;
+    [[nodiscard]] std::shared_ptr<CourseUnitPart> copyTo(
+        Planning& planning
+    ) override;
+
     void reuseIn(CourseUnit& courseUnit) override;
+
     [[nodiscard]] bool assesses(const Criterion& criterion) const;
+
     [[nodiscard]] bool includes(int week) const;
 
 private:
