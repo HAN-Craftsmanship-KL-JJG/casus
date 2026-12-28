@@ -17,7 +17,7 @@ Checks:
 WarningsAsErrors: "*"
 HeaderFilterRegex: ".*"
 CheckOptions:
-  # An interface declares only a virtual destructor (docs/werkafspraken.md).
+  # An interface declares only a virtual destructor (docs/working-agreements.md).
   cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
   # Json::Value is safe like std::map: operator[] on a missing key or index gives a null value.
   # The first three are the default list of the check.
