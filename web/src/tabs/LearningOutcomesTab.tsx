@@ -24,7 +24,7 @@ export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps)
     <>
       <Section
         title={t("Units of learning outcomes")}
-        actions={<AddOutcomeUnit courseUnit={courseUnit} reload={reload} />}
+        add={<AddOutcomeUnit courseUnit={courseUnit} reload={reload} />}
       >
         <Table
           columns={[t("Name"), t("Credits")]}
@@ -43,7 +43,7 @@ export function LearningOutcomesTab({ courseUnit, isEditing, reload }: TabProps)
       </Section>
       <Section
         title={t("Learning outcomes")}
-        actions={<AddLearningOutcome courseUnit={courseUnit} reload={reload} />}
+        add={<AddLearningOutcome courseUnit={courseUnit} reload={reload} />}
       >
         <Table
           columns={[t("Number"), t("Description"), ...(hasUnits ? [t("Unit")] : [])]}

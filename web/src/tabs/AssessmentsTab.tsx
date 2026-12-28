@@ -27,7 +27,7 @@ export function AssessmentsTab({ courseUnit, isEditing, reload }: TabProps) {
   return (
     <Section
       title={t("Assessments")}
-      actions={<AddAssessment code={courseUnit.code} onSaved={showSaved} />}
+      add={<AddAssessment code={courseUnit.code} onSaved={showSaved} />}
     >
       <ViolationList violations={violations} />
       <Table

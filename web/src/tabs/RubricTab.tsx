@@ -68,9 +68,6 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
       <div className="heading">
         <h3>{dimension.name}</h3>
         <div className="actions">
-          {!dimension.reused && (
-            <AddCriterion courseUnit={courseUnit} reload={reload} dimension={dimension} />
-          )}
           {isEditing && (
             <PartActions
               courseUnit={courseUnit}
@@ -98,6 +95,11 @@ function DimensionSection({ courseUnit, isEditing, reload, dimension }: TabProps
           />
         ))}
       />
+      <div className="actions">
+        {!dimension.reused && (
+          <AddCriterion courseUnit={courseUnit} reload={reload} dimension={dimension} />
+        )}
+      </div>
     </section>
   );
 }
