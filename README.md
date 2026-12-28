@@ -91,7 +91,7 @@ The frontend needs the API, and the API needs PostgreSQL.
 Build the API as above, and start it in `api/`:
 
 ```sh
-PGHOST=localhost PGUSER=icde PGPASSWORD=icde PGDATABASE=icde ./build/icde-api
+PGHOST=localhost PGUSER=icde_api PGPASSWORD=icde_api PGDATABASE=icde ./build/icde-api
 ```
 
 Then start the frontend in another terminal, and open <http://localhost:5173>:

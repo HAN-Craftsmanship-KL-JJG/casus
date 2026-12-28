@@ -156,7 +156,8 @@ jobs:
         run: |
           mkdir -p report/api
           docker run --rm --network icde_default --user "$(id -u)" --volume ./report/api:/report \
-            --env PGHOST=db --env PGDATABASE=icde --env PGUSER=icde --env PGPASSWORD=icde \
+            --env PGHOST=db --env PGDATABASE=icde \
+            --env PGUSER=icde_api --env PGPASSWORD=icde_api \
             api-tests
 
       - name: Run the tests of the documentserver

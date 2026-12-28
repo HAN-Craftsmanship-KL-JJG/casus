@@ -28,6 +28,18 @@ use a table name without the schema.
 Do not set `search_path` for the whole database.
 dbmate then looks for `schema_migrations` in another schema, and runs every migration again.
 
+## The accounts
+
+| Account | Used by | May do |
+| --- | --- | --- |
+| `icde` | dbmate and pgAdmin | Everything, it is the superuser |
+| `icde_api` | The API and the integration tests | Read, add, change and delete rows in `public_en` |
+
+So a mistake in the API cannot drop or change a table.
+A new table in `public_en` gets the same rights by itself, when `icde` makes it.
+PostgreSQL does not know the roles of the users, because the API checks those, see
+[Login](../docs/login.md#who-may-do-what).
+
 ## Change the tables
 
 Install dbmate, on macOS with `brew install dbmate`.

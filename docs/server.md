@@ -157,7 +157,7 @@ They keep a running session after a removal, until it ends or the user logs out.
 ## pgAdmin
 
 pgAdmin shows two servers, `icde-prd` and `icde-dev`, in the group `ICDE`.
-The password of both databases is `icde`.
+pgAdmin logs in to both databases as `icde`, the owner of the tables, with the password `icde`.
 pgAdmin asks for it at the first connection and can save it per user.
 
 pgAdmin reaches the databases over the network `database`.

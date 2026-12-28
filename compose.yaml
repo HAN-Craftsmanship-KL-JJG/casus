@@ -49,8 +49,9 @@ services:
     environment:
       PGHOST: db
       PGDATABASE: icde
-      PGUSER: icde
-      PGPASSWORD: icde
+      # This account cannot change the tables, see db/README.md.
+      PGUSER: icde_api
+      PGPASSWORD: icde_api
       DOCUMENTSERVER_URL: http://documentserver:8080
     depends_on:
       schema:
