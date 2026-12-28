@@ -31,7 +31,7 @@ export function App() {
       </a>
       <header>
         <strong>ICDE</strong>
-        <nav>
+        <nav aria-label={t("Main menu")}>
           <NavLink to="/" end>
             {t("Course units")}
           </NavLink>

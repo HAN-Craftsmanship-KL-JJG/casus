@@ -52,7 +52,7 @@ export function CourseUnitPage() {
         {(courseUnit) => (
           <>
             <CourseUnitHeading courseUnit={courseUnit} reload={reload} tabTitle={t(active.title)} />
-            <nav className="tabs">
+            <nav className="tabs" aria-label={t("Parts of the course unit")}>
               {tabs.map(({ path, title }) => (
                 <NavLink
                   key={path}
