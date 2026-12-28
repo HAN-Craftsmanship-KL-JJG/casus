@@ -504,6 +504,43 @@ TEST_F(PostgresCourseUnitRepositoryTest, StoresAndChangesAnAssessment) {
     EXPECT_EQ(assessment->criteria().at(0)->code(), "C1");
 }
 
+// Twice, because another user can do the same first (K12).
+TEST_F(PostgresCourseUnitRepositoryTest, LinksAndUnlinksACriterion) {
+    addDimension();
+    auto planning = makePlanningHandler();
+    static_cast<void>(planning.addLesson("TEST-A", "UML", 2, "", {}));
+    static_cast<void>(planning.addAssessment(
+        "TEST-A",
+        "Exam",
+        icde::domain::AssessmentKind::TEST,
+        2,
+        4,
+        {}
+    ));
+    const auto stored = courseUnits().find("TEST-A");
+    const auto lesson = stored->planning().ownLessons().at(0);
+    const auto assessment = stored->planning().ownAssessments().at(0);
+    const auto criterion = stored->rubric().getCriteria().at(0);
+
+    for (int time = 0; time < 2; ++time) {
+        courseUnits().linkCriterion(*lesson, *criterion);
+        courseUnits().linkCriterion(*assessment, *criterion);
+    }
+    const auto linked = courseUnits().find("TEST-A");
+    EXPECT_EQ(linked->planning().ownLessons().at(0)->criteria().size(), 1);
+    EXPECT_EQ(linked->planning().ownAssessments().at(0)->criteria().size(), 1);
+
+    for (int time = 0; time < 2; ++time) {
+        courseUnits().unlinkCriterion(*lesson, *criterion);
+        courseUnits().unlinkCriterion(*assessment, *criterion);
+    }
+    const auto unlinked = courseUnits().find("TEST-A");
+    EXPECT_FALSE(unlinked->planning().ownLessons().at(0)->hasCriteria());
+    EXPECT_TRUE(
+        unlinked->planning().ownAssessments().at(0)->criteria().empty()
+    );
+}
+
 // Two users both start from week 2 to 4. The domain accepts a start in week 4
 // and also a deadline in week 3, but the second one must fail (BR14).
 TEST_F(PostgresCourseUnitRepositoryTest, KeepsTheWeeksOfAnAssessmentInOrder) {

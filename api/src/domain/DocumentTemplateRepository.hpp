@@ -35,6 +35,9 @@ public:
         const std::string& oldLayout,
         const std::string& newLayout
     ) = 0;
+
+    // Does nothing when another user already removed the template.
+    virtual void remove(const DocumentTemplate& documentTemplate) = 0;
 };
 
 } // namespace icde::domain

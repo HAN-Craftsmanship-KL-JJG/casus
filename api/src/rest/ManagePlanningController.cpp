@@ -109,4 +109,46 @@ Json::Value ManagePlanningController::changeAssessment(
     ));
 }
 
+Json::Value ManagePlanningController::addLessonCriterion(
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& criterionCode
+) {
+    return makeViolations(
+        handler_->addLessonCriterion(courseUnitCode, partId, criterionCode)
+    );
+}
+
+Json::Value ManagePlanningController::removeLessonCriterion(
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& criterionCode
+) {
+    return makeViolations(
+        handler_->removeLessonCriterion(courseUnitCode, partId, criterionCode)
+    );
+}
+
+Json::Value ManagePlanningController::addAssessmentCriterion(
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& criterionCode
+) {
+    return makeViolations(
+        handler_->addAssessmentCriterion(courseUnitCode, partId, criterionCode)
+    );
+}
+
+Json::Value ManagePlanningController::removeAssessmentCriterion(
+    const std::string& courseUnitCode,
+    const std::string& partId,
+    const std::string& criterionCode
+) {
+    return makeViolations(handler_->removeAssessmentCriterion(
+        courseUnitCode,
+        partId,
+        criterionCode
+    ));
+}
+
 } // namespace icde::rest

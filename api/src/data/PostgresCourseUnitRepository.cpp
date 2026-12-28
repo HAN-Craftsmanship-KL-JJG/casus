@@ -530,6 +530,56 @@ bool PostgresCourseUnitRepository::changeField(
     return result.affectedRows() == 1;
 }
 
+// ON CONFLICT and DELETE accept a link that another user already added or
+// deleted, so two users never get a conflict (K12).
+void PostgresCourseUnitRepository::linkCriterion(
+    const domain::Lesson& lesson,
+    const domain::Criterion& criterion
+) {
+    database_->execSqlSync(
+        "INSERT INTO lesson_criterion (lesson_id, criterion_id) "
+        "VALUES ($1, $2) ON CONFLICT DO NOTHING",
+        lesson.id(),
+        criterion.id()
+    );
+}
+
+void PostgresCourseUnitRepository::unlinkCriterion(
+    const domain::Lesson& lesson,
+    const domain::Criterion& criterion
+) {
+    database_->execSqlSync(
+        "DELETE FROM lesson_criterion "
+        "WHERE lesson_id = $1 AND criterion_id = $2",
+        lesson.id(),
+        criterion.id()
+    );
+}
+
+void PostgresCourseUnitRepository::linkCriterion(
+    const domain::Assessment& assessment,
+    const domain::Criterion& criterion
+) {
+    database_->execSqlSync(
+        "INSERT INTO assessment_criterion (assessment_id, criterion_id) "
+        "VALUES ($1, $2) ON CONFLICT DO NOTHING",
+        assessment.id(),
+        criterion.id()
+    );
+}
+
+void PostgresCourseUnitRepository::unlinkCriterion(
+    const domain::Assessment& assessment,
+    const domain::Criterion& criterion
+) {
+    database_->execSqlSync(
+        "DELETE FROM assessment_criterion "
+        "WHERE assessment_id = $1 AND criterion_id = $2",
+        assessment.id(),
+        criterion.id()
+    );
+}
+
 void PostgresCourseUnitRepository::remove(
     const domain::CourseUnit& courseUnit
 ) {

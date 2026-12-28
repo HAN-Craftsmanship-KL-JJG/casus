@@ -61,6 +61,18 @@ bool Lesson::covers(const Criterion& criterion) const {
     });
 }
 
+void Lesson::addCriterion(const CriterionPtr& criterion) {
+    if (!covers(*criterion)) {
+        criteria_.push_back(criterion);
+    }
+}
+
+void Lesson::removeCriterion(const Criterion& criterion) {
+    std::erase_if(criteria_, [&criterion](const auto& item) {
+        return item->isSameAs(criterion);
+    });
+}
+
 void Lesson::changeName(const std::string& name) {
     requireNotEmpty("The name of the lesson", name);
     name_ = name;

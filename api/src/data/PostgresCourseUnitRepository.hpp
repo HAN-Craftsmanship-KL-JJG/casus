@@ -47,6 +47,22 @@ public:
         const std::string& newValue
     ) override;
 
+    void linkCriterion(
+        const domain::Lesson& lesson,
+        const domain::Criterion& criterion
+    ) override;
+    void unlinkCriterion(
+        const domain::Lesson& lesson,
+        const domain::Criterion& criterion
+    ) override;
+    void linkCriterion(
+        const domain::Assessment& assessment,
+        const domain::Criterion& criterion
+    ) override;
+    void unlinkCriterion(
+        const domain::Assessment& assessment,
+        const domain::Criterion& criterion
+    ) override;
     void remove(const domain::CourseUnit& courseUnit) override;
 
     void removePart(const domain::CourseUnitPart& part) override;
