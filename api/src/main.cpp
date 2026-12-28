@@ -6,6 +6,13 @@
 #include <exception>
 #include <iostream>
 
+#include "AssessmentLoadRule.hpp"
+#include "CheckConsistencyController.hpp"
+#include "CheckConsistencyHandler.hpp"
+#include "CriterionAssessedRule.hpp"
+#include "CriterionHasLessonRule.hpp"
+#include "LearningOutcomeTestedRule.hpp"
+#include "LessonContributesRule.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ManageCourseUnitHandler.hpp"
 #include "PostgresCourseUnitRepository.hpp"
@@ -57,6 +64,28 @@ int main() {
             manageCourseUnit
         };
         icde::rest::registerRoutes(manageCourseUnitController);
+
+        // The only list of the consistency rules. Add a new rule
+        // here (design choice K4).
+        const icde::domain::LearningOutcomeTestedRule learningOutcomeTested;
+        const icde::domain::LessonContributesRule lessonContributes;
+        const icde::domain::CriterionHasLessonRule criterionHasLesson;
+        const icde::domain::CriterionAssessedRule criterionAssessed;
+        const icde::domain::AssessmentLoadRule assessmentLoad;
+        const icde::application::CheckConsistencyHandler checkConsistency{
+            courseUnits,
+            {
+                &learningOutcomeTested,
+                &lessonContributes,
+                &criterionHasLesson,
+                &criterionAssessed,
+                &assessmentLoad,
+            }
+        };
+        const icde::rest::CheckConsistencyController checkConsistencyController{
+            checkConsistency
+        };
+        icde::rest::registerRoutes(checkConsistencyController);
 
         icde::rest::registerGeneralRoutes();
 

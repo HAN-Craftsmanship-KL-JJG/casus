@@ -9,6 +9,9 @@ namespace icde::domain {
 
 class CourseUnit;
 
+// One consistency rule of a course unit (Strategy, design choice K4).
+// A new rule is a new class, and no existing class changes
+// (Open Closed Principle).
 class ConsistencyRule {
 public:
     virtual ~ConsistencyRule() = default;

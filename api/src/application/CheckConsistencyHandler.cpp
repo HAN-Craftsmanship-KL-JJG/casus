@@ -6,7 +6,9 @@
 
 #include "ConsistencyRule.hpp"
 #include "CourseUnitRepository.hpp"
+#include "InvalidInputException.hpp"
 #include "Violation.hpp"
+#include "findCourseUnit.hpp"
 
 namespace icde::application {
 
@@ -19,8 +21,20 @@ CheckConsistencyHandler::CheckConsistencyHandler(
 std::vector<domain::Violation> CheckConsistencyHandler::check(
     const std::string& courseUnitCode
 ) const {
-    [[maybe_unused]] const auto found = courseUnits_->find(courseUnitCode);
-    return {};
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    // Without learning outcomes there is nothing to check (flow 2A).
+    // An empty list would then look as if the course unit is correct.
+    if (courseUnit->getLearningOutcomes().empty()) {
+        throw domain::InvalidInputException{
+            "The course unit has no learning outcomes."
+        };
+    }
+    std::vector<domain::Violation> violations;
+    for (const auto* const rule : rules_) {
+        const auto found = rule->check(*courseUnit);
+        violations.insert(violations.end(), found.begin(), found.end());
+    }
+    return violations;
 }
 
 } // namespace icde::application
