@@ -247,6 +247,33 @@ Consequence: a part is in two tables.
 The repository stores both rows in one statement, and reading a part needs a join.
 The [Database design](08-concepts.md#database-design) shows the tables.
 
+### A9 Where are the generated documents stored?
+
+Problem: UC06 makes a PDF or Word file.
+Must ICDE keep that file?
+
+Alternatives:
+
+- In the database, in a column of the type `bytea`.
+  Then the file and the data are in one backup and one transaction.
+  But the database grows with each document, and a stored file is out of date after the next change.
+- On the file system, with the path in the database.
+  Then the database stays small.
+  But the files need their own backup, and a file and its row can contradict each other.
+
+Choice: ICDE does not store generated documents.
+It makes the file again for each request and sends it to the user.
+
+- A document always shows the current data of the course unit.
+- All data is in PostgreSQL, so there is one backup and nothing to clean up.
+- The layout of a template is text, so it fits in a normal column of `document_template`.
+
+Consequences:
+
+- ICDE cannot show an earlier version of a document.
+  A user who needs one keeps the file.
+- No document refers to its template, so a functional administrator can remove a template (UC10).
+
 ## Choices for the class diagram
 
 ### K1 A handler per use case
