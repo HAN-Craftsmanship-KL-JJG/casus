@@ -9,6 +9,10 @@
 #include "DocumentTemplate.hpp"
 #include "DocumentTemplateRepository.hpp"
 #include "FileType.hpp"
+#include "InvalidInputException.hpp"
+#include "NotFoundException.hpp"
+#include "findCourseUnit.hpp"
+#include "joinTexts.hpp"
 
 namespace icde::application {
 
@@ -25,14 +29,35 @@ GenerateDocumentHandler::getTemplates() const {
     return templates_->findAll();
 }
 
+// The class diagram gives these parameters.
 std::vector<std::byte> GenerateDocumentHandler::generate(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
     const std::string& courseUnitCode,
-    const std::string& /*templateName*/,
-    const std::vector<std::string>& /*parts*/,
-    domain::FileType /*fileType*/
+    const std::string& templateName,
+    const std::vector<std::string>& parts,
+    domain::FileType fileType
 ) {
-    [[maybe_unused]] const auto found = courseUnits_->find(courseUnitCode);
-    return {};
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const auto documentTemplate = templates_->find(templateName);
+    if (!documentTemplate) {
+        throw domain::NotFoundException{
+            "The template " + templateName + " does not exist."
+        };
+    }
+    // Check this first, because the documentserver is slow and cannot
+    // tell what is missing.
+    const auto missing = documentTemplate->findMissingData(*courseUnit, parts);
+    if (!missing.empty()) {
+        throw domain::InvalidInputException{
+            "The course unit has no data for: " +
+            domain::joinTexts(missing, ", ") + "."
+        };
+    }
+    return converter_->convert(
+        documentTemplate->createContent(*courseUnit, parts),
+        documentTemplate->layout(),
+        fileType
+    );
 }
 
 } // namespace icde::application
