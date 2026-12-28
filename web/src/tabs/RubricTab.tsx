@@ -13,6 +13,7 @@ import { Table } from "../components/Table";
 import type { Text } from "../language/i18n";
 import { CriterionFields, readCriterion } from "./CriterionFields";
 import { PartActions } from "./PartActions";
+import { PartStatus } from "./PartStatus";
 import type { TabProps } from "./tab";
 
 const columns: Text[] = ["Code", "Name", "Weight", "Minimum", "Explanation", "Learning outcomes"];
@@ -70,6 +71,7 @@ function DimensionSection({ courseUnit, reload, dimension }: DimensionProps) {
           name={dimension.name}
         />
       </div>
+      <PartStatus part={dimension} />
       <Table
         columns={columns.map((column) => t(column))}
         hasActions

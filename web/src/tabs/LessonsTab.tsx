@@ -12,6 +12,7 @@ import { Table } from "../components/Table";
 import { ViolationList } from "../components/ViolationList";
 import { CriterionChoice } from "./CriterionChoice";
 import { PartActions } from "./PartActions";
+import { PartStatus } from "./PartStatus";
 import type { TabProps } from "./tab";
 import { useViolations } from "./useViolations";
 
@@ -66,6 +67,7 @@ function LessonRow({ courseUnit, reload, lesson, onSaved }: LessonRowProps) {
       </td>
       <td>
         <EditableField label={t("Name")} field="name" value={lesson.name} {...editing} />
+        <PartStatus part={lesson} />
       </td>
       <td>
         <EditableField

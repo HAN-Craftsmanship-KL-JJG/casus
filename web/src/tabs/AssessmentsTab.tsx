@@ -13,6 +13,7 @@ import { Table } from "../components/Table";
 import { ViolationList } from "../components/ViolationList";
 import { CriterionChoice } from "./CriterionChoice";
 import { PartActions } from "./PartActions";
+import { PartStatus } from "./PartStatus";
 import type { TabProps } from "./tab";
 import { useViolations } from "./useViolations";
 
@@ -65,6 +66,7 @@ function AssessmentRow({ courseUnit, reload, assessment, onSaved }: AssessmentRo
     <tr>
       <td>
         <EditableField label={t("Name")} field="name" value={name} {...editing} />
+        <PartStatus part={assessment} />
       </td>
       <td>{t(assessmentKinds[kind])}</td>
       <td>

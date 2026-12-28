@@ -11,6 +11,7 @@ import { NumberField, Select, TextArea, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
 import { Table } from "../components/Table";
 import { PartActions } from "./PartActions";
+import { PartStatus } from "./PartStatus";
 import type { TabProps } from "./tab";
 
 export function LearningOutcomesTab({ courseUnit, reload }: TabProps) {
@@ -125,6 +126,7 @@ function LearningOutcomeRow({ courseUnit, reload, learningOutcome }: LearningOut
           value={description}
           {...editing}
         />
+        <PartStatus part={learningOutcome} />
       </td>
       <td>{outcomeUnitName}</td>
       <td>
