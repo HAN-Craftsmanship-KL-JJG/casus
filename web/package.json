@@ -5,13 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:stub": "vite --mode stub",
     "build": "tsc --noEmit && vite build",
     "lint": "npm run lint:api && eslint --max-warnings 0 . && prettier --check .",
     "format": "npm run prettier:api -- --write && prettier --write . && eslint --fix .",
     "generate": "openapi-typescript ../api/openapi.yaml --output src/api/schema.ts",
     "predev": "npm run generate",
-    "predev:stub": "npm run generate",
     "prebuild": "npm run generate",
     "prelint": "npm run generate",
     "preformat": "npm run generate",

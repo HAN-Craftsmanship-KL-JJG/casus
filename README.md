@@ -84,18 +84,21 @@ The frontend makes its TypeScript client from the contract.
 `npm run dev`, `lint`, `build` and `format` do that automatically at the start.
 Start `npm run dev` again after a change in the contract.
 
-### Frontend without the API
+### Frontend with the API on a laptop
 
-The API does not have every endpoint of the contract yet.
-Run the frontend with example data instead, without the API, the database or a login:
+The frontend needs the API, and the API needs PostgreSQL.
+[db/README.md](db/README.md) explains how to make the tables, with example data.
+Build the API as above, and start it in `api/`:
 
 ```sh
-cd web && npm install && npm run dev:stub
+PGHOST=localhost PGUSER=icde PGPASSWORD=icde PGDATABASE=icde ./build/icde-api
 ```
 
-Open <http://localhost:5173>.
-A stub in the browser answers the calls, see [web/src/stub/stub.ts](web/src/stub/stub.ts).
-A reload of the page resets the example data.
+Then start the frontend in another terminal, and open <http://localhost:5173>:
+
+```sh
+cd web && npm install && npm run dev
+```
 
 ## Lint and format
 
