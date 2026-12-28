@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the one endpoint of the documentserver.
+
 #include <drogon/HttpAppFramework.h>
 #include <drogon/HttpRequest.h>
 #include <drogon/HttpResponse.h>
