@@ -21,6 +21,7 @@
 #include "Lesson.hpp"
 #include "OutcomeUnit.hpp"
 #include "Planning.hpp"
+#include "joinTexts.hpp"
 #include "transaction.hpp"
 
 namespace icde::data {
@@ -86,8 +87,9 @@ std::string storeCourseUnitRow(
     }
     const auto rows = database.execSqlSync(
         R"(INSERT INTO course_unit
-               (code, name, credits, number_of_weeks, programme_name)
-           VALUES ($1, $2, $3, $4, $5)
+               (code, name, credits, number_of_weeks, programme_id)
+           SELECT $1::text, $2::text, $3::integer, $4::integer, programme_id
+           FROM programme WHERE name = $5 LIMIT 1
            RETURNING course_unit_id)",
         courseUnit.code(),
         courseUnit.name(),
@@ -201,6 +203,35 @@ void storeAssessment(
     }
 }
 
+// The query for course units, with the name of the programme from its own
+// table (Foreign Key Mapping).
+constexpr const char* selectCourseUnits =
+    R"(SELECT course_unit.*, programme.name AS programme_name
+       FROM course_unit JOIN programme USING (programme_id) )";
+
+// Deletes parts of any kind. The ids are one text, with commas between them.
+// Only a dimension has rows that do not go with it: its criteria and
+// their levels.
+// So those go first.
+void deleteParts(drogon::orm::DbClient& database, const std::string& partIds) {
+    database.execSqlSync(
+        R"(DELETE FROM level WHERE criterion_id IN (
+               SELECT criterion_id FROM criterion
+               WHERE dimension_id = ANY(string_to_array($1, ',')::uuid[])))",
+        partIds
+    );
+    database.execSqlSync(
+        "DELETE FROM criterion "
+        "WHERE dimension_id = ANY(string_to_array($1, ',')::uuid[])",
+        partIds
+    );
+    database.execSqlSync(
+        "DELETE FROM part WHERE part_id = ANY(string_to_array($1, "
+        "',')::uuid[])",
+        partIds
+    );
+}
+
 } // namespace
 
 PostgresCourseUnitRepository::PostgresCourseUnitRepository(
@@ -217,7 +248,7 @@ domain::CourseUnitPtr PostgresCourseUnitRepository::find(
         [&courseUnits, &code](drogon::orm::DbClient& transaction) {
             courseUnits = CourseUnitLoader{transaction}.loadCourseUnits(
                 transaction.execSqlSync(
-                    "SELECT * FROM course_unit WHERE code = $1",
+                    std::string{selectCourseUnits} + "WHERE code = $1",
                     code
                 )
             );
@@ -234,7 +265,7 @@ PostgresCourseUnitRepository::findAll() const {
         [&courseUnits](drogon::orm::DbClient& transaction) {
             courseUnits = CourseUnitLoader{transaction}.loadCourseUnits(
                 transaction.execSqlSync(
-                    "SELECT * FROM course_unit ORDER BY code"
+                    std::string{selectCourseUnits} + "ORDER BY code"
                 )
             );
         }
@@ -364,18 +395,15 @@ void PostgresCourseUnitRepository::remove(
     inTransaction(
         *database_,
         [&courseUnit](drogon::orm::DbClient& transaction) {
-            // First the parts: the database refuses to delete a course unit
-            // that still has them.
+            // First the parts and the outcome units: the database refuses to
+            // delete a course unit that still has them.
+            std::vector<std::string> partIds;
+            for (const auto& part : courseUnit.listOwnParts()) {
+                partIds.push_back(part->id());
+            }
+            deleteParts(transaction, domain::joinTexts(partIds, ","));
             transaction.execSqlSync(
-                R"(DELETE FROM part WHERE part_id IN (
-                   SELECT part_id FROM learning_outcome
-                   JOIN outcome_unit USING (outcome_unit_id)
-                   WHERE course_unit_id = $1
-                   UNION SELECT part_id FROM dimension WHERE course_unit_id = $1
-                   UNION SELECT part_id FROM lesson WHERE course_unit_id = $1
-                   UNION SELECT part_id FROM assessment
-                   WHERE course_unit_id = $1
-               ))",
+                "DELETE FROM outcome_unit WHERE course_unit_id = $1",
                 courseUnit.id()
             );
             transaction.execSqlSync(
@@ -388,11 +416,12 @@ void PostgresCourseUnitRepository::remove(
 
 // The table part has a row for each kind of part, and the row of the kind
 // goes with it (Class Table Inheritance).
-// The database refuses a part that another course unit reuses (BR13).
 void PostgresCourseUnitRepository::removePart(
     const domain::CourseUnitPart& part
 ) {
-    database_->execSqlSync("DELETE FROM part WHERE part_id = $1", part.id());
+    inTransaction(*database_, [&part](drogon::orm::DbClient& transaction) {
+        deleteParts(transaction, part.id());
+    });
 }
 
 void PostgresCourseUnitRepository::removeOutcomeUnit(

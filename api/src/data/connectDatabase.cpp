@@ -8,9 +8,14 @@
 
 namespace icde::data {
 
-// An empty connection string makes libpq read the variables that start with PG.
+// libpq reads the variables that start with PG by itself.
+// The search_path lets every query find its tables in the schema public_en,
+// see db/README.md.
 drogon::orm::DbClientPtr connectDatabase(std::size_t connections) {
-    return drogon::orm::DbClient::newPgClient("", connections);
+    return drogon::orm::DbClient::newPgClient(
+        "options='-c search_path=public_en'",
+        connections
+    );
 }
 
 } // namespace icde::data

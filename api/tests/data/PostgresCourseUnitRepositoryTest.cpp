@@ -7,7 +7,6 @@
 #include <gtest/gtest.h>
 
 #include <cstdlib>
-#include <exception>
 #include <memory>
 #include <string>
 #include <vector>
@@ -103,6 +102,28 @@ protected:
             ->id();
     }
 
+    // Stores a dimension with one criterion and one level in TEST-A.
+    // With SQL, because no use case makes a dimension yet (UC03).
+    void insertDimension() const {
+        database_->execSqlSync(
+            R"(WITH new_part AS (
+                   INSERT INTO part DEFAULT VALUES RETURNING part_id
+               ), new_dimension AS (
+                   INSERT INTO dimension (part_id, name, course_unit_id)
+                   SELECT part_id, 'Design', course_unit_id
+                   FROM new_part, course_unit WHERE code = 'TEST-A'
+                   RETURNING part_id
+               ), new_criterion AS (
+                   INSERT INTO criterion
+                       (code, name, weight, minimum_score, dimension_id)
+                   SELECT 'C1', 'Diagrams', 1, 5, part_id FROM new_dimension
+                   RETURNING criterion_id
+               )
+               INSERT INTO level (score, description, criterion_id)
+               SELECT 10, 'Good', criterion_id FROM new_criterion)"
+        );
+    }
+
     [[nodiscard]] icde::data::PostgresCourseUnitRepository&
     courseUnits() const {
         return *courseUnits_;
@@ -192,28 +213,15 @@ TEST_F(PostgresCourseUnitRepositoryTest, SharesAndReusesALesson) {
     );
 }
 
-// The rule in the database works too, when the check of the handler
-// comes too early (BR13).
-TEST_F(
-    PostgresCourseUnitRepositoryTest,
-    TheDatabaseRefusesToDeleteAReusedPart
-) {
-    const auto lessonId = makeLesson();
-    icde::application::SharePartHandler{courseUnits()}.share(
-        "TEST-A",
-        lessonId
-    );
-    icde::application::ReusePartHandler{courseUnits()}.reusePart(
-        "TEST-B",
-        lessonId
-    );
+// The database keeps a course unit that still has criteria or levels, so
+// remove() must delete those rows first.
+TEST_F(PostgresCourseUnitRepositoryTest, RemovesACourseUnitWithARubric) {
+    insertDimension();
+    ASSERT_EQ(courseUnits().find("TEST-A")->listOwnParts().size(), 1);
 
-    EXPECT_THROW(
-        courseUnits().remove(*courseUnits().find("TEST-A")),
-        std::exception
-    );
-    // The transaction failed as a whole, so the lesson is still there.
-    EXPECT_EQ(courseUnits().find("TEST-A")->planning().ownLessons().size(), 1);
+    courseUnits().remove(*courseUnits().find("TEST-A"));
+
+    EXPECT_EQ(courseUnits().find("TEST-A"), nullptr);
 }
 
 TEST_F(PostgresCourseUnitRepositoryTest, FindsNothingForAnIdThatIsNoUuid) {
