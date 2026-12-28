@@ -181,6 +181,21 @@ nav a.active {
   margin-bottom: 8px;
 }
 
+/* The title and the button Done stay in sight while the user edits a long page. */
+.heading.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 0;
+  border-bottom: var(--border);
+  background: var(--background);
+}
+
+/* Keeps a field that gets the focus with the Tab key from hiding below that title. */
+html:has(.sticky) {
+  scroll-padding-top: 72px;
+}
+
 .heading > h1 {
   margin: 0;
 }

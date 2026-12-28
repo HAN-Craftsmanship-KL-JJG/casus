@@ -133,7 +133,7 @@ function CourseUnitHeading({
         {t("Programme")}:{" "}
         <Link to={programmeUrl(programmeName, "course-units")}>{programmeName}</Link>
       </p>
-      <div className="heading">
+      <div className={isEditing ? "heading sticky" : "heading"}>
         <PageHeading part={tabTitle}>{`${courseUnit.code} · ${courseUnit.name}`}</PageHeading>
         <div className="actions">
           <EditButton isEditing={isEditing} onChange={onEdit} />
