@@ -31,6 +31,8 @@ tags:
     description: UC07, reuse of shared parts.
   - name: Sharing
     description: UC09, parts for other course units.
+  - name: Document templates
+    description: UC10, the layout of documents.
   - name: Login
     description: The logged-in user.
 
@@ -827,6 +829,60 @@ paths:
           $ref: "#/components/responses/NotLoggedIn"
         "500":
           $ref: "#/components/responses/ServerError"
+    post:
+      operationId: addTemplate
+      summary: Add a document template.
+      description: Calls ManageDocumentTemplateHandler.addTemplate.
+      tags: [Document templates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentTemplate"
+      responses:
+        "201":
+          description: The document template is added.
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /api/document-templates/{templateName}:
+    parameters:
+      - $ref: "#/components/parameters/templateName"
+    patch:
+      operationId: changeTemplate
+      summary: Change one field of a document template.
+      description: |
+        Refuses the change when another user changed the field (K8).
+        The field is layout.
+      tags: [Document templates]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Change"
+      responses:
+        "200":
+          description: The field is changed.
+        "400":
+          $ref: "#/components/responses/InvalidMessage"
+        "401":
+          $ref: "#/components/responses/NotLoggedIn"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/InvalidInput"
+        "500":
+          $ref: "#/components/responses/ServerError"
 
   /api/user:
     get:
@@ -902,6 +958,15 @@ components:
       schema:
         type: string
         examples: [SAD-1]
+
+    templateName:
+      name: templateName
+      in: path
+      required: true
+      description: The name of the document template.
+      schema:
+        type: string
+        examples: [Course unit description]
 
   schemas:
     Status:
