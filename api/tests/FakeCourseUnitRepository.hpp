@@ -100,6 +100,13 @@ public:
         deleted_.push_back(part.id());
     }
 
+    void removeReusedPart(
+        const domain::CourseUnit& courseUnit,
+        const domain::CourseUnitPart& part
+    ) override {
+        deleted_.push_back(courseUnit.code() + " reuses " + part.id());
+    }
+
     void removeCriterion(const domain::Criterion& criterion) override {
         deleted_.push_back(criterion.code());
     }

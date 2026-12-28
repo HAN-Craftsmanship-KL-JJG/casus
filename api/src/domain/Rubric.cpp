@@ -170,6 +170,17 @@ std::vector<CriterionPtr> Rubric::getCriteria() const {
     return criteria;
 }
 
+std::vector<CriterionPtr> Rubric::getCriteriaOf(
+    const CourseUnitPart& part
+) const {
+    for (const auto& dimension : listDimensions()) {
+        if (dimension->isSameAs(part)) {
+            return dimension->criteria();
+        }
+    }
+    return {};
+}
+
 std::vector<DimensionPtr> Rubric::listDimensions() const {
     auto all = dimensions_;
     all.insert(all.end(), reused_.begin(), reused_.end());

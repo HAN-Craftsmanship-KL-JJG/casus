@@ -78,7 +78,9 @@ public:
 
     void reuse(const LearningOutcomePtr& learningOutcome);
 
-    // Throws when a criterion would test no learning outcome any more.
+    // Removes an own part, or the reference to a reused part.
+    // Throws when a criterion would test no learning outcome any more, or
+    // when a reused lesson or assessment uses a criterion of the part (K11).
     void remove(const CourseUnitPart& part);
 
     [[nodiscard]] bool contains(const CourseUnitPart& part) const;
@@ -130,6 +132,7 @@ public:
 private:
     void requireFreeNumber(int number) const;
     void requireNoCriterionNeeds(const CourseUnitPart& part) const;
+    void requireNoReusedPartNeeds(const CourseUnitPart& part) const;
     [[nodiscard]] bool removeLearningOutcome(const CourseUnitPart& part);
 
     std::string id_;

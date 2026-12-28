@@ -32,6 +32,13 @@ void ReusePartController::reusePart(
     handler_->reusePart(code, partId);
 }
 
+void ReusePartController::removeReusedPart(
+    const std::string& code,
+    const std::string& partId
+) {
+    handler_->removeReusedPart(code, partId);
+}
+
 void ReusePartController::copyPart(
     const std::string& code,
     const Json::Value& message

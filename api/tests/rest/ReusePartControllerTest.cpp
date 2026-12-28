@@ -42,6 +42,14 @@ TEST_F(ReusePartControllerTest, CopiesThePartOfTheMessage) {
     EXPECT_EQ(courseUnits.find("B")->planning().ownLessons().size(), 1);
 }
 
+TEST_F(ReusePartControllerTest, AddsAndRemovesAReference) {
+    controller.reusePart("B", "A-LO");
+    EXPECT_EQ(courseUnits.find("B")->listReusedParts().size(), 1);
+
+    controller.removeReusedPart("B", "A-LO");
+    EXPECT_TRUE(courseUnits.find("B")->listReusedParts().empty());
+}
+
 TEST_F(ReusePartControllerTest, RefusesAMessageWithoutThePart) {
     EXPECT_THROW(
         controller.copyPart("B", Json::Value{Json::objectValue}),

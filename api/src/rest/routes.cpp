@@ -556,11 +556,14 @@ void registerRoutes(ReusePartController& controller) {
         }
     );
 
+    // Two routes with the same path, each for its own method.
+    const std::string referencePath =
+        "/api/course-units/{code}/reused-parts/{partId}";
     // PUT for a reference: doing it twice gives the same result as doing
     // it once.
     addRoute(
         drogon::Put,
-        "/api/course-units/{code}/reused-parts/{partId}",
+        referencePath,
         {Role::COURSE_DEVELOPER},
         [&controller](
             const Request& /*request*/,
@@ -570,6 +573,22 @@ void registerRoutes(ReusePartController& controller) {
         ) {
             change(std::move(callback), succeeded, [&] {
                 controller.reusePart(code, partId);
+            });
+        }
+    );
+
+    addRoute(
+        drogon::Delete,
+        referencePath,
+        {Role::COURSE_DEVELOPER},
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId
+        ) {
+            change(std::move(callback), deleted, [&] {
+                controller.removeReusedPart(code, partId);
             });
         }
     );

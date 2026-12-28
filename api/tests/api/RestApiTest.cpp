@@ -264,6 +264,11 @@ TEST_F(RestApiTest, SharesAndReusesALesson) {
     EXPECT_EQ(api().get(unitB()).json["lessons"].size(), 2);
     // B still uses the lesson (BR13).
     EXPECT_EQ(api().remove(unitA(part)).status, invalidInput);
+
+    const std::string reference = unitB("/reused-parts/" + lessonId);
+    EXPECT_EQ(api().remove(reference).status, deleted);
+    EXPECT_EQ(api().remove(reference).status, notFound);
+    EXPECT_EQ(api().remove(unitA(part)).status, deleted);
 }
 
 // UC07, 4B. The lesson of course unit A uses a criterion that B does not have.

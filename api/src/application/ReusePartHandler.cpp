@@ -73,6 +73,27 @@ void ReusePartHandler::copyPart(
     courseUnits_->save(*courseUnit);
 }
 
+// The class diagram gives these parameters.
+void ReusePartHandler::removeReusedPart(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& partId
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    for (const auto& part : courseUnit->listReusedParts()) {
+        if (part->id() == partId) {
+            // The same operation as for an own part, so the same rules hold
+            // (K11).
+            courseUnit->remove(*part);
+            courseUnits_->removeReusedPart(*courseUnit, *part);
+            return;
+        }
+    }
+    throw domain::NotFoundException{
+        "This course unit does not reuse this part."
+    };
+}
+
 domain::CourseUnitPartPtr ReusePartHandler::findShared(
     const std::string& partId
 ) const {
