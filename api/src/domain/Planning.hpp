@@ -13,8 +13,19 @@
 
 namespace icde::domain {
 
+// The lists of a planning, for the repository that loads them.
+// A struct, because two lists of the same type are easy to swap as parameters.
+struct PlanningData {
+    std::vector<LessonPtr> lessons;
+    std::vector<AssessmentPtr> assessments;
+    std::vector<LessonPtr> reusedLessons;
+    std::vector<AssessmentPtr> reusedAssessments;
+};
+
 class Planning {
 public:
+    explicit Planning(int numberOfWeeks, PlanningData data = {});
+
     [[nodiscard]] LessonPtr addLesson(
         const std::string& name,
         int week,
@@ -43,6 +54,19 @@ public:
     [[nodiscard]] std::vector<LessonPtr> getLessons() const;
     [[nodiscard]] std::vector<AssessmentPtr> getAssessments() const;
 
+    // Refuses a shorter duration when an own lesson or assessment falls
+    // outside it (BR11, BR14).
+    void changeNumberOfWeeks(int numberOfWeeks);
+
+    [[nodiscard]] int numberOfWeeks() const;
+
+    // Own and reused apart, because only the course unit of origin may
+    // change a part (BR7).
+    [[nodiscard]] const std::vector<LessonPtr>& ownLessons() const;
+    [[nodiscard]] const std::vector<AssessmentPtr>& ownAssessments() const;
+    [[nodiscard]] const std::vector<LessonPtr>& reusedLessons() const;
+    [[nodiscard]] const std::vector<AssessmentPtr>& reusedAssessments() const;
+
 private:
     int numberOfWeeks_{};
     std::vector<LessonPtr> lessons_;
@@ -50,7 +74,7 @@ private:
     std::vector<LessonPtr> reusedLessons_;
     std::vector<AssessmentPtr> reusedAssessments_;
 
-    void checkWeek(int week);
+    void checkWeek(int week) const;
 };
 
 // A short name, so a declaration fits on one line.

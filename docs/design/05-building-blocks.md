@@ -251,8 +251,8 @@ Removing works like this:
   CourseUnit passes the question on to Rubric and Planning (K9).
 - A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion and
   Dimension.removeCriterion.
-- An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit and
-  CourseUnit.removeOutcomeUnit.
+- An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit,
+  CourseUnit.removeOutcomeUnit and CourseUnitRepository.removeOutcomeUnit.
 - A course unit: ManageCourseUnitHandler.removeCourseUnit and CourseUnitRepository.remove.
 
 #### Per business rule

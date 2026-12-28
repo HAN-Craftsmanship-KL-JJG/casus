@@ -12,7 +12,15 @@ class CourseUnit;
 
 class LearningOutcome : public CourseUnitPart {
 public:
+    LearningOutcome(PartData data, int number, std::string description);
+
     void reuseIn(CourseUnit& courseUnit) override;
+
+    [[nodiscard]] std::string kind() const override;
+    [[nodiscard]] std::string title() const override;
+
+    [[nodiscard]] int number() const;
+    [[nodiscard]] const std::string& description() const;
 
 private:
     int number_{};

@@ -24,6 +24,7 @@ outcomeUnitCredits : int) : CourseUnit
 class CourseUnit #DDEBF7 {
   - code : String
   - name : String
+  - programmeName : String
   - credits : int
   + addOutcomeUnit(name : String,\n    \
 credits : int) : OutcomeUnit

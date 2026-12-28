@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "CourseUnitPart.hpp"
@@ -12,6 +13,12 @@
 #include "LearningOutcome.hpp"
 
 namespace icde::domain {
+
+Rubric::Rubric(
+    std::vector<DimensionPtr> dimensions,
+    std::vector<DimensionPtr> reused
+)
+    : dimensions_(std::move(dimensions)), reused_(std::move(reused)) {}
 
 // Unfinished instance operation from the class diagram.
 // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
@@ -28,30 +35,35 @@ DimensionPtr Rubric::addDimension(
     return {};
 }
 
-void Rubric::reuse(const DimensionPtr& /*dimension*/) {}
+void Rubric::reuse(const DimensionPtr& dimension) {
+    reused_.push_back(dimension);
+}
 
 bool Rubric::remove(const CourseUnitPart& part) {
     const auto match = [&part](const auto& item) {
-        return item.get() == &part;
+        return item->isSameAs(part);
     };
-    std::size_t removed = 0;
-    removed += std::erase_if(dimensions_, match);
-    removed += std::erase_if(reused_, match);
-    return removed != 0;
+    std::size_t deleted = 0;
+    deleted += std::erase_if(dimensions_, match);
+    deleted += std::erase_if(reused_, match);
+    return deleted != 0;
 }
 
 bool Rubric::contains(const CourseUnitPart& part) const {
     const auto match = [&part](const auto& item) {
-        return item.get() == &part;
+        return item->isSameAs(part);
     };
     return std::ranges::any_of(dimensions_, match) ||
            std::ranges::any_of(reused_, match);
 }
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-CourseUnitPartPtr Rubric::findPart(const std::string& /*partId*/) const {
-    return {};
+CourseUnitPartPtr Rubric::findPart(const std::string& partId) const {
+    for (const auto& dimension : listDimensions()) {
+        if (dimension->id() == partId) {
+            return dimension;
+        }
+    }
+    return nullptr;
 }
 
 // Unfinished instance operation from the class diagram.
@@ -67,10 +79,30 @@ Rubric::findCriteria(const std::vector<std::string>& /*codes*/) const {
     return {};
 }
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
 std::vector<CriterionPtr> Rubric::getCriteria() const {
-    return {};
+    std::vector<CriterionPtr> criteria;
+    for (const auto& dimension : listDimensions()) {
+        criteria.insert(
+            criteria.end(),
+            dimension->criteria().begin(),
+            dimension->criteria().end()
+        );
+    }
+    return criteria;
+}
+
+std::vector<DimensionPtr> Rubric::listDimensions() const {
+    auto all = dimensions_;
+    all.insert(all.end(), reused_.begin(), reused_.end());
+    return all;
+}
+
+const std::vector<DimensionPtr>& Rubric::ownDimensions() const {
+    return dimensions_;
+}
+
+const std::vector<DimensionPtr>& Rubric::reusedDimensions() const {
+    return reused_;
 }
 
 } // namespace icde::domain

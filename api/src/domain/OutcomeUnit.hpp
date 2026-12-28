@@ -11,12 +11,28 @@ namespace icde::domain {
 
 class OutcomeUnit {
 public:
+    // The id is empty for a new outcome unit, see PartData.
+    OutcomeUnit(
+        std::string outcomeUnitId,
+        int credits,
+        const std::string& name,
+        std::vector<LearningOutcomePtr> learningOutcomes = {}
+    );
+
     [[nodiscard]] LearningOutcomePtr addLearningOutcome(
         int number,
         const std::string& description
     );
 
+    [[nodiscard]] const std::string& id() const;
+    [[nodiscard]] const std::string& name() const;
+    [[nodiscard]] int credits() const;
+
+    [[nodiscard]] const std::vector<LearningOutcomePtr>&
+    learningOutcomes() const;
+
 private:
+    std::string id_;
     std::string name_;
     int credits_{};
     std::vector<LearningOutcomePtr> learningOutcomes_;

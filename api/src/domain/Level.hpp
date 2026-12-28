@@ -7,6 +7,12 @@
 namespace icde::domain {
 
 class Level {
+public:
+    Level(int score, std::string description);
+
+    [[nodiscard]] int score() const;
+    [[nodiscard]] const std::string& description() const;
+
 private:
     int score_{};
     std::string description_;

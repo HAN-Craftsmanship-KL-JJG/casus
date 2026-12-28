@@ -15,6 +15,13 @@ namespace icde::domain {
 
 class Rubric {
 public:
+    Rubric() = default;
+
+    Rubric(
+        std::vector<DimensionPtr> dimensions,
+        std::vector<DimensionPtr> reused
+    );
+
     [[nodiscard]] DimensionPtr addDimension(
         const std::string& name,
         const std::string& criterionCode,
@@ -41,6 +48,15 @@ public:
     ) const;
 
     [[nodiscard]] std::vector<CriterionPtr> getCriteria() const;
+
+    // Own and reused dimensions together, so the caller does not see
+    // the difference (K3).
+    [[nodiscard]] std::vector<DimensionPtr> listDimensions() const;
+
+    // Apart, because only the course unit of origin may
+    // change a dimension (BR7).
+    [[nodiscard]] const std::vector<DimensionPtr>& ownDimensions() const;
+    [[nodiscard]] const std::vector<DimensionPtr>& reusedDimensions() const;
 
 private:
     std::vector<DimensionPtr> dimensions_;

@@ -10,11 +10,40 @@
 
 namespace icde::domain {
 
+// The fields of a criterion.
+// A struct instead of eight constructor parameters: the caller
+// names each field, so two texts or two numbers cannot swap places
+// without anyone noticing.
+struct CriterionData {
+    std::string id;
+    std::string code;
+    std::string name;
+    int weight{};
+    int minimumScore{};
+    std::string explanation;
+    std::vector<LevelPtr> levels;
+    std::vector<LearningOutcomePtr> learningOutcomes;
+};
+
 class Criterion {
 public:
+    explicit Criterion(CriterionData data);
+
     [[nodiscard]] bool tests(const LearningOutcome& learningOutcome) const;
 
+    [[nodiscard]] const std::string& id() const;
+    [[nodiscard]] const std::string& code() const;
+    [[nodiscard]] const std::string& name() const;
+    [[nodiscard]] int weight() const;
+    [[nodiscard]] int minimumScore() const;
+    [[nodiscard]] const std::string& explanation() const;
+    [[nodiscard]] const std::vector<LevelPtr>& levels() const;
+
+    [[nodiscard]] const std::vector<LearningOutcomePtr>&
+    learningOutcomes() const;
+
 private:
+    std::string id_;
     std::string code_;
     std::string name_;
     int weight_{};

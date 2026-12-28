@@ -16,13 +16,28 @@ class Planning;
 
 class Lesson : public CourseUnitPart, public Copyable {
 public:
+    Lesson(
+        PartData data,
+        std::string name,
+        int week,
+        std::string description,
+        std::vector<CriterionPtr> criteria
+    );
+
     [[nodiscard]] CourseUnitPartPtr copyTo(Planning& planning) override;
 
     void reuseIn(CourseUnit& courseUnit) override;
 
+    [[nodiscard]] std::string kind() const override;
+    [[nodiscard]] std::string title() const override;
     [[nodiscard]] bool hasCriteria() const;
 
     [[nodiscard]] bool covers(const Criterion& criterion) const;
+
+    [[nodiscard]] const std::string& name() const;
+    [[nodiscard]] int week() const;
+    [[nodiscard]] const std::string& description() const;
+    [[nodiscard]] const std::vector<CriterionPtr>& criteria() const;
 
 private:
     std::string name_;

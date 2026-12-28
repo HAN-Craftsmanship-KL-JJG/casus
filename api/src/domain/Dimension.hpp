@@ -16,7 +16,16 @@ class CourseUnit;
 
 class Dimension : public CourseUnitPart {
 public:
+    Dimension(
+        PartData data,
+        std::string name,
+        std::vector<CriterionPtr> criteria
+    );
+
     void reuseIn(CourseUnit& courseUnit) override;
+
+    [[nodiscard]] std::string kind() const override;
+    [[nodiscard]] std::string title() const override;
 
     [[nodiscard]] CriterionPtr addCriterion(
         const std::string& code,
@@ -29,6 +38,9 @@ public:
     );
 
     void removeCriterion(const std::string& code);
+
+    [[nodiscard]] const std::string& name() const;
+    [[nodiscard]] const std::vector<CriterionPtr>& criteria() const;
 
 private:
     std::string name_;

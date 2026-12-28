@@ -9,11 +9,20 @@
 
 namespace icde::domain {
 
+class OutcomeUnit;
+
+// Finds and stores course units (Repository, design choice K2).
+// The domain owns this interface and the data layer implements it, so the
+// domain does not depend on the database (Dependency Inversion Principle).
 class CourseUnitRepository {
 public:
     virtual ~CourseUnitRepository() = default;
 
+    // Empty when no course unit has this code.
     [[nodiscard]] virtual CourseUnitPtr find(const std::string& code) const = 0;
+
+    // All course units, sorted by code.
+    [[nodiscard]] virtual std::vector<CourseUnitPtr> findAll() const = 0;
 
     [[nodiscard]] virtual std::vector<CourseUnitPartPtr>
     findSharedParts() const = 0;
@@ -24,8 +33,17 @@ public:
 
     [[nodiscard]] virtual bool isReused(const std::string& partId) const = 0;
 
+    // Stores what is new in the course unit: the course unit itself
+    // and its outcome units.
+    // It never changes or deletes what is already stored.
+    // Another user can have changed that in the meantime, and
+    // save would undo it (K8).
+    // Each next use case adds its own new parts here.
     virtual void save(const CourseUnit& courseUnit) = 0;
 
+    // Changes one field, only when it still has the oldValue (K8).
+    // The field names the class and the attribute, such as "CourseUnit.name".
+    // Gives false when another user changed or deleted it first.
     [[nodiscard]] virtual bool changeField(
         const std::string& objectId,
         const std::string& field,
@@ -34,6 +52,10 @@ public:
     ) = 0;
 
     virtual void remove(const CourseUnit& courseUnit) = 0;
+
+    // Apart from save, because save cannot tell an outcome unit that this user
+    // deleted from an outcome unit that another user added.
+    virtual void removeOutcomeUnit(const OutcomeUnit& outcomeUnit) = 0;
 };
 
 } // namespace icde::domain

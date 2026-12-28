@@ -121,6 +121,7 @@ layout : String) : void
 package domain {
   interface CourseUnitRepository <<interface>> {
     + find(code : String) : CourseUnit
+    + findAll() : List<CourseUnit>
     + findSharedParts() : List<CourseUnitPart>
     + findSharedPart(partId : UUID) : CourseUnitPart
     + isReused(partId : UUID) : boolean
@@ -130,6 +131,7 @@ field : String,\n    \
 oldValue : String,\n    \
 newValue : String) : boolean
     + remove(courseUnit : CourseUnit) : void
+    + removeOutcomeUnit(outcomeUnit : OutcomeUnit) : void
   }
   interface ProgrammeRepository <<interface>> {
     + find(name : String) : Programme
