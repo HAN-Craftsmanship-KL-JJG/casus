@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // UC08: the number of criteria, assessments and lessons for each learning outcome.
 import { useCallback } from "react";
 

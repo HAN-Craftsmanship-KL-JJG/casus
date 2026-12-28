@@ -1,3 +1,4 @@
+// Pattern: none, a React component for the layout.
 // Shows the data of useApi, or that it is still loading or failed.
 import type { ReactNode } from "react";
 

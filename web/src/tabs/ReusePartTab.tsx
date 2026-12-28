@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // UC07: reuses a shared part of another course unit.
 import { useCallback } from "react";
 

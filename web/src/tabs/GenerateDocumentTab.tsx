@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // UC06: a PDF or Word document of a course unit.
 import { type SubmitEvent, useState } from "react";
 

@@ -1,7 +1,7 @@
-// Answers the calls to the API inside the browser, until the API can (`npm run dev:stub`).
-//
-// This is a Service Stub. It keeps example data in memory and skips the business rules, because a
-// copy of those would drift from the server. Three inputs show what a refusal looks like:
+// Pattern: Service Stub, takes the place of the API (`npm run dev:stub`).
+// Answers the calls inside the browser, with example data in memory.
+// It skips the business rules, because a copy of those would drift from the server.
+// Three inputs show what a refusal looks like:
 //   - A lesson without criteria gives a warning on BR2 (UC04, flow 6A).
 //   - The text "conflict" in a field gives status 409 (K8).
 //   - An empty field gives status 422.

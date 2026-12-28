@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // A list to choose a programme from, above the content for that programme.
 import { type ReactNode, useState } from "react";
 

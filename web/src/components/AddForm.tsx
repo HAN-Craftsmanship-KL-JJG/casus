@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // A form that adds something through the API.
 // It only checks for empty required fields. The business rules run on the server (S1).
 import { type ReactNode, type SubmitEvent, useState } from "react";

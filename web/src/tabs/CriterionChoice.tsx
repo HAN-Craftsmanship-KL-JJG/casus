@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // The criteria to choose from for a lesson or an assessment (UC04 and UC11, step 2).
 // The list includes the criteria of reused dimensions.
 import { useCallback } from "react";

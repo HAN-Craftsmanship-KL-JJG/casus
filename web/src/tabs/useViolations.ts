@@ -1,3 +1,5 @@
+// Pattern: keeps Data Transfer Objects.
+
 import { useState } from "react";
 
 import type { Violation } from "../api/types";

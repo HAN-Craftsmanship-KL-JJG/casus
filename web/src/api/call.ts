@@ -1,3 +1,4 @@
+// Pattern: Gateway, turns every failure of a call into a Result.
 // Waits for a call to the API. A refusal, an expired login and a dead network all come back as a
 // Result with a message, which saves every component a try/catch.
 

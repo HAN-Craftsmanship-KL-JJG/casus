@@ -1,3 +1,4 @@
+// Pattern: uses Gateway.
 // Loads data when a component appears, and again on reload.
 import { useCallback, useEffect, useState } from "react";
 

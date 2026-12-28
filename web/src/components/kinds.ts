@@ -1,3 +1,4 @@
+// Pattern: none, texts for the Data Transfer Objects.
 // The texts for the enumerations in the contract.
 // With Record, a kind without a text is a type error.
 import type { DocumentTemplate, NewAssessment, SharedPart } from "../api/types";

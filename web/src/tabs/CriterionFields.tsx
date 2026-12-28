@@ -1,3 +1,4 @@
+// Pattern: shows a Data Transfer Object.
 // The fields of a criterion. The forms for a new dimension and a new criterion both use them.
 import type { CourseUnit, Criterion } from "../api/types";
 import { CheckboxGroup, NumberField, TextArea, TextField } from "../components/fields";
