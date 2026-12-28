@@ -47,32 +47,35 @@ Besides ICDE itself, the hosting uses these programs:
 
 ## Start development
 
-Install Docker Desktop, run this command and open <http://localhost:8080>:
+Build and test natively.
+You need Clang, CMake, Ninja and [vcpkg](https://vcpkg.io).
+Set `VCPKG_ROOT` to the folder of vcpkg.
+Run this in `api/` or `documentserver/`:
 
 ```sh
-docker compose up -d --build
+cmake --preset release -DCMAKE_CXX_CLANG_TIDY=
+cmake --build --preset release
+ctest --preset release
 ```
 
-The first build takes a few minutes.
-Run the same command again after a change in the code.
+The first build is slow, because vcpkg then builds the libraries.
+After that, a build takes a few seconds.
+Clang-tidy is off here, because CI runs it on each pull request.
 
 ## API contract and Swagger UI
 
 The contract of the REST API is in [api/openapi.yaml](api/openapi.yaml).
 Swagger UI shows the contract, and can call the API with "Try it out".
 
-| Where                                 | Address                          |
-| ------------------------------------- | -------------------------------- |
-| Production                            | <https://icde.nl/swagger/>       |
-| Development                           | <https://dev.icde.nl/swagger/>   |
-| On a laptop, with `docker compose up` | <http://localhost:8080/swagger/> |
-| On a laptop, with `npm run dev`       | <http://localhost:5173/swagger/> |
+| Where                           | Address                          |
+| ------------------------------- | -------------------------------- |
+| Production                      | <https://icde.nl/swagger/>       |
+| Development                     | <https://dev.icde.nl/swagger/>   |
+| On a laptop, with `npm run dev` | <http://localhost:5173/swagger/> |
 
 Run `npm run dev` in `web/`.
 It passes the calls to `/api` on to port 8080, so the API must run there.
 A laptop has no login: `npm run dev` sends a fixed developer along.
-`docker compose up` does not do that: `/api/user` then gives `401`, and the page says that you are
-not logged in.
 You do not need the button Authorize in Swagger UI, because the browser sends the login itself.
 [docs/login.md](docs/login.md) explains the login.
 
