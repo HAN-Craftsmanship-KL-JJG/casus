@@ -10,6 +10,10 @@
 
 namespace icde::application {
 
+// Runs UC05. It knows only the interface ConsistencyRule, not
+// which rules there are.
+// So a new rule changes main.cpp and not this class (Strategy, Open
+// Closed Principle, K4).
 class CheckConsistencyHandler {
 public:
     explicit CheckConsistencyHandler(

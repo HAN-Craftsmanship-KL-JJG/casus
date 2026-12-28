@@ -142,6 +142,7 @@ enable_testing()
 add_executable(icde_tests
     tests/FakeCourseUnitRepository.hpp
     tests/FakeProgrammeRepository.hpp
+    tests/application/CheckConsistencyHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
     tests/domain/ConsistencyRuleTest.cpp
