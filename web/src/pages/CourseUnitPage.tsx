@@ -11,6 +11,7 @@ import { EditableField } from "../components/EditableField";
 import { Loaded } from "../components/Loaded";
 import { AssessmentsTab } from "../tabs/AssessmentsTab";
 import { CheckConsistencyTab } from "../tabs/CheckConsistencyTab";
+import { GenerateDocumentTab } from "../tabs/GenerateDocumentTab";
 import { LearningOutcomesTab } from "../tabs/LearningOutcomesTab";
 import { LessonsTab } from "../tabs/LessonsTab";
 import { ReusePartTab } from "../tabs/ReusePartTab";
@@ -25,6 +26,7 @@ const tabs: { path: string; title: string; Tab: ComponentType<TabProps> }[] = [
   { path: "lessons", title: "Lessons", Tab: LessonsTab },
   { path: "reuse", title: "Reuse", Tab: ReusePartTab },
   { path: "consistency", title: "Consistency", Tab: CheckConsistencyTab },
+  { path: "document", title: "Document", Tab: GenerateDocumentTab },
 ];
 
 export function CourseUnitPage() {
