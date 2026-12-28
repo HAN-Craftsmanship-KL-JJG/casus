@@ -97,8 +97,12 @@ add_library(application
     src/application/SharePartHandler.hpp
     src/application/ViewCoverageHandler.cpp
     src/application/ViewCoverageHandler.hpp
+    src/application/fieldChange.cpp
+    src/application/fieldChange.hpp
     src/application/findCourseUnit.cpp
-    src/application/findCourseUnit.hpp)
+    src/application/findCourseUnit.hpp
+    src/application/refuseWhenReused.cpp
+    src/application/refuseWhenReused.hpp)
 target_include_directories(application PUBLIC src/application)
 target_link_libraries(application PUBLIC domain)
 
@@ -128,6 +132,8 @@ add_library(rest
     src/rest/GenerateDocumentController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
+    src/rest/ManageRubricController.cpp
+    src/rest/ManageRubricController.hpp
     src/rest/ReusePartController.cpp
     src/rest/ReusePartController.hpp
     src/rest/SharePartController.cpp
@@ -159,6 +165,7 @@ add_executable(icde_tests
     tests/application/CheckConsistencyHandlerTest.cpp
     tests/application/GenerateDocumentHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
+    tests/application/ManageRubricHandlerTest.cpp
     tests/application/ReusePartHandlerTest.cpp
     tests/application/SharePartHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
@@ -166,10 +173,12 @@ add_executable(icde_tests
     tests/domain/CourseUnitTest.cpp
     tests/domain/DocumentTemplateTest.cpp
     tests/domain/ProgrammeTest.cpp
+    tests/domain/RubricTest.cpp
     tests/exampleCourseUnit.hpp
     tests/rest/CheckConsistencyControllerTest.cpp
     tests/rest/GenerateDocumentControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
+    tests/rest/ManageRubricControllerTest.cpp
     tests/rest/ReusePartControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
     tests/rest/answerTest.cpp

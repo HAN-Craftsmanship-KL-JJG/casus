@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -13,7 +14,9 @@
 #include "CourseUnitPart.hpp"
 #include "Criterion.hpp"
 #include "Dimension.hpp"
+#include "InvalidInputException.hpp"
 #include "LearningOutcome.hpp"
+#include "validation.hpp"
 
 namespace icde::domain {
 
@@ -23,19 +26,57 @@ Rubric::Rubric(
 )
     : dimensions_(std::move(dimensions)), reused_(std::move(reused)) {}
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+// The rubric makes the dimension with its first criterion, so a dimension
+// always has at least one (Creator, design choice K7).
+// The class diagram gives these parameters.
 DimensionPtr Rubric::addDimension(
-    const std::string& /*name*/,
-    const std::string& /*criterionCode*/,
-    const std::string& /*criterionName*/,
-    int /*weight*/,
-    int /*minimumScore*/,
-    const std::string& /*explanation*/,
-    const std::map<int, std::string>& /*levels*/,
-    const std::vector<LearningOutcomePtr>& /*learningOutcomes*/
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& name,
+    const std::string& criterionCode,
+    const std::string& criterionName,
+    int weight,
+    int minimumScore,
+    const std::string& explanation,
+    const std::map<int, std::string>& levels,
+    const std::vector<LearningOutcomePtr>& learningOutcomes
 ) {
-    return {};
+    requireNotEmpty("The name of the dimension", name);
+    if (findDimension(name)) {
+        throw InvalidInputException{
+            "The course unit already has a dimension with the name " + name +
+            "."
+        };
+    }
+    requireFreeCriterionCode(criterionCode);
+    auto dimension = std::make_shared<Dimension>(
+        PartData{},
+        name,
+        std::vector<CriterionPtr>{}
+    );
+    static_cast<void>(dimension->addCriterion(
+        criterionCode,
+        criterionName,
+        weight,
+        minimumScore,
+        explanation,
+        levels,
+        learningOutcomes
+    ));
+    dimensions_.push_back(dimension);
+    return dimension;
+}
+
+// The rubric checks this, because a dimension knows only its own criteria
+// (Information Expert).
+void Rubric::requireFreeCriterionCode(const std::string& code) const {
+    if (std::ranges::any_of(getCriteria(), [&code](const auto& criterion) {
+            return criterion->code() == code;
+        })) {
+        throw InvalidInputException{
+            "The course unit already has a criterion with the code " + code +
+            "."
+        };
+    }
 }
 
 void Rubric::reuse(const DimensionPtr& dimension) {
@@ -69,10 +110,12 @@ CourseUnitPartPtr Rubric::findPart(const std::string& partId) const {
     return nullptr;
 }
 
-// Unfinished instance operation from the class diagram.
-// NOLINTNEXTLINE(readability-convert-member-functions-to-static)
-DimensionPtr Rubric::findDimension(const std::string& /*name*/) const {
-    return {};
+DimensionPtr Rubric::findDimension(const std::string& name) const {
+    const auto found =
+        std::ranges::find_if(dimensions_, [&name](const auto& dimension) {
+            return dimension->name() == name;
+        });
+    return found == dimensions_.end() ? nullptr : *found;
 }
 
 // Unfinished instance operation from the class diagram.

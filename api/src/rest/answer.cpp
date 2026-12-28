@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <string>
+#include <vector>
 
 #include "InvalidInputException.hpp"
 #include "NotFoundException.hpp"
@@ -70,6 +71,78 @@ int readNumber(const Json::Value& message, const char* field) {
         };
     }
     return value.asInt();
+}
+
+const Json::Value& readObject(const Json::Value& message, const char* field) {
+    const Json::Value& value = findField(message, field);
+    if (!value.isObject()) {
+        throw BadMessageException{
+            std::string{"The field "} + field + " is not an object."
+        };
+    }
+    return value;
+}
+
+const Json::Value& readList(const Json::Value& message, const char* field) {
+    const Json::Value& value = findField(message, field);
+    if (!value.isArray()) {
+        throw BadMessageException{
+            std::string{"The field "} + field + " is not a list."
+        };
+    }
+    return value;
+}
+
+std::vector<std::string> readTexts(
+    const Json::Value& message,
+    const char* field
+) {
+    std::vector<std::string> texts;
+    for (const auto& item : readList(message, field)) {
+        if (!item.isString()) {
+            throw BadMessageException{
+                std::string{"The list "} + field +
+                " has an item that is no text."
+            };
+        }
+        texts.push_back(item.asString());
+    }
+    return texts;
+}
+
+std::vector<int> readNumbers(const Json::Value& message, const char* field) {
+    std::vector<int> numbers;
+    for (const auto& item : readList(message, field)) {
+        if (!item.isInt()) {
+            throw BadMessageException{
+                std::string{"The list "} + field +
+                " has an item that is no whole number."
+            };
+        }
+        numbers.push_back(item.asInt());
+    }
+    return numbers;
+}
+
+// A slash splits the path, so the API could never find the object again.
+// This is a rule of HTTP and not of education, so it is here
+// and not in the domain.
+std::string readKey(const Json::Value& message, const char* field) {
+    auto key = readText(message, field);
+    if (key.find('/') != std::string::npos) {
+        throw domain::InvalidInputException{
+            std::string{"The field "} + field + " cannot contain a /."
+        };
+    }
+    return key;
+}
+
+void requireChanged(bool changed) {
+    if (!changed) {
+        throw ConflictException{
+            "Someone else has changed this field in the meantime."
+        };
+    }
 }
 
 } // namespace icde::rest

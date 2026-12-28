@@ -12,6 +12,7 @@
 
 namespace icde::domain {
 
+class Criterion;
 class OutcomeUnit;
 
 // Finds and stores course units (Repository, design choice K2).
@@ -37,10 +38,9 @@ public:
     [[nodiscard]] virtual bool isReused(const std::string& partId) const = 0;
 
     // Stores what is new in the course unit: the course unit itself, outcome
-    // units, learning outcomes, lessons, assessments and reuse. It never
-    // changes or deletes what is already stored. Another user can have changed
-    // that in the meantime, and save would undo it (K8). UC03 adds the new
-    // dimensions here.
+    // units, parts, criteria and reuse. It never changes or deletes what is
+    // already stored. Another user can have changed that in the meantime, and
+    // save would undo it (K8).
     virtual void save(const CourseUnit& courseUnit) = 0;
 
     // Changes one field, only when it still has the oldValue (K8).
@@ -55,10 +55,11 @@ public:
 
     virtual void remove(const CourseUnit& courseUnit) = 0;
 
-    // Apart from save, because save cannot tell a part or an outcome unit that
-    // this user deleted from one that another user added.
+    // Apart from save, because save cannot tell an object that this user
+    // deleted from one that another user added.
     // One operation for all kinds of part (Polymorphism).
     virtual void removePart(const CourseUnitPart& part) = 0;
+    virtual void removeCriterion(const Criterion& criterion) = 0;
     virtual void removeOutcomeUnit(const OutcomeUnit& outcomeUnit) = 0;
 };
 

@@ -12,6 +12,7 @@
 #include "CourseUnit.hpp"
 #include "CourseUnitPart.hpp"
 #include "CourseUnitRepository.hpp"
+#include "Criterion.hpp"
 #include "OutcomeUnit.hpp"
 
 namespace icde::tests {
@@ -97,6 +98,10 @@ public:
 
     void removePart(const domain::CourseUnitPart& part) override {
         deleted_.push_back(part.id());
+    }
+
+    void removeCriterion(const domain::Criterion& criterion) override {
+        deleted_.push_back(criterion.code());
     }
 
     void removeOutcomeUnit(const domain::OutcomeUnit& outcomeUnit) override {

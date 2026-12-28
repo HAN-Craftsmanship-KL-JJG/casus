@@ -22,6 +22,8 @@
 #include "LessonContributesRule.hpp"
 #include "ManageCourseUnitController.hpp"
 #include "ManageCourseUnitHandler.hpp"
+#include "ManageRubricController.hpp"
+#include "ManageRubricHandler.hpp"
 #include "PostgresCourseUnitRepository.hpp"
 #include "PostgresDocumentTemplateRepository.hpp"
 #include "PostgresProgrammeRepository.hpp"
@@ -89,6 +91,10 @@ int main() {
             manageCourseUnit
         };
         icde::rest::registerRoutes(manageCourseUnitController);
+
+        icde::application::ManageRubricHandler manageRubric{courseUnits};
+        icde::rest::ManageRubricController manageRubricController{manageRubric};
+        icde::rest::registerRoutes(manageRubricController);
 
         // The only list of the consistency rules. Add a new rule
         // here (design choice K4).

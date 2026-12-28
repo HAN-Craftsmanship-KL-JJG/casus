@@ -36,6 +36,11 @@ public:
         const std::vector<LearningOutcomePtr>& learningOutcomes
     );
 
+    // Throws when an own or reused criterion has this code. Lessons and
+    // assessments find a criterion by its code, so each code is there
+    // only once.
+    void requireFreeCriterionCode(const std::string& code) const;
+
     void reuse(const DimensionPtr& dimension);
 
     [[nodiscard]] bool remove(const CourseUnitPart& part);
@@ -44,6 +49,9 @@ public:
 
     [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
 
+    // Empty when no own dimension has this name.
+    // Without the reused ones, because only the course unit of origin
+    // may change those (BR7).
     [[nodiscard]] DimensionPtr findDimension(const std::string& name) const;
 
     [[nodiscard]] std::vector<CriterionPtr> findCriteria(

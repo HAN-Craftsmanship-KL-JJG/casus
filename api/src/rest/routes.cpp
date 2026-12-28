@@ -15,6 +15,7 @@
 #include "CheckConsistencyController.hpp"
 #include "GenerateDocumentController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "ManageRubricController.hpp"
 #include "ReusePartController.hpp"
 #include "SharePartController.hpp"
 #include "ViewCoverageController.hpp"
@@ -272,6 +273,78 @@ void registerRoutes(ManageCourseUnitController& controller) {
     );
 
     registerLearningOutcomeRoutes(controller);
+}
+
+void registerRoutes(ManageRubricController& controller) {
+    addRoute(
+        drogon::Post,
+        "/api/course-units/{code}/dimensions",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            change(std::move(callback), created, [&] {
+                controller.addDimension(code, readMessage(request));
+            });
+        }
+    );
+
+    addRoute(
+        drogon::Post,
+        "/api/course-units/{code}/dimensions/{dimensionName}/criteria",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& dimensionName
+        ) {
+            change(std::move(callback), created, [&] {
+                controller
+                    .addCriterion(code, dimensionName, readMessage(request));
+            });
+        }
+    );
+
+    // Two routes with the same path, each for its own method.
+    const std::string criterionPath =
+        "/api/course-units/{code}/dimensions/{dimensionName}"
+        "/criteria/{criterionCode}";
+    addRoute(
+        drogon::Patch,
+        criterionPath,
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& dimensionName,
+            const std::string& criterionCode
+        ) {
+            change(std::move(callback), succeeded, [&] {
+                controller.changeCriterion(
+                    code,
+                    dimensionName,
+                    criterionCode,
+                    readMessage(request)
+                );
+            });
+        }
+    );
+    addRoute(
+        drogon::Delete,
+        criterionPath,
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& dimensionName,
+            const std::string& criterionCode
+        ) {
+            change(std::move(callback), deleted, [&] {
+                controller.removeCriterion(code, dimensionName, criterionCode);
+            });
+        }
+    );
 }
 
 void registerRoutes(const CheckConsistencyController& controller) {

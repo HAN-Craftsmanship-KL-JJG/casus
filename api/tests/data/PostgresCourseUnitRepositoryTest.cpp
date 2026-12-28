@@ -14,9 +14,11 @@
 #include "InvalidInputException.hpp"
 #include "Lesson.hpp"
 #include "ManageCourseUnitHandler.hpp"
+#include "ManageRubricHandler.hpp"
 #include "Planning.hpp"
 #include "PostgresProgrammeRepository.hpp"
 #include "ReusePartHandler.hpp"
+#include "Rubric.hpp"
 #include "SharePartHandler.hpp"
 #include "connectDatabase.hpp"
 
@@ -24,6 +26,7 @@ namespace {
 
 constexpr int credits = 15;
 constexpr int numberOfWeeks = 8;
+constexpr int weight = 40;
 
 // Integration tests: the handlers with the real repositories
 // and a real PostgreSQL.
@@ -102,26 +105,38 @@ protected:
             ->id();
     }
 
-    // Stores a dimension with one criterion and one level in TEST-A.
-    // With SQL, because no use case makes a dimension yet (UC03).
-    void insertDimension() const {
-        database_->execSqlSync(
-            R"(WITH new_part AS (
-                   INSERT INTO part DEFAULT VALUES RETURNING part_id
-               ), new_dimension AS (
-                   INSERT INTO dimension (part_id, name, course_unit_id)
-                   SELECT part_id, 'Design', course_unit_id
-                   FROM new_part, course_unit WHERE code = 'TEST-A'
-                   RETURNING part_id
-               ), new_criterion AS (
-                   INSERT INTO criterion
-                       (code, name, weight, minimum_score, dimension_id)
-                   SELECT 'C1', 'Diagrams', 1, 5, part_id FROM new_dimension
-                   RETURNING criterion_id
-               )
-               INSERT INTO level (score, description, criterion_id)
-               SELECT 10, 'Good', criterion_id FROM new_criterion)"
+    // Stores a learning outcome, and a dimension with the criterion C1
+    // that tests it, in TEST-A.
+    void addDimension() const {
+        handler_->addLearningOutcome("TEST-A", "Design", 1, "Draw a diagram");
+        icde::application::ManageRubricHandler{*courseUnits_}.addDimension(
+            "TEST-A",
+            "Diagrams",
+            "C1",
+            "Class diagram",
+            weight,
+            4,
+            "",
+            {{2, "Weak"}, {4, "Enough"}},
+            {1}
         );
+    }
+
+    // Changes a field of the criterion of addDimension.
+    [[nodiscard]] bool changeCriterion(
+        const std::string& field,
+        const std::string& oldValue,
+        const std::string& newValue
+    ) const {
+        return icde::application::ManageRubricHandler{*courseUnits_}
+            .changeCriterion(
+                "TEST-A",
+                "Diagrams",
+                "C1",
+                field,
+                oldValue,
+                newValue
+            );
     }
 
     [[nodiscard]] icde::data::PostgresCourseUnitRepository&
@@ -216,8 +231,8 @@ TEST_F(PostgresCourseUnitRepositoryTest, SharesAndReusesALesson) {
 // The database keeps a course unit that still has criteria or levels, so
 // remove() must delete those rows first.
 TEST_F(PostgresCourseUnitRepositoryTest, RemovesACourseUnitWithARubric) {
-    insertDimension();
-    ASSERT_EQ(courseUnits().find("TEST-A")->listOwnParts().size(), 1);
+    addDimension();
+    ASSERT_EQ(courseUnits().find("TEST-A")->listOwnParts().size(), 2);
 
     courseUnits().remove(*courseUnits().find("TEST-A"));
 
@@ -291,4 +306,61 @@ TEST_F(PostgresCourseUnitRepositoryTest, RemovesAPartUnlessItIsReused) {
         icde::domain::InvalidInputException
     );
     EXPECT_EQ(courseUnits().find("TEST-A")->planning().ownLessons().size(), 1);
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, StoresARubric) {
+    addDimension();
+
+    const auto criterion = courseUnits()
+                               .find("TEST-A")
+                               ->rubric()
+                               .findDimension("Diagrams")
+                               ->findCriterion("C1");
+    ASSERT_NE(criterion, nullptr);
+    EXPECT_EQ(criterion->weight(), 40);
+    EXPECT_EQ(criterion->minimumScore(), 4);
+    ASSERT_EQ(criterion->levels().size(), 2);
+    EXPECT_EQ(criterion->levels().at(1)->description(), "Enough");
+    ASSERT_EQ(criterion->learningOutcomes().size(), 1);
+    EXPECT_EQ(criterion->learningOutcomes().at(0)->number(), 1);
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, ChangesEachFieldOfACriterion) {
+    addDimension();
+
+    EXPECT_TRUE(changeCriterion("name", "Class diagram", "Classes"));
+    EXPECT_TRUE(changeCriterion("weight", "40", "60"));
+    EXPECT_TRUE(changeCriterion("minimumScore", "4", "8"));
+    EXPECT_TRUE(changeCriterion("explanation", "", "Follows UML"));
+    // Someone else changed 40 to 60 first (K8).
+    EXPECT_FALSE(changeCriterion("weight", "40", "50"));
+
+    const auto criterion =
+        courseUnits().find("TEST-A")->rubric().getCriteria().at(0);
+    EXPECT_EQ(criterion->name(), "Classes");
+    EXPECT_EQ(criterion->weight(), 60);
+    EXPECT_EQ(criterion->minimumScore(), 8);
+    EXPECT_EQ(criterion->explanation(), "Follows UML");
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, AddsAndRemovesACriterion) {
+    addDimension();
+    icde::application::ManageRubricHandler rubrics{courseUnits()};
+    rubrics.addCriterion(
+        "TEST-A",
+        "Diagrams",
+        "C2",
+        "Sequence diagram",
+        weight,
+        4,
+        "",
+        {{4, "Enough"}},
+        {1}
+    );
+
+    rubrics.removeCriterion("TEST-A", "Diagrams", "C1");
+
+    const auto criteria = courseUnits().find("TEST-A")->rubric().getCriteria();
+    ASSERT_EQ(criteria.size(), 1);
+    EXPECT_EQ(criteria.at(0)->code(), "C2");
 }

@@ -85,6 +85,7 @@ public:
 
     [[nodiscard]] CourseUnitPartPtr findPart(const std::string& partId) const;
 
+    // Own and reused. Throws when one of the numbers does not exist.
     [[nodiscard]] std::vector<LearningOutcomePtr> findLearningOutcomes(
         const std::vector<int>& numbers
     ) const;

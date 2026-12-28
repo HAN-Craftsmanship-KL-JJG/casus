@@ -262,7 +262,7 @@ lessons of a criterion and CourseUnitRepository.isReused for BR13.
 | --- | --- | --- |
 | UC01 | ManageCourseUnitHandler | Programme.createCourseUnit, CourseUnit.addOutcomeUnit, CourseUnit.removeOutcomeUnit |
 | UC02 | ManageCourseUnitHandler | CourseUnit.addLearningOutcome, OutcomeUnit.addLearningOutcome |
-| UC03 | ManageRubricHandler | Rubric.addDimension, Dimension.addCriterion |
+| UC03 | ManageRubricHandler | CourseUnit.findLearningOutcomes, Rubric.addDimension, Dimension.addCriterion |
 | UC04 | ManagePlanningHandler | Rubric.findCriteria, Planning.addLesson, LessonContributesRule |
 | UC05 | CheckConsistencyHandler | ConsistencyRule with five rules, Violation |
 | UC06 | GenerateDocumentHandler | DocumentTemplate.createContent, DocumentConverter.convert |
@@ -283,8 +283,8 @@ Removing works like this:
   CourseUnit passes the question on to OutcomeUnit, Rubric and Planning (K9).
   It refuses to remove the only learning outcome of a criterion, because a criterion tests at least
   one ([Associations](08-concepts.md#associations)).
-- A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion and
-  Dimension.removeCriterion.
+- A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion,
+  Dimension.removeCriterion and CourseUnitRepository.removeCriterion.
 - An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit,
   CourseUnit.removeOutcomeUnit and CourseUnitRepository.removeOutcomeUnit.
 - A course unit: ManageCourseUnitHandler.removeCourseUnit and CourseUnitRepository.remove.
