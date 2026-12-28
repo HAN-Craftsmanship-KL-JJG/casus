@@ -108,7 +108,7 @@ The container `setup` runs `infra/setup.sh` at every start of `infra`.
 The script does what neither program can read from a file:
 
 - registers Beszel, pgAdmin and ICDE as clients in Pocket ID
-- makes the group `icde` in Pocket ID: only its members can log in to ICDE
+- makes the groups in Pocket ID, and sets which programs their members can log in to
 - marks every email address in Pocket ID as verified, because Beszel refuses an unverified one
 - sets Pocket ID as the login of Beszel
 - gives the Beszel agent the key of Beszel
@@ -132,7 +132,10 @@ A group decides which programs an account may log in to.
 
 | Group | Gives access to | For |
 | --- | --- | --- |
-| `icde` | The ICDE sites, production and development | Users of ICDE |
+| `course-developer` | The ICDE sites, production and development | Course developers |
+| `programme-coordinator` | The same | Programme coordinators |
+| `functional-administrator` | The same | Functional administrators |
+| `guest` | The same | Anyone who may read everything and change nothing |
 | `developers` | The ICDE sites, Beszel and pgAdmin | The team |
 
 An account in no group can log in to Pocket ID, but to nothing else.
@@ -140,7 +143,10 @@ Pocket ID then shows "You are not allowed to access this service."
 Change the rules in `infra/setup.sh`, not in the admin screen: the next start of `infra` sets
 them back.
 
-The roles of the design document, such as programme coordinator, are not groups yet.
+The first four groups are the roles of the design document.
+[Login](login.md#who-may-do-what) shows what each role may do.
+An account can be in more than one group.
+`developers` is no role: a member of the team also needs a role group, or the API answers `403`.
 
 Admin rights in Pocket ID are separate from the groups.
 Give them only to whoever manages accounts, with `Admin Privileges` in the account.
@@ -254,7 +260,7 @@ After that, doco-cd keeps the application and `infra` up to date.
 6. Run `docker compose up -d` in `/srv/infra/`.
 7. Open <https://auth.icde.nl/setup> at once and make the admin account of Pocket ID.
    The first visitor of that address becomes admin.
-   Put that account in the group `developers`, see [Accounts](#accounts).
+   Put that account in the group `developers` and in the role groups, see [Accounts](#accounts).
 8. Run `docker compose up -d` again, so `setup.sh` verifies the email address.
 9. Store the value of `WEBHOOK_SECRET` as a secret in the GitHub environments `production` and
    `development`.
