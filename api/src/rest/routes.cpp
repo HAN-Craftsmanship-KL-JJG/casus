@@ -176,6 +176,20 @@ void registerRoutes(const ViewCoverageController& controller) {
             });
         }
     );
+
+    addRoute(
+        drogon::Get,
+        "/api/programmes/{programmeName}/coverage",
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& programmeName
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller.getCoverage(programmeName);
+            });
+        }
+    );
 }
 
 void registerRoutes(ManageCourseUnitController& controller) {
