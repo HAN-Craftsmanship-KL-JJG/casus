@@ -1,55 +1,18 @@
 #include <drogon/HttpAppFramework.h>
-#include <drogon/HttpRequest.h>
-#include <drogon/HttpResponse.h>
-#include <drogon/HttpTypes.h>
 #include <drogon/orm/DbClient.h>
 
 #include <cstdint>
 #include <exception>
-#include <functional>
 #include <iostream>
-#include <utility>
 
 #include "PostgresProgrammeRepository.hpp"
 #include "ViewCoverageController.hpp"
 #include "ViewCoverageHandler.hpp"
-#include "status.hpp"
-#include "user.hpp"
+#include "routes.hpp"
 
 namespace {
 
-using Callback = std::function<void(const drogon::HttpResponsePtr&)>;
-
 constexpr std::uint16_t port = 8080;
-
-void status(const drogon::HttpRequestPtr& /*request*/, Callback&& callback) {
-    // Drogon hands the callback over, so this function takes it over.
-    const Callback respond = std::move(callback);
-    respond(
-        drogon::HttpResponse::newHttpJsonResponse(icde::rest::makeStatus())
-    );
-}
-
-// The user that the proxy has logged in, from its headers. See docs/login.md.
-void user(const drogon::HttpRequestPtr& request, Callback&& callback) {
-    const Callback respond = std::move(callback);
-    const icde::rest::LoggedInUser user{
-        .id = request->getHeader("X-Auth-Request-User"),
-        .email = request->getHeader("X-Auth-Request-Email"),
-        .name = request->getHeader("X-Auth-Request-Preferred-Username"),
-        .groups = request->getHeader("X-Auth-Request-Groups"),
-    };
-    // No header: the request did not pass the login.
-    if (user.id.empty()) {
-        const auto response = drogon::HttpResponse::newHttpResponse();
-        response->setStatusCode(drogon::k401Unauthorized);
-        respond(response);
-        return;
-    }
-    respond(
-        drogon::HttpResponse::newHttpJsonResponse(icde::rest::makeUser(user))
-    );
-}
 
 } // namespace
 
@@ -72,26 +35,9 @@ int main() {
         const icde::rest::ViewCoverageController viewCoverageController{
             viewCoverage
         };
+        icde::rest::registerRoutes(viewCoverageController);
 
-        drogon::app().registerHandler("/api/status", &status, {drogon::Get});
-        drogon::app().registerHandler("/api/user", &user, {drogon::Get});
-
-        // When the database fails, Drogon logs the exception and answers 500.
-        drogon::app().registerHandler(
-            "/api/programmes",
-            [&viewCoverageController](
-                const drogon::HttpRequestPtr& /*request*/,
-                Callback&& callback
-            ) {
-                const Callback respond = std::move(callback);
-                respond(
-                    drogon::HttpResponse::newHttpJsonResponse(
-                        viewCoverageController.getProgrammes()
-                    )
-                );
-            },
-            {drogon::Get}
-        );
+        icde::rest::registerGeneralRoutes();
 
         // Only /tmp is writable in the container.
         drogon::app().setUploadPath("/tmp/uploads");

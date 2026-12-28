@@ -120,6 +120,8 @@ add_library(rest
     src/rest/ViewCoverageController.hpp
     src/rest/answer.cpp
     src/rest/answer.hpp
+    src/rest/routes.cpp
+    src/rest/routes.hpp
     src/rest/status.cpp
     src/rest/status.hpp
     src/rest/user.cpp
