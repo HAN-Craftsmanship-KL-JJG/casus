@@ -1,3 +1,5 @@
+// Pattern: tests the Domain Model.
+
 #include <gtest/gtest.h>
 
 #include "AssessmentKind.hpp"

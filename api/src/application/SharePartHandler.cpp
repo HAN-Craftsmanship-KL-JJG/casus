@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC09 (K1).
+
 #include "SharePartHandler.hpp"
 
 #include <string>

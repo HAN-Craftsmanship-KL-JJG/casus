@@ -1,3 +1,5 @@
+// Pattern: tests the Remote Facade.
+
 #include "ManageCourseUnitController.hpp"
 
 #include <gtest/gtest.h>

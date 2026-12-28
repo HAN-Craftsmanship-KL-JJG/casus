@@ -1,3 +1,5 @@
+// Pattern: Domain Model, the result of a consistency rule (Strategy).
+
 #ifndef API_DOMAIN_VIOLATION_HPP
 #define API_DOMAIN_VIOLATION_HPP
 

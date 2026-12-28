@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the path of every endpoint.
+
 #include "routes.hpp"
 
 #include <drogon/HttpAppFramework.h>

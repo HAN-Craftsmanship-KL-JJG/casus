@@ -1,3 +1,5 @@
+// Pattern: tests the Remote Facade.
+
 #include "ViewCoverageController.hpp"
 
 #include <gtest/gtest.h>

@@ -1,3 +1,5 @@
+// Pattern: Strategy, the consistency rule for BR3 (K4).
+
 #include "CriterionHasLessonRule.hpp"
 
 #include <algorithm>

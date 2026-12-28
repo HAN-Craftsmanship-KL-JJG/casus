@@ -1,3 +1,5 @@
+// Pattern: none, helper functions for the classes of the Domain Model.
+
 #ifndef API_DOMAIN_VALIDATION_HPP
 #define API_DOMAIN_VALIDATION_HPP
 

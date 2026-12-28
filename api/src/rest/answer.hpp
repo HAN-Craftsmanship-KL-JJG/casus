@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the answer of every endpoint.
+
 #ifndef API_REST_ANSWER_HPP
 #define API_REST_ANSWER_HPP
 

@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC06 (K1).
+
 #include "GenerateDocumentHandler.hpp"
 
 #include <cstddef>

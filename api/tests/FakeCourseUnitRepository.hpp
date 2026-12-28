@@ -1,3 +1,5 @@
+// Pattern: Service Stub, takes the place of a Repository.
+
 #ifndef API_TESTS_FAKECOURSEUNITREPOSITORY_HPP
 #define API_TESTS_FAKECOURSEUNITREPOSITORY_HPP
 

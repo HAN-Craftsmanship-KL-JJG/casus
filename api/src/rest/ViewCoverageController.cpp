@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC08.
+
 #include "ViewCoverageController.hpp"
 
 #include <json/value.h>

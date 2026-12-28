@@ -1,3 +1,5 @@
+// Pattern: Domain Model, the kinds of a document.
+
 #ifndef API_DOMAIN_DOCUMENTKIND_HPP
 #define API_DOMAIN_DOCUMENTKIND_HPP
 

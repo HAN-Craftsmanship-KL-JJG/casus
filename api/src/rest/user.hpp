@@ -1,3 +1,5 @@
+// Pattern: Data Transfer Object, the logged-in user.
+
 #ifndef API_REST_USER_HPP
 #define API_REST_USER_HPP
 

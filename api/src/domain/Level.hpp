@@ -1,3 +1,5 @@
+// Pattern: Domain Model, a score of a criterion with its text.
+
 #ifndef API_DOMAIN_LEVEL_HPP
 #define API_DOMAIN_LEVEL_HPP
 

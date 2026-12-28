@@ -1,3 +1,5 @@
+// Pattern: Domain Model, Information Expert for its own weeks (BR14).
+
 #ifndef API_DOMAIN_ASSESSMENT_HPP
 #define API_DOMAIN_ASSESSMENT_HPP
 

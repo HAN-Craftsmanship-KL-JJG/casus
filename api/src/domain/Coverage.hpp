@@ -1,3 +1,5 @@
+// Pattern: Domain Model, the result of UC08.
+
 #ifndef API_DOMAIN_COVERAGE_HPP
 #define API_DOMAIN_COVERAGE_HPP
 

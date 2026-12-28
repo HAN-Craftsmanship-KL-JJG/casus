@@ -1,3 +1,5 @@
+// Pattern: tests the Domain Model.
+
 #include "Programme.hpp"
 
 #include <gtest/gtest.h>

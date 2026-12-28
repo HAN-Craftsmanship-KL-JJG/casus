@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC09.
+
 #include "SharePartController.hpp"
 
 #include <string>

@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC03 (K1).
+
 #ifndef API_APPLICATION_MANAGERUBRICHANDLER_HPP
 #define API_APPLICATION_MANAGERUBRICHANDLER_HPP
 

@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC05.
+
 #ifndef API_REST_CHECKCONSISTENCYCONTROLLER_HPP
 #define API_REST_CHECKCONSISTENCYCONTROLLER_HPP
 

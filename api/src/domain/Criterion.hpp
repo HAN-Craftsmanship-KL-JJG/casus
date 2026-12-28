@@ -1,3 +1,6 @@
+// Pattern: Domain Model.
+// Pattern: Identity Field for the id.
+
 #ifndef API_DOMAIN_CRITERION_HPP
 #define API_DOMAIN_CRITERION_HPP
 

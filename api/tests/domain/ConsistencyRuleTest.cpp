@@ -1,3 +1,5 @@
+// Pattern: tests each Strategy.
+
 #include <gtest/gtest.h>
 
 #include <string>

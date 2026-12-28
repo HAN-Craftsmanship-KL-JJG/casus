@@ -1,3 +1,5 @@
+// Pattern: tests the Service Layer, with a Service Stub as Repository.
+
 #include "ManageCourseUnitHandler.hpp"
 
 #include <gtest/gtest.h>

@@ -1,3 +1,6 @@
+// Pattern: tests the Repository, the Identity Map and the Optimistic Offline
+// Lock.
+
 #include "PostgresCourseUnitRepository.hpp"
 
 #include <drogon/orm/DbClient.h>

@@ -1,3 +1,5 @@
+// Pattern: none, a helper function for texts.
+
 #include "joinTexts.hpp"
 
 #include <string>

@@ -1,3 +1,5 @@
+// Pattern: Strategy, the consistency rule for BR1 (K4).
+
 #include "LearningOutcomeTestedRule.hpp"
 
 #include <algorithm>

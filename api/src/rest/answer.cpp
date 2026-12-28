@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the answer of every endpoint.
+
 #include "answer.hpp"
 
 #include <json/value.h>

@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC07.
+
 #ifndef API_REST_REUSEPARTCONTROLLER_HPP
 #define API_REST_REUSEPARTCONTROLLER_HPP
 

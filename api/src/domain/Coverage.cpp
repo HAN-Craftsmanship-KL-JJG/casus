@@ -1,3 +1,5 @@
+// Pattern: Domain Model, the result of UC08.
+
 #include "Coverage.hpp"
 
 namespace icde::domain {

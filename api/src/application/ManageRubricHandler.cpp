@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC03 (K1).
+
 #include "ManageRubricHandler.hpp"
 
 #include <map>

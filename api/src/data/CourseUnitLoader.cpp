@@ -1,3 +1,5 @@
+// Pattern: Data Mapper and Identity Map, from rows to course units.
+
 #include "CourseUnitLoader.hpp"
 
 #include <drogon/orm/DbClient.h>

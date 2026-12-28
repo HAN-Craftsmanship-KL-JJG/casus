@@ -1,3 +1,5 @@
+// Pattern: none, helper functions for the classes of the Domain Model.
+
 #include "validation.hpp"
 
 #include <string>

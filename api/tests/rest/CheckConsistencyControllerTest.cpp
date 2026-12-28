@@ -1,3 +1,5 @@
+// Pattern: tests the Remote Facade.
+
 #include "CheckConsistencyController.hpp"
 
 #include <gtest/gtest.h>

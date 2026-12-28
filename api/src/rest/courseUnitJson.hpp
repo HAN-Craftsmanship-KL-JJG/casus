@@ -1,3 +1,5 @@
+// Pattern: Data Transfer Object, made from the Domain Model.
+
 #ifndef API_REST_COURSEUNITJSON_HPP
 #define API_REST_COURSEUNITJSON_HPP
 

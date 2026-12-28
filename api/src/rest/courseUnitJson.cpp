@@ -1,3 +1,5 @@
+// Pattern: Data Transfer Object, made from the Domain Model.
+
 #include "courseUnitJson.hpp"
 
 #include <json/value.h>

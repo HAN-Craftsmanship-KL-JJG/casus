@@ -1,3 +1,5 @@
+// Pattern: Strategy, the consistency rule for BR1 (K4).
+
 #ifndef API_DOMAIN_LEARNINGOUTCOMETESTEDRULE_HPP
 #define API_DOMAIN_LEARNINGOUTCOMETESTEDRULE_HPP
 

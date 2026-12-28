@@ -1,3 +1,5 @@
+// Pattern: tests the Repository.
+
 #include "PostgresDocumentTemplateRepository.hpp"
 
 #include <drogon/orm/DbClient.h>

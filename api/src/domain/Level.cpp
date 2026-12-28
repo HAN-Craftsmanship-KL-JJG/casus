@@ -1,3 +1,5 @@
+// Pattern: Domain Model, a score of a criterion with its text.
+
 #include "Level.hpp"
 
 #include <string>

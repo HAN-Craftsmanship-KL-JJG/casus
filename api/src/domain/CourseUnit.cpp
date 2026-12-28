@@ -1,3 +1,6 @@
+// Pattern: Domain Model, Creator of its outcome units (K7).
+// Pattern: Identity Field for the id.
+
 #include "CourseUnit.hpp"
 
 #include <algorithm>

@@ -1,3 +1,5 @@
+// Pattern: Repository and Data Mapper, for programmes.
+
 #include "PostgresProgrammeRepository.hpp"
 
 #include <drogon/orm/DbClient.h>

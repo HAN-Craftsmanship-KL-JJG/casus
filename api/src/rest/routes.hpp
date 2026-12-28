@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the path of every endpoint.
+
 #ifndef API_REST_ROUTES_HPP
 #define API_REST_ROUTES_HPP
 

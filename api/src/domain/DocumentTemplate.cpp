@@ -1,3 +1,5 @@
+// Pattern: Domain Model, Information Expert for the content of a document (K5).
+
 #include "DocumentTemplate.hpp"
 
 #include <algorithm>

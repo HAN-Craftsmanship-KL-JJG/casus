@@ -1,3 +1,5 @@
+// Pattern: tests the Remote Facade.
+
 #include "GenerateDocumentController.hpp"
 
 #include <gtest/gtest.h>

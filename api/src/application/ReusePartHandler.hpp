@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC07 (K1).
+
 #ifndef API_APPLICATION_REUSEPARTHANDLER_HPP
 #define API_APPLICATION_REUSEPARTHANDLER_HPP
 

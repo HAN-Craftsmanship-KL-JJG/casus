@@ -1,3 +1,5 @@
+// Pattern: Repository and Data Mapper, for document templates.
+
 #include "PostgresDocumentTemplateRepository.hpp"
 
 #include <drogon/orm/DbClient.h>

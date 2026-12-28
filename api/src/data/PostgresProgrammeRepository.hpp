@@ -1,3 +1,5 @@
+// Pattern: Repository and Data Mapper, for programmes.
+
 #ifndef API_DATA_POSTGRESPROGRAMMEREPOSITORY_HPP
 #define API_DATA_POSTGRESPROGRAMMEREPOSITORY_HPP
 

@@ -1,3 +1,6 @@
+// Pattern: Repository and Data Mapper, for course units.
+// Pattern: Optimistic Offline Lock in changeField (K8).
+
 #include "PostgresCourseUnitRepository.hpp"
 
 #include <drogon/orm/DbClient.h>

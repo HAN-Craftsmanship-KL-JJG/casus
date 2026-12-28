@@ -1,3 +1,5 @@
+// Pattern: none, a helper function for the repositories.
+
 #include "transaction.hpp"
 
 #include <drogon/orm/DbClient.h>

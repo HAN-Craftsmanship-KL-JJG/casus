@@ -1,3 +1,5 @@
+// Pattern: Strategy, the consistency rule for BR5 (K4).
+
 #ifndef API_DOMAIN_ASSESSMENTLOADRULE_HPP
 #define API_DOMAIN_ASSESSMENTLOADRULE_HPP
 

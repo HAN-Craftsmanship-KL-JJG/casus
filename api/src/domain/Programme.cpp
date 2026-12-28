@@ -1,3 +1,5 @@
+// Pattern: Domain Model, Creator of course units (K7).
+
 #include "Programme.hpp"
 
 #include <memory>

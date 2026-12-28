@@ -1,3 +1,5 @@
+// Pattern: Service Layer and GRASP Controller, for UC08 (K1).
+
 #include "ViewCoverageHandler.hpp"
 
 #include <string>

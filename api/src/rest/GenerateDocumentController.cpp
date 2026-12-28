@@ -1,3 +1,5 @@
+// Pattern: Remote Facade, the endpoints of UC06.
+
 #include "GenerateDocumentController.hpp"
 
 #include <json/value.h>

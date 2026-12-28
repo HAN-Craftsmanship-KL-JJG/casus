@@ -1,3 +1,5 @@
+// Pattern: none, a helper function for the repositories.
+
 #ifndef API_DATA_TRANSACTION_HPP
 #define API_DATA_TRANSACTION_HPP
 

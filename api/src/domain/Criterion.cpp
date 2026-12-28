@@ -1,3 +1,6 @@
+// Pattern: Domain Model.
+// Pattern: Identity Field for the id.
+
 #include "Criterion.hpp"
 
 #include <algorithm>

@@ -1,3 +1,5 @@
+// Pattern: Data Transfer Object, the version of the API.
+
 #include "status.hpp"
 
 #include <json/value.h>

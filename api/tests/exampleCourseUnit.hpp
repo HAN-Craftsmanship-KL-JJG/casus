@@ -1,3 +1,5 @@
+// Pattern: none, example data for the tests.
+
 #ifndef API_TESTS_EXAMPLECOURSEUNIT_HPP
 #define API_TESTS_EXAMPLECOURSEUNIT_HPP
 

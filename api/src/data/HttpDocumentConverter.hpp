@@ -1,3 +1,5 @@
+// Pattern: Adapter and Gateway, for the documentserver (A2).
+
 #ifndef API_DATA_HTTPDOCUMENTCONVERTER_HPP
 #define API_DATA_HTTPDOCUMENTCONVERTER_HPP
 
