@@ -98,6 +98,8 @@ fileType : FileType) : byte[]
 partId : UUID) : void
     + copyPart(courseUnitCode : String,\n    \
 partId : UUID) : void
+    + removeReusedPart(courseUnitCode : String,\n    \
+partId : UUID) : void
   }
   class ViewCoverageHandler {
     - programmes : ProgrammeRepository
@@ -132,6 +134,8 @@ oldValue : String,\n    \
 newValue : String) : boolean
     + remove(courseUnit : CourseUnit) : void
     + removePart(part : CourseUnitPart) : void
+    + removeReusedPart(courseUnit : CourseUnit,\n    \
+part : CourseUnitPart) : void
     + removeCriterion(criterion : Criterion) : void
     + removeOutcomeUnit(outcomeUnit : OutcomeUnit) : void
   }

@@ -86,6 +86,9 @@ A copy (3A) goes through the add operation of Planning (S3).
 
 ![SD copyPart](diagrams/sd-uc07-copy-part.svg)
 
+Removing a reference (1A) has no SD, because it goes through CourseUnit.remove, as with an own part
+(K11).
+
 ### UC08 Viewing the coverage overview
 
 Programme asks each CourseUnit for its coverage.

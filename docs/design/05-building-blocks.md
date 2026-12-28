@@ -262,7 +262,7 @@ lessons of a criterion and CourseUnitRepository.isReused for BR13.
 | UC04 | ManagePlanningHandler | Rubric.findCriteria, Planning.addLesson, LessonContributesRule |
 | UC05 | CheckConsistencyHandler | ConsistencyRule with five rules, Violation |
 | UC06 | GenerateDocumentHandler | DocumentTemplate.createContent, DocumentConverter.convert |
-| UC07 | ReusePartHandler | CourseUnit.contains, CourseUnitPart.reuseIn, copyTo |
+| UC07 | ReusePartHandler | CourseUnit.contains, CourseUnitPart.reuseIn, copyTo, CourseUnit.remove |
 | UC08 | ViewCoverageHandler | Programme.determineCoverage, CourseUnit.determineCoverage, Coverage.merge |
 | UC09 | SharePartHandler | CourseUnitPart.share |
 | UC10 | ManageDocumentTemplateHandler | DocumentTemplate |
@@ -279,6 +279,8 @@ Removing works like this:
   CourseUnit passes the question on to OutcomeUnit, Rubric and Planning (K9).
   It refuses to remove the only learning outcome of a criterion, because a criterion tests at least
   one ([Associations](08-concepts.md#associations)).
+- The reference to a reused part: ReusePartHandler.removeReusedPart, CourseUnit.remove and
+  CourseUnitRepository.removeReusedPart (K11).
 - A criterion is not a CourseUnitPart: ManageRubricHandler.removeCriterion,
   Dimension.removeCriterion and CourseUnitRepository.removeCriterion.
 - An outcome unit is not a CourseUnitPart: ManageCourseUnitHandler.removeOutcomeUnit,
