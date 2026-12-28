@@ -4,11 +4,18 @@
 #include <gtest/gtest.h>
 
 #include <cstdlib>
+#include <exception>
 #include <memory>
+#include <string>
+#include <vector>
 
+#include "InvalidInputException.hpp"
+#include "Lesson.hpp"
 #include "ManageCourseUnitHandler.hpp"
 #include "Planning.hpp"
 #include "PostgresProgrammeRepository.hpp"
+#include "ReusePartHandler.hpp"
+#include "SharePartHandler.hpp"
 
 namespace {
 
@@ -78,6 +85,20 @@ protected:
         }
     }
 
+    // Stores a lesson in TEST-A and gives its id.
+    [[nodiscard]] std::string makeLesson() const {
+        const auto courseUnit = courseUnits_->find("TEST-A");
+        static_cast<void>(
+            courseUnit->planning().addLesson("UML", 2, "Classes", {})
+        );
+        courseUnits_->save(*courseUnit);
+        return courseUnits_->find("TEST-A")
+            ->planning()
+            .ownLessons()
+            .at(0)
+            ->id();
+    }
+
     [[nodiscard]] icde::data::PostgresCourseUnitRepository&
     courseUnits() const {
         return *courseUnits_;
@@ -143,6 +164,52 @@ TEST_F(
     const auto courseUnit = courseUnits().find("TEST-A");
     EXPECT_EQ(courseUnit->name(), "By Jan");
     EXPECT_EQ(courseUnit->outcomeUnits().size(), 3);
+}
+
+TEST_F(PostgresCourseUnitRepositoryTest, SharesAndReusesALesson) {
+    const auto lessonId = makeLesson();
+    icde::application::SharePartHandler share{courseUnits()};
+    icde::application::ReusePartHandler reuse{courseUnits()};
+    EXPECT_EQ(courseUnits().findSharedPart(lessonId), nullptr);
+
+    share.share("TEST-A", lessonId);
+    reuse.reusePart("TEST-B", lessonId);
+    reuse.copyPart("TEST-B", lessonId);
+
+    const auto courseUnit = courseUnits().find("TEST-B");
+    ASSERT_EQ(courseUnit->planning().reusedLessons().size(), 1);
+    EXPECT_EQ(courseUnit->planning().reusedLessons().at(0)->id(), lessonId);
+    ASSERT_EQ(courseUnit->planning().ownLessons().size(), 1);
+    EXPECT_NE(courseUnit->planning().ownLessons().at(0)->id(), lessonId);
+    EXPECT_TRUE(courseUnits().isReused(lessonId));
+    EXPECT_THROW(
+        handler().removeCourseUnit("TEST-A"),
+        icde::domain::InvalidInputException
+    );
+}
+
+// The rule in the database works too, when the check of the handler
+// comes too early (BR13).
+TEST_F(
+    PostgresCourseUnitRepositoryTest,
+    TheDatabaseRefusesToDeleteAReusedPart
+) {
+    const auto lessonId = makeLesson();
+    icde::application::SharePartHandler{courseUnits()}.share(
+        "TEST-A",
+        lessonId
+    );
+    icde::application::ReusePartHandler{courseUnits()}.reusePart(
+        "TEST-B",
+        lessonId
+    );
+
+    EXPECT_THROW(
+        courseUnits().remove(*courseUnits().find("TEST-A")),
+        std::exception
+    );
+    // The transaction failed as a whole, so the lesson is still there.
+    EXPECT_EQ(courseUnits().find("TEST-A")->planning().ownLessons().size(), 1);
 }
 
 TEST_F(PostgresCourseUnitRepositoryTest, FindsNothingForAnIdThatIsNoUuid) {

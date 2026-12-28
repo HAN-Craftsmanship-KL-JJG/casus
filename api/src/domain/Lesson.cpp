@@ -23,8 +23,11 @@ Lesson::Lesson(
     : CourseUnitPart(std::move(data)), name_(std::move(name)), week_(week),
       description_(std::move(description)), criteria_(std::move(criteria)) {}
 
-CourseUnitPartPtr Lesson::copyTo(Planning& /*planning*/) {
-    return {};
+CourseUnitPartPtr Lesson::copyTo(Planning& planning) {
+    // Through addLesson, so Planning checks the week as for any new
+    // lesson (design choice S3).
+    // Without criteria, because those belong to the other course unit (BR11).
+    return planning.addLesson(name_, week_, description_, {});
 }
 
 void Lesson::reuseIn(CourseUnit& courseUnit) {

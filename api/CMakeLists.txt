@@ -120,6 +120,8 @@ add_library(rest
     src/rest/CheckConsistencyController.hpp
     src/rest/ManageCourseUnitController.cpp
     src/rest/ManageCourseUnitController.hpp
+    src/rest/ReusePartController.cpp
+    src/rest/ReusePartController.hpp
     src/rest/SharePartController.cpp
     src/rest/SharePartController.hpp
     src/rest/ViewCoverageController.cpp
@@ -148,6 +150,7 @@ add_executable(icde_tests
     tests/FakeProgrammeRepository.hpp
     tests/application/CheckConsistencyHandlerTest.cpp
     tests/application/ManageCourseUnitHandlerTest.cpp
+    tests/application/ReusePartHandlerTest.cpp
     tests/application/SharePartHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
     tests/domain/ConsistencyRuleTest.cpp
@@ -156,6 +159,7 @@ add_executable(icde_tests
     tests/exampleCourseUnit.hpp
     tests/rest/CheckConsistencyControllerTest.cpp
     tests/rest/ManageCourseUnitControllerTest.cpp
+    tests/rest/ReusePartControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
     tests/rest/answerTest.cpp
     tests/rest/statusTest.cpp

@@ -8,9 +8,13 @@
 #include <utility>
 #include <vector>
 
+#include "Assessment.hpp"
+#include "AssessmentKind.hpp"
 #include "CourseUnit.hpp"
 #include "CourseUnitLoader.hpp"
 #include "CourseUnitPart.hpp"
+#include "Criterion.hpp"
+#include "Lesson.hpp"
 #include "OutcomeUnit.hpp"
 #include "Planning.hpp"
 #include "transaction.hpp"
@@ -76,6 +80,71 @@ std::string storeCourseUnitRow(
         courseUnit.programmeName()
     );
     return rows.at(0).at("course_unit_id").as<std::string>();
+}
+
+// One statement for both tables of a part (Class Table Inheritance).
+// The WITH part makes the row in part, and its new id goes into
+// the row of the kind.
+void storeLesson(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::Lesson& lesson
+) {
+    const auto rows = database.execSqlSync(
+        R"(WITH added AS (INSERT INTO part DEFAULT VALUES RETURNING part_id)
+           INSERT INTO lesson (part_id, name, week, description, course_unit_id)
+           SELECT part_id, $1::text, $2::integer, $3::text, $4::text::uuid
+           FROM added
+           RETURNING part_id)",
+        lesson.name(),
+        lesson.week(),
+        lesson.description(),
+        courseUnitId
+    );
+    const auto lessonId = rows.at(0).at("part_id").as<std::string>();
+    for (const domain::CriterionPtr& criterion : lesson.criteria()) {
+        database.execSqlSync(
+            "INSERT INTO lesson_criterion (lesson_id, criterion_id) VALUES "
+            "($1, $2)",
+            lessonId,
+            criterion->id()
+        );
+    }
+}
+
+void storeAssessment(
+    drogon::orm::DbClient& database,
+    const std::string& courseUnitId,
+    const domain::Assessment& assessment
+) {
+    const std::string kind =
+        assessment.assessmentKind() == domain::AssessmentKind::TEST
+            ? "TEST"
+            : "ASSIGNMENT";
+    const auto rows = database.execSqlSync(
+        R"(WITH added AS (INSERT INTO part DEFAULT VALUES RETURNING part_id)
+           INSERT INTO assessment
+               (part_id, name, kind, start_week, deadline_week, course_unit_id)
+           SELECT
+               part_id, $1::text, $2::text, $3::integer, $4::integer,
+               $5::text::uuid
+           FROM added
+           RETURNING part_id)",
+        assessment.name(),
+        kind,
+        assessment.startWeek(),
+        assessment.deadlineWeek(),
+        courseUnitId
+    );
+    const auto assessmentId = rows.at(0).at("part_id").as<std::string>();
+    for (const auto& criterion : assessment.criteria()) {
+        database.execSqlSync(
+            "INSERT INTO assessment_criterion (assessment_id, criterion_id) "
+            "VALUES ($1, $2)",
+            assessmentId,
+            criterion->id()
+        );
+    }
 }
 
 } // namespace
@@ -186,6 +255,25 @@ void PostgresCourseUnitRepository::save(const domain::CourseUnit& courseUnit) {
                         courseUnitId
                     );
                 }
+            }
+            for (const auto& lesson : courseUnit.planning().ownLessons()) {
+                if (lesson->id().empty()) {
+                    storeLesson(transaction, courseUnitId, *lesson);
+                }
+            }
+            for (const auto& assessment :
+                 courseUnit.planning().ownAssessments()) {
+                if (assessment->id().empty()) {
+                    storeAssessment(transaction, courseUnitId, *assessment);
+                }
+            }
+            for (const auto& part : courseUnit.listReusedParts()) {
+                transaction.execSqlSync(
+                    "INSERT INTO reused_part (course_unit_id, part_id) "
+                    "VALUES ($1, $2) ON CONFLICT DO NOTHING",
+                    courseUnitId,
+                    part->id()
+                );
             }
         }
     );

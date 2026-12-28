@@ -3,6 +3,7 @@
 
 #include "CheckConsistencyController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "ReusePartController.hpp"
 #include "SharePartController.hpp"
 #include "ViewCoverageController.hpp"
 
@@ -17,6 +18,7 @@ void registerRoutes(const ViewCoverageController& controller);
 void registerRoutes(ManageCourseUnitController& controller);
 void registerRoutes(const CheckConsistencyController& controller);
 void registerRoutes(SharePartController& controller);
+void registerRoutes(ReusePartController& controller);
 
 // The routes that belong to no use case: the version and the logged-in user.
 void registerGeneralRoutes();

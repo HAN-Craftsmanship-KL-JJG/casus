@@ -8,6 +8,7 @@
 
 #include "Assessment.hpp"
 #include "AssessmentKind.hpp"
+#include "Copyable.hpp"
 #include "CourseUnit.hpp"
 #include "CourseUnitPart.hpp"
 #include "Criterion.hpp"
@@ -181,6 +182,16 @@ Json::Value makeCourseUnit(const domain::CourseUnit& courseUnit) {
     json["dimensions"] = makeDimensions(courseUnit);
     json["lessons"] = makeLessons(courseUnit);
     json["assessments"] = makeAssessments(courseUnit);
+    return json;
+}
+
+Json::Value makeSharedPart(const domain::CourseUnitPart& part) {
+    Json::Value json;
+    json["id"] = part.id();
+    json["kind"] = part.kind();
+    json["name"] = part.title();
+    // The user interface shows the button for a copy only when this is true.
+    json["copyable"] = dynamic_cast<const domain::Copyable*>(&part) != nullptr;
     return json;
 }
 
