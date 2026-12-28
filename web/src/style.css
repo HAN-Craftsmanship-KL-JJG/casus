@@ -169,6 +169,8 @@ textarea {
 }
 
 button {
+  /* Keeps the hidden text of a button inside a table that scrolls. */
+  position: relative;
   font-weight: 600;
   cursor: pointer;
 }

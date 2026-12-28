@@ -76,7 +76,7 @@ function LessonRow({ courseUnit, reload, lesson, onSaved }: LessonRowProps) {
       </td>
       <td>{lesson.criterionCodes.join(", ")}</td>
       <td>
-        <PartActions courseUnit={courseUnit} reload={reload} part={lesson} />
+        <PartActions courseUnit={courseUnit} reload={reload} part={lesson} name={lesson.name} />
       </td>
     </tr>
   );

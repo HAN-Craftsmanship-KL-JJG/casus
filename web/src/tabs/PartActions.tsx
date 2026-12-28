@@ -8,7 +8,13 @@ import type { CourseUnitPart } from "../api/types";
 import { ActionButton } from "../components/ActionButton";
 import type { TabProps } from "./tab";
 
-export function PartActions({ courseUnit, reload, part }: TabProps & { part: CourseUnitPart }) {
+type PartActionsProps = TabProps & {
+  part: CourseUnitPart;
+  // The kinds of part have no shared field for a name.
+  name: string;
+};
+
+export function PartActions({ courseUnit, reload, part, name }: PartActionsProps) {
   const { t } = useTranslation();
   const params = { path: { code: courseUnit.code, partId: part.id } };
   const canShare = !part.shared && !part.reused;
@@ -19,6 +25,7 @@ export function PartActions({ courseUnit, reload, part }: TabProps & { part: Cou
       {part.shared && !part.reused && <span className="label">{t("Shared")}</span>}
       {canShare && (
         <ActionButton
+          subject={name}
           send={() => api.PUT("/api/course-units/{code}/parts/{partId}/shared", { params })}
           onDone={reload}
         >
@@ -26,6 +33,7 @@ export function PartActions({ courseUnit, reload, part }: TabProps & { part: Cou
         </ActionButton>
       )}
       <ActionButton
+        subject={name}
         confirm={t("Remove this part?")}
         send={() => api.DELETE("/api/course-units/{code}/parts/{partId}", { params })}
         onDone={reload}

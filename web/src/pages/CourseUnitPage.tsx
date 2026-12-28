@@ -86,6 +86,7 @@ function CourseUnitHeading({ courseUnit, reload, tabTitle }: TabProps & { tabTit
       <div className="heading">
         <PageHeading part={tabTitle}>{courseUnit.code}</PageHeading>
         <ActionButton
+          subject={courseUnit.code}
           confirm={t("Remove {{code}} with all its parts?", { code: courseUnit.code })}
           send={() => api.DELETE("/api/course-units/{code}", { params })}
           onDone={() => navigate("/")}
