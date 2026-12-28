@@ -89,6 +89,64 @@ doco-cd reads the file when it deploys `infra`.
 
 Keep a copy of `POCKET_ID_ENCRYPTION_KEY`: without it the data of Pocket ID is unreadable.
 
+## Security
+
+What protects the server and the application, checked on 2026-12-28.
+
+### Server
+
+| Check | Result |
+| --- | --- |
+| Open ports, tested from the internet | Only 22, 80 and 443 |
+| Programs that listen on the server | Only SSH and the proxy |
+| Services | Only Debian, Docker, fail2ban and the updates |
+| Login | Only `root` has a shell, with one SSH key and no password |
+| Updates | None waiting |
+| Containers | A memory limit, and no extra rights (`cap_drop: ALL`), except PostgreSQL and its upgrade |
+| Databases | No port to the internet, only the networks of Docker |
+
+Repeat the check with these commands on the server:
+
+```sh
+ss -tulpn                                     # programs that listen
+nft list table inet host-firewall             # firewall rules
+systemctl list-units --type=service --state=running
+sshd -T | grep -E 'passwordauth|permitroot'   # login settings
+fail2ban-client status sshd                   # blocked addresses
+docker ps --format '{{.Names}} {{.Ports}}'    # only infra-proxy-1 shows 0.0.0.0
+```
+
+### Application
+
+| Risk | Protection | Where |
+| --- | --- | --- |
+| A visitor without a login | The proxy asks OAuth2 Proxy at every request | `infra/Caddyfile` |
+| A browser that sends its own `X-Auth-Request-User` | The proxy removes the header first | `infra/Caddyfile` |
+| A user without the role | The API checks the role before each operation | `api/src/rest/access.cpp` |
+| Another site that sends a change (CSRF) | The web server checks `Sec-Fetch-Site` | `web/Caddyfile` |
+| A script of another site, or this site in a frame | The header `Content-Security-Policy` | `web/Caddyfile` |
+| SQL in a text field | Each value is a parameter of the query, never part of the SQL | `api/src/data/` |
+| A wrong, empty or too long value | The domain refuses it with status 422 (K13) | `api/src/domain/validation.cpp` |
+| Commands for Pandoc or Typst in a text field | `asText` puts a backslash before each punctuation mark | `api/src/domain/DocumentTemplate.cpp` |
+| A mistake in the API that changes the tables | The API uses the account `icde_api`, which can only change rows | `db/README.md` |
+
+### Repository
+
+The repository is public, so it holds no secret.
+GitHub blocks a push with a known kind of secret, and reports libraries with a known problem.
+CodeQL checks the code.
+`gitleaks git .` scans the whole history.
+Its one result, in `infra/compose.yaml`, is the hash of an image and not a secret.
+
+### Accepted for now
+
+- The database password `icde` is in the Compose files, while the database holds no real data.
+- A functional administrator can write any Typst code in a layout.
+  Typst reads no files outside its temporary directory, but a slow layout can keep a thread of the
+  document server busy.
+- doco-cd controls Docker, so it controls the server.
+  Only its webhook path is public, and it refuses a message without a valid signature.
+
 ## Monitoring, database and login
 
 | Address | Program | Purpose |
