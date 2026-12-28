@@ -4,6 +4,7 @@
 #include <json/value.h>
 
 #include "CourseUnit.hpp"
+#include "CourseUnitPart.hpp"
 
 namespace icde::rest {
 
@@ -18,6 +19,9 @@ namespace icde::rest {
 
 // A course unit with its own and its reused parts.
 [[nodiscard]] Json::Value makeCourseUnit(const domain::CourseUnit& courseUnit);
+
+// A part in the list of shared parts.
+[[nodiscard]] Json::Value makeSharedPart(const domain::CourseUnitPart& part);
 
 } // namespace icde::rest
 

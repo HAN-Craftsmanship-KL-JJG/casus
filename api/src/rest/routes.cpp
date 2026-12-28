@@ -12,6 +12,7 @@
 
 #include "CheckConsistencyController.hpp"
 #include "ManageCourseUnitController.hpp"
+#include "ReusePartController.hpp"
 #include "SharePartController.hpp"
 #include "ViewCoverageController.hpp"
 #include "answer.hpp"
@@ -249,6 +250,54 @@ void registerRoutes(SharePartController& controller) {
         ) {
             change(std::move(callback), succeeded, [&] {
                 controller.share(code, partId);
+            });
+        }
+    );
+}
+
+void registerRoutes(ReusePartController& controller) {
+    addRoute(
+        drogon::Get,
+        "/api/course-units/{code}/shared-parts",
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            answerJson(std::move(callback), [&] {
+                return controller.getSharedParts(code);
+            });
+        }
+    );
+
+    // PUT for a reference: doing it twice gives the same result as doing
+    // it once.
+    addRoute(
+        drogon::Put,
+        "/api/course-units/{code}/reused-parts/{partId}",
+        [&controller](
+            const Request& /*request*/,
+            Callback&& callback,
+            const std::string& code,
+            const std::string& partId
+        ) {
+            change(std::move(callback), succeeded, [&] {
+                controller.reusePart(code, partId);
+            });
+        }
+    );
+
+    // POST for a copy: each call makes another one.
+    addRoute(
+        drogon::Post,
+        "/api/course-units/{code}/copies",
+        [&controller](
+            const Request& request,
+            Callback&& callback,
+            const std::string& code
+        ) {
+            change(std::move(callback), created, [&] {
+                controller.copyPart(code, readMessage(request));
             });
         }
     );

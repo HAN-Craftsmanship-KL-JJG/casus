@@ -17,6 +17,8 @@
 #include "ManageCourseUnitHandler.hpp"
 #include "PostgresCourseUnitRepository.hpp"
 #include "PostgresProgrammeRepository.hpp"
+#include "ReusePartController.hpp"
+#include "ReusePartHandler.hpp"
 #include "SharePartController.hpp"
 #include "SharePartHandler.hpp"
 #include "ViewCoverageController.hpp"
@@ -92,6 +94,10 @@ int main() {
         icde::application::SharePartHandler sharePart{courseUnits};
         icde::rest::SharePartController sharePartController{sharePart};
         icde::rest::registerRoutes(sharePartController);
+
+        icde::application::ReusePartHandler reusePart{courseUnits};
+        icde::rest::ReusePartController reusePartController{reusePart};
+        icde::rest::registerRoutes(reusePartController);
 
         icde::rest::registerGeneralRoutes();
 
