@@ -4,6 +4,7 @@ import { NavLink, Route, Routes } from "react-router";
 import { api } from "./api/client";
 import { useApi } from "./api/useApi";
 import { CourseUnitsPage } from "./pages/CourseUnitsPage";
+import { CourseUnitPage } from "./pages/CourseUnitPage";
 
 // useApi needs the same function on every render. Inside a component these would be new ones.
 const loadStatus = () => api.GET("/api/status");
@@ -28,6 +29,7 @@ export function App() {
       <main>
         <Routes>
           <Route path="/" element={<CourseUnitsPage />} />
+          <Route path="/course-units/:code/:tab?" element={<CourseUnitPage />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>
       </main>
