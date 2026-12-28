@@ -1,11 +1,54 @@
 #include "ManageCourseUnitHandler.hpp"
 
+#include <charconv>
+#include <memory>
 #include <string>
+#include <system_error>
+#include <vector>
 
+#include "CourseUnit.hpp"
 #include "CourseUnitRepository.hpp"
+#include "InvalidInputException.hpp"
+#include "NotFoundException.hpp"
+#include "OutcomeUnit.hpp"
+#include "Planning.hpp"
+#include "Programme.hpp"
 #include "ProgrammeRepository.hpp"
+#include "findCourseUnit.hpp"
 
 namespace icde::application {
+
+namespace {
+
+// changeField takes every value as text, so one operation
+// works for every field.
+// The domain wants a number for a number field, and this makes one.
+int readNumber(const std::string& value) {
+    int number = 0;
+    const char* const end = std::to_address(value.end());
+    const auto [readUntil, error] =
+        std::from_chars(std::to_address(value.begin()), end, number);
+    if (error != std::errc{} || readUntil != end) {
+        throw domain::InvalidInputException{
+            "\"" + value + "\" is not a whole number."
+        };
+    }
+    return number;
+}
+
+domain::InvalidInputException unknownField(const std::string& field) {
+    return domain::InvalidInputException{
+        "The field " + field + " cannot be changed."
+    };
+}
+
+domain::NotFoundException unknownProgramme(const std::string& programmeName) {
+    return domain::NotFoundException{
+        "The programme " + programmeName + " does not exist."
+    };
+}
+
+} // namespace
 
 ManageCourseUnitHandler::ManageCourseUnitHandler(
     domain::ProgrammeRepository& programmes,
@@ -13,21 +56,70 @@ ManageCourseUnitHandler::ManageCourseUnitHandler(
 )
     : programmes_(&programmes), courseUnits_(&courseUnits) {}
 
-void ManageCourseUnitHandler::createCourseUnit(
-    const std::string& /*programmeName*/,
-    const std::string& /*code*/,
-    const std::string& /*name*/,
-    int /*credits*/,
-    int /*numberOfWeeks*/,
-    const std::string& /*outcomeUnitName*/,
-    int /*outcomeUnitCredits*/
-) {}
+std::vector<domain::CourseUnitPtr> ManageCourseUnitHandler::listCourseUnits(
+    const std::string& programmeName
+) const {
+    if (!programmes_->find(programmeName)) {
+        throw unknownProgramme(programmeName);
+    }
+    auto courseUnits = courseUnits_->findAll();
+    std::erase_if(courseUnits, [&programmeName](const auto& courseUnit) {
+        return courseUnit->programmeName() != programmeName;
+    });
+    return courseUnits;
+}
 
+domain::CourseUnitPtr ManageCourseUnitHandler::getCourseUnit(
+    const std::string& courseUnitCode
+) const {
+    return findCourseUnit(*courseUnits_, courseUnitCode);
+}
+
+// The class diagram gives these parameters, and rest fills them
+// by name from the JSON.
+void ManageCourseUnitHandler::createCourseUnit(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& programmeName,
+    const std::string& code,
+    const std::string& name,
+    int credits,
+    int numberOfWeeks,
+    const std::string& outcomeUnitName,
+    int outcomeUnitCredits
+) {
+    auto programme = programmes_->find(programmeName);
+    if (!programme) {
+        throw unknownProgramme(programmeName);
+    }
+    // The handler checks this, because a Programme knows only
+    // its own course units.
+    if (courseUnits_->find(code)) {
+        throw domain::InvalidInputException{
+            "The code " + code + " is already in use."
+        };
+    }
+    const auto courseUnit = programme->createCourseUnit(
+        code,
+        name,
+        credits,
+        numberOfWeeks,
+        outcomeUnitName,
+        outcomeUnitCredits
+    );
+    courseUnits_->save(*courseUnit);
+}
+
+// The class diagram gives these parameters.
 void ManageCourseUnitHandler::addOutcomeUnit(
-    const std::string& /*courseUnitCode*/,
-    const std::string& /*name*/,
-    int /*credits*/
-) {}
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& name,
+    int credits
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    static_cast<void>(courseUnit->addOutcomeUnit(name, credits));
+    courseUnits_->save(*courseUnit);
+}
 
 void ManageCourseUnitHandler::addLearningOutcome(
     const std::string& /*courseUnitCode*/,
@@ -41,13 +133,65 @@ void ManageCourseUnitHandler::removePart(
     const std::string& /*partId*/
 ) {}
 
+// The class diagram gives these parameters.
 void ManageCourseUnitHandler::removeOutcomeUnit(
-    const std::string& /*courseUnitCode*/,
-    const std::string& /*outcomeUnitName*/
-) {}
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& outcomeUnitName
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    const domain::OutcomeUnitPtr outcomeUnit =
+        courseUnit->findOutcomeUnit(outcomeUnitName);
+    // Checks the rules of BR8 and BR9, and throws when the outcome
+    // unit does not exist.
+    courseUnit->removeOutcomeUnit(outcomeUnitName);
+    courseUnits_->removeOutcomeUnit(*outcomeUnit);
+}
 
 void ManageCourseUnitHandler::removeCourseUnit(
-    const std::string& /*courseUnitCode*/
-) {}
+    const std::string& courseUnitCode
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    // The handler checks BR13, because only the repository knows
+    // the other course units.
+    for (const auto& part : courseUnit->listOwnParts()) {
+        if (courseUnits_->isReused(part->id())) {
+            throw domain::InvalidInputException{
+                "Another course unit reuses \"" + part->title() + "\"."
+            };
+        }
+    }
+    courseUnits_->remove(*courseUnit);
+}
+
+// First the domain checks the new value with the same rules as
+// for a new course unit.
+// Then the repository changes only this field, so the changes
+// of others stay (K8).
+// The class diagram gives these parameters.
+bool ManageCourseUnitHandler::changeCourseUnit(
+    // NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
+    const std::string& courseUnitCode,
+    const std::string& field,
+    const std::string& oldValue,
+    const std::string& newValue
+) {
+    const auto courseUnit = findCourseUnit(*courseUnits_, courseUnitCode);
+    if (field == "name") {
+        courseUnit->changeName(newValue);
+    } else if (field == "credits") {
+        courseUnit->changeCredits(readNumber(newValue));
+    } else if (field == "numberOfWeeks") {
+        courseUnit->planning().changeNumberOfWeeks(readNumber(newValue));
+    } else {
+        throw unknownField(field);
+    }
+    return courseUnits_->changeField(
+        courseUnit->id(),
+        "CourseUnit." + field,
+        oldValue,
+        newValue
+    );
+}
 
 } // namespace icde::application

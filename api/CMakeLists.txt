@@ -94,7 +94,9 @@ add_library(application
     src/application/SharePartHandler.cpp
     src/application/SharePartHandler.hpp
     src/application/ViewCoverageHandler.cpp
-    src/application/ViewCoverageHandler.hpp)
+    src/application/ViewCoverageHandler.hpp
+    src/application/findCourseUnit.cpp
+    src/application/findCourseUnit.hpp)
 target_include_directories(application PUBLIC src/application)
 target_link_libraries(application PUBLIC domain)
 
@@ -122,7 +124,9 @@ target_link_libraries(icde-api PRIVATE rest data Drogon::Drogon)
 
 enable_testing()
 add_executable(icde_tests
+    tests/FakeCourseUnitRepository.hpp
     tests/FakeProgrammeRepository.hpp
+    tests/application/ManageCourseUnitHandlerTest.cpp
     tests/application/ViewCoverageHandlerTest.cpp
     tests/domain/CourseUnitTest.cpp
     tests/domain/ProgrammeTest.cpp

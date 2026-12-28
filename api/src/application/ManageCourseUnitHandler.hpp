@@ -2,18 +2,31 @@
 #define API_APPLICATION_MANAGECOURSEUNITHANDLER_HPP
 
 #include <string>
+#include <vector>
 
+#include "CourseUnit.hpp"
 #include "CourseUnitRepository.hpp"
 #include "ProgrammeRepository.hpp"
 
 namespace icde::application {
 
+// Runs the steps of UC01 (GRASP Controller, Service Layer).
+// It finds and stores the objects, and the domain checks the
+// rules (design choice S1).
 class ManageCourseUnitHandler {
 public:
     explicit ManageCourseUnitHandler(
         domain::ProgrammeRepository& programmes,
         domain::CourseUnitRepository& courseUnits
     );
+
+    [[nodiscard]] std::vector<domain::CourseUnitPtr> listCourseUnits(
+        const std::string& programmeName
+    ) const;
+
+    [[nodiscard]] domain::CourseUnitPtr getCourseUnit(
+        const std::string& courseUnitCode
+    ) const;
 
     void createCourseUnit(
         const std::string& programmeName,
@@ -49,6 +62,15 @@ public:
     );
 
     void removeCourseUnit(const std::string& courseUnitCode);
+
+    // Changes one field: name, credits or numberOfWeeks.
+    // Gives false when another user changed the field first (K8).
+    [[nodiscard]] bool changeCourseUnit(
+        const std::string& courseUnitCode,
+        const std::string& field,
+        const std::string& oldValue,
+        const std::string& newValue
+    );
 
 private:
     domain::ProgrammeRepository* programmes_;
