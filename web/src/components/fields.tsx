@@ -1,5 +1,6 @@
 // Pattern: none, a React component for the layout.
 // The fields of a form. `name` is the name of the field in the contract.
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 interface FieldProps {
@@ -51,6 +52,16 @@ export function Select({ label, name, options }: FieldProps & { options: Option[
         ))}
       </select>
     </label>
+  );
+}
+
+// Fields that belong together, such as those of the first criterion of a new dimension.
+export function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="group">
+      <legend>{title}</legend>
+      {children}
+    </fieldset>
   );
 }
 

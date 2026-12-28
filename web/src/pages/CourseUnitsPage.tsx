@@ -7,7 +7,7 @@ import { Link, useNavigate } from "react-router";
 import { api } from "../api/client";
 import { useApi } from "../api/useApi";
 import { AddForm } from "../components/AddForm";
-import { NumberField, TextField } from "../components/fields";
+import { FieldGroup, NumberField, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
 import { Loaded } from "../components/Loaded";
 import { Table } from "../components/Table";
@@ -93,11 +93,10 @@ function AddCourseUnit({ programmeName }: { programmeName: string }) {
       <TextField label={t("Name")} name="name" />
       <NumberField label={t("Credits")} name="credits" />
       <NumberField label={t("Number of weeks")} name="numberOfWeeks" />
-      <p>
-        {t("A course unit has at least one unit of learning outcomes. Fill in the first one here.")}
-      </p>
-      <TextField label={t("Name of the unit")} name="outcomeUnitName" />
-      <NumberField label={t("Credits of the unit")} name="outcomeUnitCredits" />
+      <FieldGroup title={t("First unit of learning outcomes")}>
+        <TextField label={t("Name")} name="outcomeUnitName" />
+        <NumberField label={t("Credits")} name="outcomeUnitCredits" />
+      </FieldGroup>
     </AddForm>
   );
 }

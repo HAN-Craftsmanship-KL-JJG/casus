@@ -7,7 +7,7 @@ import type { Change, CourseUnit, Criterion } from "../api/types";
 import { ActionButton } from "../components/ActionButton";
 import { AddForm } from "../components/AddForm";
 import { EditableField } from "../components/EditableField";
-import { TextField } from "../components/fields";
+import { FieldGroup, TextField } from "../components/fields";
 import type { FormValues } from "../components/FormValues";
 import { Section } from "../components/Section";
 import { Table } from "../components/Table";
@@ -49,9 +49,10 @@ function AddDimension({ courseUnit, reload }: CourseUnitProps) {
 
   return (
     <AddForm title={t("Add a dimension")} send={add} onSaved={reload}>
-      <TextField label={t("Name of the dimension")} name="dimensionName" />
-      <p>{t("A dimension has at least one criterion. Fill in the first one here.")}</p>
-      <CriterionFields courseUnit={courseUnit} />
+      <TextField label={t("Name")} name="dimensionName" />
+      <FieldGroup title={t("First criterion")}>
+        <CriterionFields courseUnit={courseUnit} />
+      </FieldGroup>
     </AddForm>
   );
 }

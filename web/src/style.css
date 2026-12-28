@@ -571,6 +571,18 @@ legend {
   padding: 0;
 }
 
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+/* The browser places a legend outside the grid, so the gap does not work here. */
+.group > legend {
+  margin-bottom: var(--gap-small);
+  font-weight: 600;
+}
+
 .message {
   padding: 10px 14px;
   border-radius: var(--radius);
