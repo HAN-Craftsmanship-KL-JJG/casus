@@ -55,11 +55,25 @@ Add the files to the matching library in `api/CMakeLists.txt`.
 
 The skeletons declare all 38 types in the six class diagrams.
 `OngeldigeInvoerException` comes from the validation flows described in the same chapter.
-Concrete operations have empty bodies or return an empty value until a use case implements them.
+UC01, UC05, UC06, UC07 and UC09 are implemented, from REST endpoint to PostgreSQL.
+The other concrete operations have empty bodies or return an empty value until their use case
+implements them.
 An empty pointer, list or string, and a `false` result, are placeholders for unfinished behavior.
 The build checks the declarations and bodies without testing those placeholder results.
-`OpvragenDekkingHandler.geefOpleidingen` goes through all layers, from REST endpoint to PostgreSQL.
-Copy it when you build a use case.
+Copy `BeheerOWEHandler` and its controller when you build a use case.
+
+These files have the steps that every use case needs, so do not write them again:
+
+| File | Step |
+| --- | --- |
+| `applicatie/findOWE` | Finds an OWE, or gives status 404 |
+| `domein/validation` | Checks that a text is not empty and that a number is positive |
+| `datalaag/transaction` | Runs queries together, and waits until PostgreSQL has stored them |
+| `datalaag/OWELoader` | Turns the rows of an OWE into objects |
+| `rest/answer` | Reads the JSON, and gives each exception its status code |
+| `rest/courseUnitJson` | Turns an OWE into the JSON of the contract |
+| `rest/routes` | Connects each path to a controller |
+
 Describe the endpoints of the use case in `api/openapi.yaml` first, so the frontend gets its types.
 Unfinished instance methods may have a local
 `readability-convert-member-functions-to-static` exception.
@@ -82,7 +96,7 @@ The C++ types preserve the operations and associations from the diagram:
 
 Shared pointers keep the identity of reused entities across OWEs.
 Read-only entity parameters use `const T&`.
-The `hergebruik` operations accept a shared pointer so they can later store that same entity.
+The `hergebruik` operations accept a shared pointer, because they store that same entity.
 `hergebruikIn` and `kopieerNaar` take a mutable destination by reference.
 Queries are `const` and have `[[nodiscard]]`.
 The existing `OpleidingRepository.zoek` keeps its `std::optional<Opleiding>` result for the mock.
@@ -91,9 +105,15 @@ Handler constructors receive their repository and service dependencies by refere
 The caller owns these dependencies and must keep them alive while the handler uses them.
 The consistency handler holds pointers to rules owned by its caller.
 The planning handler takes the two concrete rule types so callers cannot swap their roles.
-UUID parameters will use the canonical lowercase GUID format when their use cases implement input
-validation.
 The diagram's `id` parameters use the descriptive name `onderdeelId` in C++.
+
+## Tests
+
+`icde_tests` needs no database: the handlers get repositories in memory, such as
+`FakeOWERepository`.
+`icde_integration_tests` uses the real repositories with PostgreSQL.
+It skips its tests when the variable `PGHOST` is not set.
+Run `dbmate up` first, and set `PGHOST`, `PGUSER`, `PGPASSWORD` and `PGDATABASE`.
 
 ## How the build checks the rules
 

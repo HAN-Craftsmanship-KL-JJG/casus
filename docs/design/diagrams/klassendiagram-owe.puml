@@ -25,6 +25,7 @@ class OWE #DDEBF7 {
   - code : String
   - naam : String
   - studiepunten : int
+  - opleidingNaam : String
   + toevoegenEVL(naam : String,\n    \
 studiepunten : int) : EVL
   + verwijderEVL(naam : String) : void

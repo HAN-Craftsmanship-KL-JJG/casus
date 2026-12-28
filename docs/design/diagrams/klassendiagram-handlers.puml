@@ -34,6 +34,12 @@ onderdeelId : UUID) : void
     + verwijderEVL(oweCode : String,\n    \
 evlNaam : String) : void
     + verwijderOWE(oweCode : String) : void
+    + listOWEs(opleidingNaam : String) : List<OWE>
+    + getOWE(oweCode : String) : OWE
+    + changeOWE(oweCode : String,\n    \
+field : String,\n    \
+oldValue : String,\n    \
+newValue : String) : boolean
   }
   class BeheerRubricHandler {
     - owes : OWERepository
@@ -121,6 +127,7 @@ opmaak : String) : void
 package domein {
   interface OWERepository <<interface>> {
     + zoek(code : String) : OWE
+    + zoekAlle() : List<OWE>
     + zoekGedeeldeOnderdelen() : List<OWEOnderdeel>
     + zoekGedeeldOnderdeel(onderdeelId : UUID) : OWEOnderdeel
     + wordtHergebruikt(onderdeelId : UUID) : boolean
@@ -130,6 +137,7 @@ veld : String,\n    \
 oudeWaarde : String,\n    \
 nieuweWaarde : String) : boolean
     + verwijder(owe : OWE) : void
+    + verwijderEVL(evl : EVL) : void
   }
   interface OpleidingRepository <<interface>> {
     + zoek(naam : String) : Opleiding
