@@ -16,7 +16,7 @@ Rename the existing files.
 
 6. Add a short "Where to put a new class" section to docs/layers.md.
 
-## Pull requests during fysical meetings
+## Pull requests during physical meetings
 When a pull request is created with a small update which everyone already saw, it is not required to request review before merging.
 
 ## Commit messages
