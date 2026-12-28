@@ -20,8 +20,27 @@ This is the pattern "Backend for Frontend" from RFC 10017.
 
 ## Who can log in
 
-Members of the group `icde` or `developers` in Pocket ID.
+Members of a role group or of the group `developers` in Pocket ID.
 [Accounts](server.md#accounts) explains the groups and how to add a user.
+
+## Who may do what
+
+A role is a group in Pocket ID.
+An account can have several roles.
+
+| Role | Group | May do |
+| --- | --- | --- |
+| Course developer | `course-developer` | UC01 to UC07 and UC11 |
+| Programme coordinator | `programme-coordinator` | UC08 and UC09 |
+| Functional administrator | `functional-administrator` | UC10 |
+| Guest | `guest` | UC05, UC06 and UC08, which change no data |
+
+Every role may read the course units, the programmes and the document templates.
+
+`api/src/rest/routes.cpp` gives the roles of each operation, next to its path.
+The API checks them before the operation runs, and answers `403` to any other account.
+The group `developers` is no role: a member of the team also needs a role group to use ICDE.
+PostgreSQL does not know the roles.
 
 ## What the application gets
 
@@ -35,7 +54,7 @@ At every request, Caddy adds these headers:
 | `X-Auth-Request-Groups` | The groups in Pocket ID, separated by commas |
 
 Use `X-Auth-Request-User` as the key of a user in the database, because it never changes.
-Only the function `user` in `api/src/main.cpp` reads the headers.
+Only the function `readUser` in `api/src/rest/routes.cpp` reads the headers.
 `GET /api/user` returns them as JSON, and the React app shows the name.
 When a use case needs the user, the `rest` layer passes the ID as a plain value to the handler.
 
@@ -55,9 +74,16 @@ The link `log out` logs out of OAuth2 Proxy and then of Pocket ID.
 A laptop has no login.
 
 - `npm run dev` in `web/` adds a fixed development user to `/api` calls, see `web/vite.config.ts`.
-- A call straight to the API needs the header:
-  `curl -H 'X-Auth-Request-User: test' http://localhost:8080/api/user`.
-- `docker compose up` adds no user, so `/api/user` answers `401`.
+  This user has every role except guest.
+  Change the groups there to see ICDE as another role.
+- A call straight to the API needs the headers of a user with a role:
+
+  ```sh
+  curl -H 'X-Auth-Request-User: test' -H 'X-Auth-Request-Groups: guest' \
+    http://localhost:8080/api/user
+  ```
+
+- `docker compose up` adds the same user, with `web/laptop-user.caddy`.
 
 ## Settings
 
@@ -68,4 +94,5 @@ A laptop has no login.
 | The client `icde`, the groups and who may log in to what | `infra/setup.sh` |
 | `ICDE_OIDC_SECRET` and `ICDE_COOKIE_SECRET` | `/srv/infra/.env`, see [Server](server.md#secrets) |
 | The check against changes from other sites | `web/Caddyfile` |
-| The development user | `web/vite.config.ts` |
+| The roles of each operation | `api/src/rest/routes.cpp`, and `security` in `api/openapi.yaml` |
+| The user on a laptop | `web/vite.config.ts` and `web/laptop-user.caddy` |

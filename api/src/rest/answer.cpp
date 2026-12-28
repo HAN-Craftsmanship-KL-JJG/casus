@@ -20,12 +20,6 @@ constexpr int notFound = 404;
 constexpr int conflict = 409;
 constexpr int invalidInput = 422;
 
-Answer makeError(int status, const char* message) {
-    Json::Value body;
-    body["message"] = message;
-    return {.status = status, .body = body};
-}
-
 const Json::Value& findField(const Json::Value& message, const char* field) {
     // isMember fails on JSON that is no object, such as a list.
     if (!message.isObject() || !message.isMember(field)) {
@@ -37,6 +31,12 @@ const Json::Value& findField(const Json::Value& message, const char* field) {
 }
 
 } // namespace
+
+Answer makeError(int status, const char* message) {
+    Json::Value body;
+    body["message"] = message;
+    return {.status = status, .body = body};
+}
 
 Answer run(int successStatus, const std::function<Json::Value()>& action) {
     try {

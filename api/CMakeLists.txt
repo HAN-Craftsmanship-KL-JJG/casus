@@ -144,6 +144,8 @@ add_library(rest
     src/rest/SharePartController.hpp
     src/rest/ViewCoverageController.cpp
     src/rest/ViewCoverageController.hpp
+    src/rest/access.cpp
+    src/rest/access.hpp
     src/rest/answer.cpp
     src/rest/answer.hpp
     src/rest/courseUnitJson.cpp
@@ -194,6 +196,7 @@ add_executable(icde_tests
     tests/rest/ManageRubricControllerTest.cpp
     tests/rest/ReusePartControllerTest.cpp
     tests/rest/ViewCoverageControllerTest.cpp
+    tests/rest/accessTest.cpp
     tests/rest/answerTest.cpp
     tests/rest/statusTest.cpp
     tests/rest/userTest.cpp)

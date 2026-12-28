@@ -25,7 +25,8 @@ struct ApiAnswer {
 // docs/login.md.
 class ApiClient {
 public:
-    explicit ApiClient(const std::string& url);
+    // The groups are those of the user in Pocket ID, separated by commas.
+    ApiClient(const std::string& url, std::string groups);
 
     // The message is JSON text, so a test shows what the browser sends.
     [[nodiscard]] ApiAnswer get(const std::string& path) const;
@@ -50,6 +51,7 @@ private:
     // The client needs a thread of its own, because send() waits for the
     // answer.
     trantor::EventLoopThread thread_;
+    std::string groups_;
     drogon::HttpClientPtr client_;
 };
 

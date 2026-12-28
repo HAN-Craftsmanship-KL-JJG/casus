@@ -32,6 +32,9 @@ public:
     using std::runtime_error::runtime_error;
 };
 
+// An answer with a message for the user.
+[[nodiscard]] Answer makeError(int status, const char* message);
+
 // Runs the action, and turns its result or its exception into an answer.
 // The only place that connects an exception to a status code, so every endpoint
 // gives the same code for the same mistake. The table is in the chapter

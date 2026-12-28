@@ -161,6 +161,7 @@ int main() {
         icde::rest::registerRoutes(manageTemplateController);
 
         icde::rest::registerGeneralRoutes();
+        icde::rest::registerAccessCheck();
 
         drogon::app().setThreadNum(threads);
         // Only /tmp is writable in the container.

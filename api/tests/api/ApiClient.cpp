@@ -9,6 +9,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace icde::tests {
 
@@ -18,7 +19,9 @@ constexpr double timeoutSeconds = 10.0;
 
 } // namespace
 
-ApiClient::ApiClient(const std::string& url) {
+// NOLINTNEXTLINE(bugprone-easily-swappable-parameters): an address is no group
+ApiClient::ApiClient(const std::string& url, std::string groups)
+    : groups_(std::move(groups)) {
     thread_.run();
     client_ = drogon::HttpClient::newHttpClient(url, thread_.getLoop());
 }
@@ -61,6 +64,7 @@ ApiAnswer ApiClient::send(
     request->setPath(path);
     request->addHeader("X-Auth-Request-User", "test");
     request->addHeader("X-Auth-Request-Preferred-Username", "test");
+    request->addHeader("X-Auth-Request-Groups", groups_);
     // The browser sends this header, and the web server asks for it.
     request->addHeader("Sec-Fetch-Site", "same-origin");
     if (!message.empty()) {

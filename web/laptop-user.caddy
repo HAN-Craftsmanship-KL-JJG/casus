@@ -1,0 +1,6 @@
+# The user of ICDE on a laptop, where no proxy does the login. See docs/login.md.
+# Only compose.yaml mounts this file. It is not in the image, so not on the server.
+header_up X-Auth-Request-User 00000000-0000-0000-0000-000000000000
+header_up X-Auth-Request-Email developer@icde.nl
+header_up X-Auth-Request-Preferred-Username developer
+header_up X-Auth-Request-Groups "course-developer,programme-coordinator,functional-administrator"

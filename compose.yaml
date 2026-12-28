@@ -22,6 +22,9 @@ services:
     tmpfs:
       - /data
       - /config
+    # A laptop has no login, so this file stands in for it. compose.server.yaml has no such line.
+    volumes:
+      - ./web/laptop-user.caddy:/etc/caddy/laptop/user.caddy:ro
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
